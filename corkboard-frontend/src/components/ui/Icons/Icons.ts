@@ -31,6 +31,7 @@ import calendarDots from "./svgs/calendar-dots.svg?react";
 import lock from "./svgs/lock.svg?react";
 import unlock from "./svgs/unlock.svg?react";
 import show from "./svgs/show.svg?react";
+import magnifyingGlass from "./svgs/magnigying-glass.svg?react";
 
 import bold from "./svgs/bold.svg?react";
 import italic from "./svgs/italic.svg?react";
@@ -101,4 +102,5 @@ export const icons = {
     lock,
     unlock,
     show,
+    magnifyingGlass,
 };

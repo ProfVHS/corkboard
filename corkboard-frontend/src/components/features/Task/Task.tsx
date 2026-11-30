@@ -125,7 +125,15 @@ export const Task = memo(({ task }: TaskProps) => {
             [
                 { type: "button", label: "Rename", icon: "edit", onClick: () => setIsEditing(true) },
                 { type: "hr" },
-                { type: "button", label: "Block", icon: "lock", onClick: () => setShowBlockModal(true) },
+                {
+                    type: "button",
+                    label: "Block",
+                    icon: "lock",
+                    onClick: () => {
+                        setDependencyIds(task.blocked_by.map((b) => b.id));
+                        setShowBlockModal(true);
+                    },
+                },
                 task.blocked_by?.length > 0 && {
                     type: "button",
                     label: "Unblock",
@@ -163,7 +171,7 @@ export const Task = memo(({ task }: TaskProps) => {
                     onClick: () => tasksApi.delete(taskId, () => {}),
                 },
             ].filter(Boolean) as ContextMenuItem[],
-        [task.blocked_by?.length, task.status, currentRelease, nextRelease, setTaskId, taskId, setIsOpen],
+        [task.blocked_by, task.status, currentRelease, nextRelease, setTaskId, taskId, setIsOpen],
     );
 
     return (

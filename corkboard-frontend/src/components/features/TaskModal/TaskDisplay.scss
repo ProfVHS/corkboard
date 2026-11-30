@@ -1,3 +1,6 @@
+$accent: #19b2fb;
+$accent-dark: #00699D;
+
 .blocked {
   &-overlay {
     background-color: rgba(0, 0, 0, 0.5);
@@ -6,6 +9,7 @@
 
     position: absolute;
     inset: 0;
+    padding: clamp(8px, 3vw, 24px);
 
     display: flex;
     align-items: center;
@@ -13,29 +17,34 @@
   }
 
   &-container {
-    width: 60%;
-    height: 70%;
+    width: 40%;
+    min-width: min(100%, 320px);
+    max-width: 480px;
+    height: auto;
+    min-height: min(100%, 320px);
+    max-height: 100%;
 
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
 
     border-radius: 10px;
-
     background-color: #101013;
+    overflow: hidden;
 
     .content {
-      height: 85%;
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 15px;
-      padding: 30px 0;
+      padding: clamp(16px, 4vw, 30px) clamp(12px, 3vw, 24px);
 
       .icon-box {
-        border: 2px solid #00699D;
-        background-color: rgba(#00699D, 0.1);
+        flex-shrink: 0;
+        border: 2px solid $accent-dark;
+        background-color: rgba($accent-dark, 0.1);
         border-radius: 8px;
         padding: 5px;
       }
@@ -43,31 +52,35 @@
       .icon {
         width: 25px;
         height: 25px;
-        color: #19b2fb;
+        color: $accent;
       }
 
       .title {
         color: #ffffff;
-        font-size: 20px;
+        font-size: clamp(16px, 2.5vw, 20px);
       }
 
       .description {
-        width: 80%;
-        font-size: 12px;
+        width: 100%;
+        max-width: 40ch;
+        font-size: clamp(12px, 1.6vw, 13px);
       }
 
       .blockers {
-        width: 70%;
-        height: fit-content;
+        width: 100%;
+        max-width: 320px;
+        flex: 0 1 auto;
+        min-height: 0;
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: stretch;
         gap: 10px;
 
         overflow-y: auto;
 
         .blocker {
-          width: 70%;
+          width: 100%;
+          min-width: 0;
           display: flex;
           align-items: center;
           gap: 10px;
@@ -76,17 +89,23 @@
           background-color: #212126;
 
           .code-name {
-            color: #19b2fb;
+            flex-shrink: 0;
+            color: $accent;
           }
 
           .name {
+            min-width: 0;
             color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
           }
 
           .icons {
             display: flex;
             justify-content: end;
             flex-grow: 1;
+            flex-shrink: 0;
             gap: 10px;
 
             .icon {
@@ -100,16 +119,17 @@
           }
         }
       }
-
     }
 
     .footer {
+      flex-shrink: 0;
       width: 100%;
+      box-sizing: border-box;
       display: flex;
+      flex-wrap: wrap;
       justify-content: end;
-      margin-bottom: 20px;
-      padding: 0 20px;
       gap: 10px;
+      padding: 0 20px 20px;
 
       .cancel {
         background: none;
@@ -128,3 +148,29 @@
   }
 }
 
+@media (max-width: 900px) {
+  .blocked-container {
+    width: 60%;
+  }
+}
+
+@media (max-width: 600px) {
+  .blocked-container {
+    width: 100%;
+    min-width: 0;
+
+    .footer {
+      flex-direction: column-reverse;
+      padding: 0 12px 12px;
+
+      .cancel {
+        margin-right: 0;
+      }
+
+      .cancel,
+      .button {
+        width: 100%;
+      }
+    }
+  }
+}
