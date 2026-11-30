@@ -3,13 +3,23 @@ import TaskSidebar from "./TaskSidebar.tsx";
 import TaskModal from "./TaskModal.tsx";
 import { useAuth } from "@/context/auth/useAuth.ts";
 import { useTask } from "@/query/useTasks.ts";
-import "./TaskDisplay.scss";
+import { useEffect } from "react";
 
 const TaskDisplay = () => {
     const isOpen = useTaskStore((state) => state.isOpen);
     const taskId = useTaskStore((state) => state.taskId);
+    const setShowBlocked = useTaskStore((state) => state.setShowBlocked);
     const { task } = useTask(taskId!);
     const { user } = useAuth();
+
+    useEffect(() => {
+        if (!task) return;
+
+        const blockedBy = task.blocked_by ?? [];
+        const value = blockedBy.length > 0;
+
+        setShowBlocked(value);
+    }, [setShowBlocked, task, task?.blocked_by, isOpen]);
 
     if (!isOpen || !taskId || !user || !task) return null;
 

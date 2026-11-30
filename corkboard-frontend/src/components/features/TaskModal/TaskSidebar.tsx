@@ -3,6 +3,7 @@ import classNames from "classnames";
 import { useTaskStore } from "@/store/taskStore.ts";
 import { TaskEditorContent } from "./TaskEditorContent.tsx";
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
+import BlockedModal from "@/features/TaskModal/BlockedModal.tsx";
 
 interface TaskSidebarProps {
     task: TaskType;
@@ -11,6 +12,7 @@ interface TaskSidebarProps {
 const TaskSidebar = ({ task }: TaskSidebarProps) => {
     const isOpen = useTaskStore((state) => state.isOpen);
     const setIsOpen = useTaskStore((state) => state.setIsOpen);
+    const showBlocked = useTaskStore((state) => state.showBlocked);
 
     return (
         <div
@@ -21,6 +23,8 @@ const TaskSidebar = ({ task }: TaskSidebarProps) => {
         >
             <div key={task.id} className={classNames("task-sidebar", { closing: !isOpen })}>
                 <TaskEditorContent key={task.id} task={task} />
+
+                {showBlocked && <BlockedModal task={task} />}
             </div>
         </div>
     );
