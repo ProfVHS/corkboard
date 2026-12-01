@@ -1,4 +1,4 @@
-@use '../../../global/colors' as colors;
+@use '@/global/colors' as colors;
 
 .workspace-menu {
   width: 300px;
@@ -47,6 +47,13 @@
     &-name {
       font-size: 20px;
       font-weight: bold;
+
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
     }
 
     &-members {
