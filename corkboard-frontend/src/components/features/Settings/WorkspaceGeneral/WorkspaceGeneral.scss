@@ -13,6 +13,18 @@
     justify-content: space-between;
   }
 
+  .description {
+    display: flex;
+    gap: 5px;
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      color: #2c2c2c;
+      cursor: pointer;
+    }
+  }
+
   .buttons {
     display: flex;
     flex-direction: row;
@@ -37,4 +49,8 @@
   .code-prefix {
     text-transform: uppercase;
   }
+}
+
+.tooltip {
+  max-width: 260px;
 }

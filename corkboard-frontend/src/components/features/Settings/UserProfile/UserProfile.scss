@@ -86,4 +86,25 @@
       }
     }
   }
+
+  .info {
+    .description {
+      .info-icon {
+        display: inline-flex;
+        vertical-align: middle;
+        margin-left: 6px;
+      }
+
+      .icon {
+        width: 20px;
+        height: 20px;
+        color: #2c2c2c;
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.tooltip {
+  max-width: 260px;
 }

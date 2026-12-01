@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 interface TooltipProps {
     children: ReactNode;
-    text: string;
+    text: string | ReactNode;
 }
 
 const Tooltip = ({ children, text }: TooltipProps) => {

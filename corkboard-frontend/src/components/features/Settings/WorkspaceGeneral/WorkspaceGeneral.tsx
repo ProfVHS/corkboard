@@ -15,6 +15,8 @@ import { useToast } from "@/hooks/useToast.ts";
 import SettingsSection from "@/features/Settings/SettingsSection.tsx";
 import { useState } from "react";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
+import { Icon } from "@/ui/Icons/Icon.tsx";
+import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
 
 const schema = yup
     .object({
@@ -95,7 +97,7 @@ const WorkspaceGeneral = () => {
             </div>
 
             <SettingsSection>
-                <SettingsSection.Info title="General" description="Basic information about your workspace, visible to all members" />
+                <SettingsSection.Info title="General" description="Basic information about your workspace" />
                 <SettingsSection.Content
                     children={
                         <>
@@ -107,7 +109,19 @@ const WorkspaceGeneral = () => {
             </SettingsSection>
 
             <SettingsSection>
-                <SettingsSection.Info title="Workflow" description="Enable code prefix" />
+                <SettingsSection.Info
+                    title="Workflow"
+                    description={
+                        <>
+                            Enable code prefix
+                            <Tooltip text="Add a short ID to every task">
+                                <div>
+                                    <Icon icon="info" />
+                                </div>
+                            </Tooltip>
+                        </>
+                    }
+                />
                 <SettingsSection.Content
                     children={
                         <Controller
@@ -135,7 +149,24 @@ const WorkspaceGeneral = () => {
                     </>
                 )}
 
-                <SettingsSection.Info description="Auto assign" />
+                <SettingsSection.Info
+                    description={
+                        <>
+                            Auto assign
+                            <Tooltip
+                                text={
+                                    <>
+                                        When you move a task to <span style={{ color: "#0084FF" }}>In progress</span>, it's automatically assigned to you
+                                    </>
+                                }
+                            >
+                                <div>
+                                    <Icon icon="info" />
+                                </div>
+                            </Tooltip>
+                        </>
+                    }
+                />
                 <SettingsSection.Content
                     children={
                         <Controller

@@ -13,7 +13,7 @@ const SettingsSection = ({ className, children }: SettingsSectionProps) => {
 
 interface SettingsSectionInfoProps {
     title?: string;
-    description: string;
+    description: string | ReactNode;
 }
 
 SettingsSection.Info = ({ title, description }: SettingsSectionInfoProps) => {

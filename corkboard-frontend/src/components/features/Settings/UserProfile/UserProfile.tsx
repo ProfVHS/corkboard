@@ -13,6 +13,8 @@ import { useState } from "react";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { LabeledInput } from "@/ui/LabeledInput/LabeledInput.tsx";
 import type { TaskDisplayType } from "@/types/TaskDisplayType.ts";
+import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
+import { Icon } from "@/ui/Icons/Icon.tsx";
 
 const UserProfile = () => {
     const { user, loading, setUser } = useAuth();
@@ -130,9 +132,19 @@ const UserProfile = () => {
                     }
                 />
 
-                <SettingsSection.Info description="Show tags on board?" />
+                <SettingsSection.Info
+                    description={
+                        <>
+                            Show tags on board?
+                            <Tooltip text="Show tags on board cards. They're always visible in task details">
+                                <span className="info-icon">
+                                    <Icon icon="info" />
+                                </span>
+                            </Tooltip>
+                        </>
+                    }
+                />
                 <SettingsSection.Content children={<Switch defaultChecked={user?.preferences.show_board_tags} onChange={handleChangeShowBoardTags} />} />
-
                 <SettingsSection.Info description="Enable documents and inputs spellcheck" />
                 <SettingsSection.Content children={<Switch defaultChecked={user?.preferences.spellcheck} onChange={handleChangeSpellcheck} />} />
             </SettingsSection>
