@@ -51,7 +51,7 @@ export const ReleasesPage = () => {
     return (
         <Page title="Releases" className="releases">
             <div className="list">
-                <Row>
+                <Row className="header">
                     <span>Releases</span>
                     <div className="actions">
                         <Tooltip text="Completed">
@@ -80,7 +80,7 @@ export const ReleasesPage = () => {
             </div>
 
             <div className="list">
-                Queue
+                <div className="header">Queue</div>
                 <ReleaseList
                     columnId="QUEUED"
                     releases={releases!.filter((r) => r.status === "QUEUED")}
