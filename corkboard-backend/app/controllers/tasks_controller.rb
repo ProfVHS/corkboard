@@ -31,6 +31,7 @@ class TasksController < ApplicationController
 
     if @task.release_id && @task.status != "backlog"
       ReleaseBroadcaster.broadcast(@task.release_id, "create_task", task: @task.as_broadcast)
+      WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_release", release: Release.find(release_id).as_broadcast)
     else
       WorkspaceBroadcaster.broadcast(@task.workspace_id, "create_backlog_task", task: @task.as_broadcast)
     end
@@ -84,6 +85,8 @@ class TasksController < ApplicationController
 
     release_id = new_release_id || old_release_id
 
+    @release = Release.find_by!(id: release_id)
+
     if old_release_id != new_release_id
       ReleaseBroadcaster.broadcast(
         release_id,
@@ -91,12 +94,20 @@ class TasksController < ApplicationController
         board_tasks:   Task.state_for(release_id),
         backlog_tasks: Task.backlog_state_for(@task.workspace_id)
       )
+
+      if old_release_id
+        WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_release", release: Release.find(old_release_id).as_broadcast)
+      end
+      if new_release_id
+        WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_release", release: Release.find(new_release_id).as_broadcast)
+      end
     elsif release_id
       ReleaseBroadcaster.broadcast(
         release_id,
         "move_board_task",
         tasks: Task.state_for(release_id)
       )
+      WorkspaceBroadcaster.broadcast(@release.workspace_id, "update_release", release: @release.as_broadcast)
     else
       WorkspaceBroadcaster.broadcast(
         @task.workspace_id,
@@ -144,6 +155,7 @@ class TasksController < ApplicationController
 
     if release_id
       ReleaseBroadcaster.broadcast(release_id, "delete_task", tasks: Task.state_for(release_id))
+      WorkspaceBroadcaster.broadcast(workspace_id, "update_release", release: Release.find(release_id).as_broadcast)
     else
       WorkspaceBroadcaster.broadcast(workspace_id, "delete_backlog_task", tasks: Task.backlog_state_for(workspace_id))
     end
