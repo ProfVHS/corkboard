@@ -28,6 +28,29 @@
       padding: 1rem;
       background: rgba(255, 255, 255, 0.01);
       overflow-y: auto;
+
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+
+        .button-icon {
+          width: 30px;
+          height: 30px;
+          border: 1px solid colors.$border-color;
+
+          .icon {
+            width: 100%;
+            height: 100%;
+          }
+
+          &.active {
+            color: #3B82F6;
+            border-color: #3B82F6;
+          }
+        }
+      }
     }
 
     @media (max-width: 768px) {

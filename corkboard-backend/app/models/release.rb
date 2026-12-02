@@ -31,7 +31,6 @@ class Release < ApplicationRecord
 
   after_destroy :promote_next_current, if: :current
 
-  default_scope { where(completed: false) }
   acts_as_list scope: [:workspace_id, :status], top_of_list: 0
 
   NOT_QUEUED = "NOT_QUEUED"

@@ -5,16 +5,19 @@ import type { ReleaseType } from "@/types/ReleaseType.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { Row } from "@/layout/Row/Row.tsx";
 import { Page } from "@/layout/Page/Page.tsx";
-import { ReleaseList } from "@/pages/ReleasesPage/ReleaseList/ReleaseList.tsx";
+import ReleaseList from "@/pages/ReleasesPage/ReleaseList/ReleaseList.tsx";
 import Loading from "@/ui/Loading/Loading.tsx";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import CreateModal from "@/ui/Modals/CreateModal.tsx";
 import { EditReleaseModal } from "./EditReleaseModal.tsx";
 import releasesApi from "@/api/releases.ts";
 import { useReleases, useReleasesCache } from "@/query/useReleases.ts";
+import classNames from "classnames";
+import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
 
 export const ReleasesPage = () => {
     const [showCreateReleaseModal, setShowCreateReleaseModal] = useState<boolean>(false);
+    const [showCompletedReleases, setShowCompletedReleases] = useState<boolean>(false);
     const [releaseToDelete, setReleaseToDelete] = useState<ReleaseType | null>(null);
     const [releaseToEdit, setReleaseToEdit] = useState<ReleaseType | null>(null);
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
@@ -50,16 +53,29 @@ export const ReleasesPage = () => {
             <div className="list">
                 <Row>
                     <span>Releases</span>
-                    <Button variant="square" color="outlined" size="large" onClick={() => setShowCreateReleaseModal(true)}>
-                        Create a new Release
-                    </Button>
+                    <div className="actions">
+                        <Tooltip text="Completed">
+                            <Button
+                                variant="icon"
+                                color="outlined"
+                                size="large"
+                                icon="success"
+                                className={classNames("button-icon", { active: showCompletedReleases })}
+                                onClick={() => setShowCompletedReleases(!showCompletedReleases)}
+                            ></Button>
+                        </Tooltip>
+                        <Button variant="square" color="outlined" size="large" onClick={() => setShowCreateReleaseModal(true)}>
+                            Create a new Release
+                        </Button>
+                    </div>
                 </Row>
                 <ReleaseList
-                    columnId="NOT_QUEUED"
-                    releases={releases!.filter((r) => r.status !== "QUEUED")}
+                    columnId={showCompletedReleases ? "COMPLETED" : "NOT_QUEUED"}
+                    releases={releases!.filter((r) => r.status === (showCompletedReleases ? "COMPLETED" : "NOT_QUEUED"))}
                     onMove={setReleases}
                     onEdit={setReleaseToEdit}
                     onDelete={setReleaseToDelete}
+                    readOnly={showCompletedReleases}
                 />
             </div>
 
@@ -67,7 +83,7 @@ export const ReleasesPage = () => {
                 Queue
                 <ReleaseList
                     columnId="QUEUED"
-                    releases={releases!.filter((r) => r.status !== "NOT_QUEUED")}
+                    releases={releases!.filter((r) => r.status === "QUEUED")}
                     onMove={setReleases}
                     onEdit={setReleaseToEdit}
                     onDelete={setReleaseToDelete}

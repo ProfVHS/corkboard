@@ -9,6 +9,7 @@ const selectCurrent = (d: ReleaseType[]) => d.find((r) => r.current) ?? null;
 const selectNext = (d: ReleaseType[]) => d.find((r) => r.next) ?? null;
 const selectQueued = (d: ReleaseType[]) => d.filter((r) => r.status === "QUEUED");
 const selectNotQueued = (d: ReleaseType[]) => d.filter((r) => r.status === "NOT_QUEUED");
+const selectCompleted = (d: ReleaseType[]) => d.filter((r) => r.status === "COMPLETED");
 
 function useReleasesQuery<T>(workspaceId: string | undefined, select: (d: ReleaseType[]) => T) {
     return useQuery({
@@ -28,6 +29,7 @@ export const useCurrentRelease = (workspaceId?: string) => useReleasesQuery(work
 export const useNextRelease = (workspaceId?: string) => useReleasesQuery(workspaceId, selectNext);
 export const useQueuedReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectQueued);
 export const useNotQueuedReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectNotQueued);
+export const useCompletedReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectCompleted);
 
 export function useReleasesCache(workspaceId?: string) {
     const queryClient = useQueryClient();

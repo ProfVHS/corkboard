@@ -4,7 +4,7 @@ export type ReleaseType = {
     position: number;
     current: boolean;
     next?: boolean;
-    status: "NOT_QUEUED" | "QUEUED";
+    status: "NOT_QUEUED" | "QUEUED" | "COMPLETED";
     progress: {
         tasks: number;
         accepted_tasks: number;
