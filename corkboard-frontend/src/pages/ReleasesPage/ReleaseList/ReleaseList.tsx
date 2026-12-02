@@ -14,15 +14,17 @@ type ReleaseListProps = {
     onEdit: (release: ReleaseType) => void;
     onDelete: (release: ReleaseType) => void;
     columnId: string;
+    readOnly?: boolean;
 };
-export const ReleaseList = ({ columnId, releases, onMove, onEdit, onDelete }: ReleaseListProps) => {
+
+const ReleaseList = ({ columnId, releases, onMove, onEdit, onDelete, readOnly }: ReleaseListProps) => {
     const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
     const ref = useRef<HTMLDivElement>(null);
     const releaseIds = releases.map((release) => release.id);
     const workspace = useWorkspaceStore((state) => state.workspace);
 
     useEffect(() => {
-        if (!ref.current) return;
+        if (!ref.current || readOnly) return;
 
         return dropTargetForElements({
             element: ref.current,
@@ -85,6 +87,7 @@ export const ReleaseList = ({ columnId, releases, onMove, onEdit, onDelete }: Re
                         release={releases[0]}
                         onEditClick={() => onEdit(releases[0])}
                         onDeleteClick={() => onDelete(releases[0])}
+                        readOnly={readOnly}
                         isNotDraggable
                     />
                 )}
@@ -97,12 +100,24 @@ export const ReleaseList = ({ columnId, releases, onMove, onEdit, onDelete }: Re
                             transition={{ type: "spring", stiffness: 500, damping: 40, mass: 0.8 }}
                         >
                             {dragOverIndex === index && <div className="placeholder" />}
-                            <Release key={release.id} release={release} onEditClick={() => onEdit(release)} onDeleteClick={() => onDelete(release)} />
+                            <Release
+                                key={release.id}
+                                release={release}
+                                onEditClick={() => onEdit(release)}
+                                onDeleteClick={() => onDelete(release)}
+                                readOnly={readOnly}
+                            />
                         </motion.div>
                     ))}
             </LayoutGroup>
             {dragOverIndex === releases.length && releases.find((r) => r.id) && <div className="placeholder" />}
-            <div className={ClassNames("dropzone", { active: dragOverIndex === releases.length })}>Drop Release Here to remove it from queue</div>
+            {!readOnly && (
+                <div className={ClassNames("dropzone", { active: dragOverIndex === releases.length })}>
+                    Drop Release Here to {columnId === "QUEUED" ? "add it to" : "remove it from"} queue
+                </div>
+            )}
         </motion.div>
     );
 };
+
+export default ReleaseList;

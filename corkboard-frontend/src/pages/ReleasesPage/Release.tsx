@@ -11,23 +11,24 @@ type ReleasesListItemProps = {
     onDeleteClick: () => void;
     onEditClick: () => void;
     isNotDraggable?: boolean;
+    readOnly?: boolean;
 };
 
-export const Release = ({ release, onDeleteClick, onEditClick, isNotDraggable }: ReleasesListItemProps) => {
+export const Release = ({ release, onDeleteClick, onEditClick, isNotDraggable, readOnly }: ReleasesListItemProps) => {
     const [isDragging, setIsDragging] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
     const releaseId = release.id;
 
     useEffect(() => {
-        if (!ref.current && isNotDraggable) return;
+        if (!ref.current || isNotDraggable || readOnly) return;
 
         return draggable({
-            element: ref.current!,
+            element: ref.current,
             getInitialData: () => ({ type: "release", releaseId }),
             onDragStart: () => setIsDragging(true),
             onDrop: () => setIsDragging(false),
         });
-    }, [releaseId, isNotDraggable]);
+    }, [releaseId, isNotDraggable, readOnly]);
 
     const contextMenuOptions = useCallback(
         (): ContextMenuItem[] => [
@@ -51,25 +52,32 @@ export const Release = ({ release, onDeleteClick, onEditClick, isNotDraggable }:
         [onEditClick, onDeleteClick],
     );
 
-    return (
-        <ContextMenu items={contextMenuOptions()}>
-            <div className={ClassNames("release", { ghost: isDragging, "not-draggable": isNotDraggable })} ref={isNotDraggable ? null : ref}>
-                <div className="name">
-                    <div className="number">{release.position + 1}</div>
-                    {release.name}
-                    <div
-                        className={ClassNames("badge", {
-                            current: release.current,
-                            next: release.next,
-                        })}
-                    >
-                        {release.current && "Current"}
-                        {release.next && "Next"}
-                    </div>
+    const content = (
+        <div
+            className={ClassNames("release", {
+                ghost: isDragging,
+                "not-draggable": isNotDraggable || readOnly,
+                "read-only": readOnly,
+            })}
+            ref={isNotDraggable || readOnly ? null : ref}
+        >
+            <div className="name">
+                <div className="number">{release.position + 1}</div>
+                {release.name}
+                <div
+                    className={ClassNames("badge", {
+                        current: release.current,
+                        next: release.next,
+                    })}
+                >
+                    {release.current && "Current"}
+                    {release.next && "Next"}
                 </div>
-
-                <Progress className="progress" maxValue={release.progress?.tasks} value={release.progress?.accepted_tasks} />
             </div>
-        </ContextMenu>
+
+            <Progress className="progress" maxValue={release.progress?.tasks} value={release.progress?.accepted_tasks} />
+        </div>
     );
+
+    return readOnly ? content : <ContextMenu items={contextMenuOptions()}>{content}</ContextMenu>;
 };
