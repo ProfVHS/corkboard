@@ -25,8 +25,6 @@ const TagsManager = () => {
         });
     };
 
-    console.log(tags);
-
     if (isLoading) {
         return <Loading />;
     }

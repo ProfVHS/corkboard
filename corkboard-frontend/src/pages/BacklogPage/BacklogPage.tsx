@@ -17,8 +17,6 @@ export const BacklogPage = () => {
 
     if (isLoadingRelease || isLoadingTasks || isLoadingBacklog) return <Loading overlay={true} />;
 
-    console.log(columns);
-
     return (
         <Page title="Backlog" subTitle={currentRelease?.name} className="backlog-page">
             <BacklogColumn title="Backlog" icon="rows">

@@ -64,7 +64,6 @@ const UserProfile = () => {
         if (!user) return;
 
         usersApi.delete(user.id, (response) => {
-            console.log(response);
             localStorage.setItem("token", "");
             navigate("/");
             resetWorkspaceStore();

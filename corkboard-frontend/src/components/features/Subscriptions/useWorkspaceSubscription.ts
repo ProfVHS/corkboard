@@ -89,7 +89,6 @@ const useWorkspaceSubscription = (workspaceId?: string | null) => {
                     console.log("Disconnected from Workspace", workspaceId);
                 },
                 received: (event: WorkspaceEvent) => {
-                    console.log(event);
                     switch (event.type) {
                         case "send_workspace_invite":
                             addInvitedUser(event.invitedUser);

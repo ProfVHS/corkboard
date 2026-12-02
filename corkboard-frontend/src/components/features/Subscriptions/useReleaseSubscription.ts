@@ -43,7 +43,6 @@ const useReleaseSubscription = (releaseId?: string | null) => {
                     console.log("Disconnected from Release", releaseId);
                 },
                 received: (event: ReleaseEvent) => {
-                    console.log(event);
                     switch (event.type) {
                         case "create_task":
                             addTask(event.task);
