@@ -26,6 +26,7 @@ export const Navbar = () => {
     const isMenuOpen = useWorkspaceMenuStore((store) => store.isOpen);
     const setMenuOpen = useWorkspaceMenuStore((store) => store.setOpen);
     const isActiveDocumentLink = location.pathname.startsWith(`/workspaces/${workspace?.id}/documents/`);
+    const isActiveBacklogLink = location.pathname.startsWith(`/workspaces/${workspace?.id}/backlog/`);
     const [showUserModal, setShowUserModal] = useState<boolean>(false);
 
     const handleWorkspaceCreate = () => {
@@ -102,7 +103,7 @@ export const Navbar = () => {
             {user?.role === "user" && (
                 <>
                     <NavbarItem icon="box" label="Current Release" path={`/workspaces/${workspace?.id}/current_release`} />
-                    <NavbarItem icon="rows" label="Backlog" path={`/workspaces/${workspace?.id}/backlog`} />
+                    <NavbarItem icon="rows" label="Backlog" path={`/workspaces/${workspace?.id}/backlog`} isActive={isActiveBacklogLink} />
                     <NavbarItem icon="bookmarks" label="Releases" path={`/workspaces/${workspace?.id}/releases`} />
                     <NavbarItem icon="document" label="Docs" path={`/workspaces/${workspace?.id}/documents/`} isActive={isActiveDocumentLink} />
                 </>

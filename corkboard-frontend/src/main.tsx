@@ -13,7 +13,7 @@ import WorkspaceGeneral from "@/features/Settings/WorkspaceGeneral/WorkspaceGene
 import WorkspaceUsers from "@/features/Settings/WorkspaceUsers/WorkspaceUsers.tsx";
 import UserProfile from "@/features/Settings/UserProfile/UserProfile.tsx";
 import { WorkspaceList } from "@/features/Settings/WorkspaceList/WorkspaceList.tsx";
-import { BacklogPage } from "@/pages/BacklogPage/BacklogPage.tsx";
+import BacklogPage from "@/pages/BacklogPage/BacklogPage.tsx";
 import { Documents } from "@/features/Documents/Documents.tsx";
 import TaskDisplay from "@/features/TaskModal/TaskDisplay.tsx";
 import ToastContainer from "@/ui/Toast/ToastContainer.tsx";

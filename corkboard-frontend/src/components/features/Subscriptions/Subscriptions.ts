@@ -9,9 +9,10 @@ const Subscriptions = () => {
     const workspaceId = useWorkspaceStore((s) => s.workspace?.id);
     const userId = useAuth().user?.id;
     const { data: currentRelease } = useCurrentRelease(workspaceId);
+    const activeReleaseId = useWorkspaceStore((s) => s.activeReleaseId);
 
     useWorkspaceSubscription(workspaceId);
-    useReleaseSubscription(currentRelease?.id);
+    useReleaseSubscription(activeReleaseId ?? currentRelease?.id);
     useUserSubscription(userId);
 
     return null;

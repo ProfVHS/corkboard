@@ -6,34 +6,40 @@ import { api } from "@/api";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCurrentRelease } from "@/query/useReleases.ts";
 
+type QueryOpts = { refetchOnMount?: boolean | "always"; staleTime?: number };
+
 const COLUMN_ORDER: TaskStatus[] = ["adjustments", "todo", "in_progress", "review_pending", "testing", "accepted"];
 const bySort = (a: TaskType, b: TaskType) => a.position - b.position;
 
 const selectColumns = (tasks: TaskType[]) => COLUMN_ORDER.map((id) => ({ id, tasks: tasks.filter((t) => t.status === id).sort(bySort) }));
 const selectSorted = (tasks: TaskType[]) => [...tasks].sort(bySort);
 
-function useBoardQuery<T>(releaseId: string | undefined, select: (d: TaskType[]) => T) {
+function useBoardQuery<T>(releaseId: string | undefined, select: (d: TaskType[]) => T, opts?: QueryOpts) {
     return useQuery({
         queryKey: taskKeys.board(releaseId),
         queryFn: async () => (await api.get<TaskType[]>(`/tasks`, { params: { release_id: releaseId } })).data,
         enabled: !!releaseId,
-        staleTime: 5 * 60 * 1000,
+        staleTime: opts?.staleTime ?? 5 * 60 * 1000,
+        refetchOnMount: opts?.refetchOnMount ?? true,
         select,
     });
 }
-export const useBoardColumns = (releaseId?: string) => useBoardQuery(releaseId, selectColumns);
+export const useBoardColumns = (releaseId?: string, opts?: QueryOpts) => useBoardQuery(releaseId, selectColumns, opts);
+
 export const useBoardTask = (releaseId: string | undefined, taskId: string) => useBoardQuery(releaseId, (d) => d.find((t) => t.id === taskId));
 
-function useBacklogQuery<T>(workspaceId: string | undefined, select: (d: TaskType[]) => T) {
+function useBacklogQuery<T>(workspaceId: string | undefined, select: (d: TaskType[]) => T, opts?: QueryOpts) {
     return useQuery({
         queryKey: taskKeys.backlog(workspaceId),
         queryFn: async () => (await api.get<TaskType[]>(`/workspaces/${workspaceId}/backlog`)).data,
         enabled: !!workspaceId,
-        staleTime: 5 * 60 * 1000,
+        staleTime: opts?.staleTime ?? 5 * 60 * 1000,
+        refetchOnMount: opts?.refetchOnMount ?? true,
         select,
     });
 }
-export const useBacklogTasks = (workspaceId?: string) => useBacklogQuery(workspaceId, selectSorted);
+export const useBacklogTasks = (workspaceId?: string, opts?: QueryOpts) => useBacklogQuery(workspaceId, selectSorted, opts);
+
 export const useBacklogTask = (workspaceId: string | undefined, taskId: string) => useBacklogQuery(workspaceId, (d) => d.find((t) => t.id === taskId));
 
 const createCache = (queryClient: QueryClient, key: readonly unknown[]) => {
