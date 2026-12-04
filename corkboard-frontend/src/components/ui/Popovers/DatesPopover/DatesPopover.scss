@@ -37,8 +37,30 @@
       gap: 10px;
       margin-bottom: 5px;
 
-      .input {
-        width: 135px;
+      .input-box {
+        position: relative;
+
+        .input {
+          width: 135px;
+        }
+
+        .icon {
+          position: absolute;
+          top: 3px;
+          right: 3px;
+
+          transition: opacity 0.1s ease-in;
+          opacity: 0;
+
+          width: 24px;
+          height: 24px;
+        }
+
+        &:hover {
+          .icon {
+            opacity: 1;
+          }
+        }
       }
     }
   }

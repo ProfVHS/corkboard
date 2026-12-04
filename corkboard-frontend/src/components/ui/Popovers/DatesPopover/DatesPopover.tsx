@@ -8,6 +8,7 @@ import { DayPicker, type DateRange } from "react-day-picker";
 import { useMemo, useState } from "react";
 import { format, isSameYear, isSameDay, parse, isValid, startOfDay, differenceInCalendarDays } from "date-fns";
 import tasksApi from "@/api/tasks.ts";
+import { Button } from "@/ui/Button/Button.tsx";
 
 const formatDate = (date?: Date | null): string => {
     if (!date) return "";
@@ -117,6 +118,11 @@ const DatesPopover = ({ taskId, taskStartDate, taskDueDate }: DatesPopoverProps)
         if (e.key === "Enter") commitInput(key);
     };
 
+    const clearField = (key: Field) => {
+        applyRange({ from: range.from, to: range.to, [key]: undefined });
+        if (activeField === key) setActiveField(null);
+    };
+
     const from = range?.from;
     const to = range?.to;
     const both = from && to && !isSameDay(from, to) ? { from, to } : null;
@@ -160,28 +166,34 @@ const DatesPopover = ({ taskId, taskStartDate, taskDueDate }: DatesPopoverProps)
             >
                 <div>
                     <div className="inputs">
-                        <Input
-                            autoFocus={false}
-                            className={activeField === "from" ? "active" : ""}
-                            placeholder="Start date"
-                            value={valueFor("from")}
-                            onChange={(e) => setDraft({ key: "from", text: e.target.value })}
-                            onFocus={() => setActiveField("from")}
-                            onClick={() => setActiveField("from")}
-                            onBlur={() => commitInput("from")}
-                            onKeyDown={onEnter("from")}
-                        />
-                        <Input
-                            autoFocus={false}
-                            className={activeField === "to" ? "active" : ""}
-                            placeholder="Due date"
-                            value={valueFor("to")}
-                            onChange={(e) => setDraft({ key: "to", text: e.target.value })}
-                            onFocus={() => setActiveField("to")}
-                            onClick={() => setActiveField("to")}
-                            onBlur={() => commitInput("to")}
-                            onKeyDown={onEnter("to")}
-                        />
+                        <div className="input-box">
+                            <Input
+                                autoFocus={false}
+                                className={activeField === "from" ? "active" : ""}
+                                placeholder="Start date"
+                                value={valueFor("from")}
+                                onChange={(e) => setDraft({ key: "from", text: e.target.value })}
+                                onFocus={() => setActiveField("from")}
+                                onClick={() => setActiveField("from")}
+                                onBlur={() => commitInput("from")}
+                                onKeyDown={onEnter("from")}
+                            />
+                            <Button variant="icon" icon="close" onClick={() => clearField("from")} />
+                        </div>
+                        <div className="input-box">
+                            <Input
+                                autoFocus={false}
+                                className={activeField === "to" ? "active" : ""}
+                                placeholder="Due date"
+                                value={valueFor("to")}
+                                onChange={(e) => setDraft({ key: "to", text: e.target.value })}
+                                onFocus={() => setActiveField("to")}
+                                onClick={() => setActiveField("to")}
+                                onBlur={() => commitInput("to")}
+                                onKeyDown={onEnter("to")}
+                            />
+                            <Button variant="icon" icon="close" onClick={() => clearField("to")} />
+                        </div>
                     </div>
 
                     <DayPicker
