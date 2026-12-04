@@ -89,7 +89,14 @@ export const ReleasesPage = () => {
                     onDelete={setReleaseToDelete}
                 />
             </div>
-            {showCreateReleaseModal && <CreateModal title="Create new release" onSave={handleSave} onClose={() => setShowCreateReleaseModal(false)} />}
+            {showCreateReleaseModal && (
+                <CreateModal
+                    title="Create new release"
+                    defaultValue={`Release ${releases && releases.length > 0 ? releases.length + 1 : 1}`}
+                    onSave={handleSave}
+                    onClose={() => setShowCreateReleaseModal(false)}
+                />
+            )}
             {releaseToDelete && (
                 <ConfirmationModal
                     title="Delete Release:"

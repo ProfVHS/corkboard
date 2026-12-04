@@ -9,11 +9,12 @@ import CreateModal from "@/ui/Modals/CreateModal.tsx";
 import releasesApi from "@/api/releases.ts";
 import workspacesApi from "@/api/workspaces.ts";
 import CompleteReleaseModal, { type NotAcceptedTasksAction } from "@/pages/CurrentReleasePage/CompleteReleaseModal.tsx";
-import { useCurrentRelease } from "@/query/useReleases.ts";
+import { useCurrentRelease, useReleases } from "@/query/useReleases.ts";
 
 export const CurrentReleasePage = () => {
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const { data: currentRelease, isLoading } = useCurrentRelease(workspaceId!);
+    const { data: releases } = useReleases(workspaceId);
 
     const [showCreateReleaseModal, setShowCreateReleaseModal] = useState(false);
     const [showCompleteReleaseModal, setShowCompleteReleaseModal] = useState(false);
@@ -58,7 +59,14 @@ export const CurrentReleasePage = () => {
                 </div>
             )}
 
-            {showCreateReleaseModal && <CreateModal title="Create new release" onSave={handleCreateRelease} onClose={() => setShowCreateReleaseModal(false)} />}
+            {showCreateReleaseModal && (
+                <CreateModal
+                    title="Create new release"
+                    defaultValue={`Release ${releases && releases.length > 0 ? releases.length + 1 : 1}`}
+                    onSave={handleCreateRelease}
+                    onClose={() => setShowCreateReleaseModal(false)}
+                />
+            )}
             {showCompleteReleaseModal && <CompleteReleaseModal onClose={() => setShowCompleteReleaseModal(false)} onSave={handleCompleteRelease} />}
         </Page>
     );

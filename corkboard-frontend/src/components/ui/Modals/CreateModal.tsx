@@ -9,6 +9,7 @@ type CreateModalProps = {
     inputLabel?: string;
     buttonLabel?: string;
     requiredMessage?: string;
+    defaultValue?: string;
     onSave: (data: Inputs) => void;
     onClose: () => void;
 };
@@ -22,10 +23,13 @@ const CreateModal = ({
     inputLabel = "Name",
     buttonLabel = "Create",
     requiredMessage = "This field cannot be empty!",
+    defaultValue = "",
     onClose,
     onSave,
 }: CreateModalProps) => {
-    const { register, handleSubmit } = useForm<Inputs>();
+    const { register, handleSubmit } = useForm<Inputs>({
+        defaultValues: { name: defaultValue },
+    });
 
     const onSubmit: SubmitHandler<Inputs> = (data) => {
         onSave(data);
@@ -37,7 +41,6 @@ const CreateModal = ({
             <Modal.Body>
                 <LabeledInput
                     style={{ width: "100%" }}
-                    defaultValue=""
                     label={inputLabel}
                     register={register("name", {
                         required: requiredMessage,
