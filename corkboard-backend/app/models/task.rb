@@ -14,7 +14,6 @@
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  release_id   :uuid
-#  user_id      :uuid
 #  workspace_id :uuid
 #
 # Indexes
@@ -25,7 +24,6 @@
 # Foreign Keys
 #
 #  fk_rails_...  (release_id => releases.id) ON DELETE => cascade
-#  fk_rails_...  (user_id => users.id) ON DELETE => nullify
 #  fk_rails_...  (workspace_id => workspaces.id) ON DELETE => cascade
 #
 
@@ -36,9 +34,10 @@
 class Task < ApplicationRecord
   belongs_to :release, optional: true
   belongs_to :workspace
-  belongs_to :user, optional: true
   has_many :tasks_tags, dependent: :destroy
   has_many :tags, through: :tasks_tags
+  has_many :tasks_users, dependent: :destroy
+  has_many :users, through: :tasks_users
   has_one :document, dependent: :destroy
 
   has_many :blocked_tasks, dependent: :destroy
@@ -90,17 +89,17 @@ class Task < ApplicationRecord
       workspace_id: workspace_id,
       tags: tag_ids,
       blocked_by: blocked_by,
-      user: user && { id: user.id, username: user.username }
+      users: users.map { |u| { id: u.id, username: u.username } }
     }
   end
 
   def self.state_for(release_id)
-    where(release_id: release_id).includes(:user, :tags).reorder(:position).map(&:as_broadcast)
+    where(release_id: release_id).includes(:users, :tags).reorder(:position).map(&:as_broadcast)
   end
 
   def self.backlog_state_for(workspace_id)
     where(workspace_id: workspace_id, release_id: nil, status: "backlog")
-      .includes(:user, :tags).reorder(:position).map(&:as_broadcast)
+      .includes(:users, :tags).reorder(:position).map(&:as_broadcast)
   end
 
   private

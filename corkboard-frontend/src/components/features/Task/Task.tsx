@@ -202,7 +202,7 @@ export const Task = memo(({ task }: TaskProps) => {
                         />
                     </div>
                     {task.blocked_by?.length > 0 && <Icon icon="lock" className="lock" />}
-                    <UserPopover taskId={taskId} taskUser={task.user} />
+                    <UserPopover taskId={taskId} taskUsers={task.users} />
                 </div>
 
                 <div className="details">

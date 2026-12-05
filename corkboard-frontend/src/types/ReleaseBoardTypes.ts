@@ -11,7 +11,7 @@ export type TaskType = {
     position: number;
     priority: string | null;
     code_name: string;
-    user: User | null;
+    users: User[];
     tags: string[];
     start_date: string | null;
     due_date: string | null;

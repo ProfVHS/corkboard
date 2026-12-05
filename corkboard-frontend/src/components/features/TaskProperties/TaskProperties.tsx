@@ -45,7 +45,7 @@ const TaskProperties = ({ task }: TaskPropertiesProps) => {
             id: "assign",
             name: "Assign",
             icon: "circleUser",
-            component: <UserPopover taskId={task.id} taskUser={task.user} variant="modal" />,
+            component: <UserPopover taskId={task.id} taskUsers={task.users} variant="modal" />,
         },
         {
             id: "status",
