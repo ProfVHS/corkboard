@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useWorkspaceMenuStore } from "@/store/workspaceMenuStore.ts";
 import type { User } from "@/context/auth/types.ts";
+import usersApi from "@/api/users.ts";
+import { useAuth } from "@/context/auth/useAuth.ts";
 
 type WorkspaceMenuItemProps = {
     id: string;
@@ -17,9 +19,13 @@ export const WorkspaceMenuItem = ({ id, name, owner, number_of_members, code_pre
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
     const setMenuOpen = useWorkspaceMenuStore((state) => state.setOpen);
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const handleSwitchWorkspace = () => {
+        if (!user) return;
+
         localStorage.setItem("workspace_id", id);
+        usersApi.update(user.id, { last_workspace_id: id }, () => {});
         setWorkspace({ id, name, logo: "", owner, number_of_members, code_prefix, code_prefix_enabled });
         setMenuOpen(false);
         navigate(`/workspaces/${id}/current_release`);

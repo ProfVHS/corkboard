@@ -33,7 +33,7 @@ class UsersController < ApplicationController
 
   private
 
-  ALLOWED_PARAMS = [:username, :password, :password_confirmation]
+  ALLOWED_PARAMS = [:username, :password, :password_confirmation, :last_workspace_id]
 
   def user_params
     params.permit(ALLOWED_PARAMS)
