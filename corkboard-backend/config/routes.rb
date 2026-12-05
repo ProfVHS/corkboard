@@ -35,6 +35,8 @@ Rails.application.routes.draw do
       put :move
       put :block
       delete :unblock
+      post :assign
+      delete :unassign
     end
     resources :tags, only: [] do
       member do

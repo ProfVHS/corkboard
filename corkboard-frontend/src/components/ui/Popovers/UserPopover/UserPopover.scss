@@ -4,7 +4,28 @@
   .trigger {
     display: flex;
     align-items: center;
-    gap: 10px;
+
+    .users {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .user-avatar {
+      flex-shrink: 0;
+    }
+
+    .more {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+
+      font-size: 11px;
+      color: #5a5a5a;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 0 2px 0 6px;
+    }
   }
 
   .item {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_211340) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_104032) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -83,7 +83,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_211340) do
     t.date "start_date"
     t.string "status"
     t.datetime "updated_at", null: false
-    t.uuid "user_id"
     t.uuid "workspace_id"
     t.index ["release_id", "status", "position"], name: "index_tasks_on_release_id_and_status_and_position"
     t.index ["workspace_id", "code_name"], name: "index_tasks_on_workspace_id_and_code_name", unique: true
@@ -97,6 +96,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_211340) do
     t.index ["tag_id"], name: "index_tasks_tags_on_tag_id"
     t.index ["task_id", "tag_id"], name: "index_tasks_tags_on_task_id_and_tag_id", unique: true
     t.index ["task_id"], name: "index_tasks_tags_on_task_id"
+  end
+
+  create_table "tasks_users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.uuid "task_id", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["task_id", "user_id"], name: "index_tasks_users_on_task_id_and_user_id", unique: true
+    t.index ["task_id"], name: "index_tasks_users_on_task_id"
+    t.index ["user_id"], name: "index_tasks_users_on_user_id"
   end
 
   create_table "user_preferences", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -162,10 +171,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_211340) do
   add_foreign_key "releases", "workspaces", on_delete: :cascade
   add_foreign_key "tags", "workspaces"
   add_foreign_key "tasks", "releases", on_delete: :cascade
-  add_foreign_key "tasks", "users", on_delete: :nullify
   add_foreign_key "tasks", "workspaces", on_delete: :cascade
   add_foreign_key "tasks_tags", "tags"
   add_foreign_key "tasks_tags", "tasks"
+  add_foreign_key "tasks_users", "tasks", on_delete: :cascade
+  add_foreign_key "tasks_users", "users", on_delete: :cascade
   add_foreign_key "user_preferences", "users", on_delete: :cascade
   add_foreign_key "users", "workspaces", column: "last_workspace_id", on_delete: :nullify
   add_foreign_key "users_workspaces", "users", on_delete: :cascade

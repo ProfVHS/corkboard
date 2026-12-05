@@ -21,30 +21,29 @@
   .header {
     width: 100%;
     display: flex;
-    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
 
     .name {
-      width: 80%;
+      flex: 1;
       min-width: 0;
-
-      .editable-text__label {
-      }
     }
 
     .lock {
       width: 22px;
       height: 22px;
-      margin-right: 5px;
+      flex-shrink: 0;
       color: #00699D;
     }
 
     .user-popover {
-      height: 22px;
-      width: 22px;
+      width: auto;
+      flex-shrink: 0;
+      margin-left: auto;
 
-      .trigger {
-        height: 22px;
+      .user-avatar {
         width: 22px;
+        height: 22px;
       }
     }
   }

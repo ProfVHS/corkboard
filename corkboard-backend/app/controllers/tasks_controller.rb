@@ -175,6 +175,27 @@ class TasksController < ApplicationController
     head :no_content
   end
 
+  def assign
+    user = @task.workspace.users.find(params[:user_id])
+    @task.tasks_users.find_or_create_by!(user: user)
+
+    if @task.release_id.present?
+      ReleaseBroadcaster.broadcast(@task.release_id, "update_task", task: @task.as_broadcast)
+    else
+      WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_backlog_task", task: @task.as_broadcast)
+    end
+  end
+
+  def unassign
+    @task.tasks_users.where(task_id: params[:id], user_id: params[:user_id]).destroy_all
+
+    if @task.release_id.present?
+      ReleaseBroadcaster.broadcast(@task.release_id, "update_task", task: @task.as_broadcast)
+    else
+      WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_backlog_task", task: @task.as_broadcast)
+    end
+  end
+
   private
 
   UPDATE_PARAMS = [:name, :priority, :start_date, :due_date, :user_id, blocked_by_ids: []]
