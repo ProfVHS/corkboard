@@ -1,17 +1,13 @@
 export type User = {
     id: string;
     username: string;
-    avatar_url: string;
+    avatar_url: string | null;
     color: string;
 };
 
-export type UserSettings = {
-    id: string;
-    username: string;
-    avatar_url: string | null;
+export type UserSettings = User & {
     preferences: UserPreferences;
     role: "user" | "superadmin";
-    color: string;
 };
 
 export type UserPreferences = {
