@@ -50,6 +50,10 @@
   &__stage {
     position: relative;
     overflow: hidden;
+    align-self: center;
+    max-width: 100%;
+    border-radius: 12px;
+    background: #111;
     touch-action: none;
     cursor: grab;
 
@@ -65,6 +69,42 @@
     max-width: none;
     user-select: none;
     z-index: 1;
+  }
+
+  &__frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
+    border-radius: 0.5rem;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    box-sizing: border-box;
+  }
+
+  &__frame-hint {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+  }
+
+  &__stage:active &__frame-hint {
+    opacity: 0;
+  }
+
+  &__zoom-label {
+    font-size: 0.85rem;
+    color: #6b6b6b;
   }
 
   &__zoom {

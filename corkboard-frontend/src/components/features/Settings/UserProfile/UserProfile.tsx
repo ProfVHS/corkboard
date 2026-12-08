@@ -80,18 +80,21 @@ const UserProfile = () => {
     if (loading) return <Loading />;
 
     const handleAvatarSave = (value: Blob) => {
-        if (!user) return;
+        if (!user) return Promise.reject();
 
         const formData = new FormData();
 
-        formData.append("user[avatar]", value);
+        formData.append("avatar", value, "avatar.jpg");
 
-        api.put(`users/${user.id}`, formData, {
+        return api.put(`users/${user.id}`, formData, {
             headers: {
                 "Content-Type": "multipart/form-data",
             },
         }).then((response) => {
             setUser(response.data);
+        }).catch((error) => {
+            toast.error("Failed to upload avatar");
+            throw error;
         });
     };
 
@@ -118,60 +121,54 @@ const UserProfile = () => {
             <span className="title">My settings</span>
             <SettingsSection>
                 <SettingsSection.Info title="Profile" description="Your personal information and account security settings" />
-                <SettingsSection.Content
-                    className="profile"
-                    children={
-                        <>
-                            <div className="avatar">A</div>
-                            {user && <UserAvatar onClick={handleAvatarClick} user={user} />}
-                            <input type="file" ref={avatarInput} onChange={(e) => handleFileChange(e)} style={{ display: "none" }} />
-                            <LabeledInput
-                                label="Full Name"
-                                value={username}
-                                autoFocus={false}
-                                onChange={(e) => setUsername(e.target.value)}
-                                onBlur={(e) => handleChangeUsername(e.target.value)}
-                            />
-                        </>
-                    }
-                />
+                <SettingsSection.Content className="profile">
+                    <div className="photo-upload">
+                        {user && <UserAvatar user={user} />}
+                        <Button color="secondary" size="small" onClick={handleAvatarClick}>
+                            Upload photo
+                        </Button>
+                        <input type="file" accept="image/*" ref={avatarInput} onChange={(e) => handleFileChange(e)} style={{ display: "none" }} />
+                    </div>
+                    <LabeledInput
+                        label="Full Name"
+                        value={username}
+                        autoFocus={false}
+                        onChange={(e) => setUsername(e.target.value)}
+                        onBlur={(e) => handleChangeUsername(e.target.value)}
+                    />
+                </SettingsSection.Content>
             </SettingsSection>
 
             <SettingsSection>
                 <SettingsSection.Info title="Preferences" description="Choose how task details should open — as a modal window or a side panel" />
-                <SettingsSection.Content
-                    className="task-display"
-                    children={
-                        <>
-                            <label className="radio-option">
-                                <input
-                                    type="radio"
-                                    name="taskDisplay"
-                                    value="modal"
-                                    checked={user?.preferences.task_display === "modal"}
-                                    onChange={() => handleChangeTaskDisplay("modal")}
-                                />
-                                <span className="icon icon-modal">
-                                    <span className="shape" />
-                                </span>
-                                <span className="label">Modal</span>
-                            </label>
-                            <label className="radio-option">
-                                <input
-                                    type="radio"
-                                    name="taskDisplay"
-                                    value="sidebar"
-                                    checked={user?.preferences.task_display === "sidebar"}
-                                    onChange={() => handleChangeTaskDisplay("sidebar")}
-                                />
-                                <span className="icon icon-sidebar">
-                                    <span className="shape" />
-                                </span>
-                                <span className="label">Panel</span>
-                            </label>
-                        </>
-                    }
-                />
+                <SettingsSection.Content className="task-display">
+                    <label className="radio-option">
+                        <input
+                            type="radio"
+                            name="taskDisplay"
+                            value="modal"
+                            checked={user?.preferences.task_display === "modal"}
+                            onChange={() => handleChangeTaskDisplay("modal")}
+                        />
+                        <span className="icon icon-modal">
+                            <span className="shape" />
+                        </span>
+                        <span className="label">Modal</span>
+                    </label>
+                    <label className="radio-option">
+                        <input
+                            type="radio"
+                            name="taskDisplay"
+                            value="sidebar"
+                            checked={user?.preferences.task_display === "sidebar"}
+                            onChange={() => handleChangeTaskDisplay("sidebar")}
+                        />
+                        <span className="icon icon-sidebar">
+                            <span className="shape" />
+                        </span>
+                        <span className="label">Panel</span>
+                    </label>
+                </SettingsSection.Content>
 
                 <SettingsSection.Info
                     description={
@@ -185,48 +182,46 @@ const UserProfile = () => {
                         </>
                     }
                 />
-                <SettingsSection.Content children={<Switch defaultChecked={user?.preferences.show_board_tags} onChange={handleChangeShowBoardTags} />} />
+                <SettingsSection.Content>
+                    <Switch defaultChecked={user?.preferences.show_board_tags} onChange={handleChangeShowBoardTags} />
+                </SettingsSection.Content>
                 <SettingsSection.Info description="Enable documents and inputs spellcheck" />
-                <SettingsSection.Content children={<Switch defaultChecked={user?.preferences.spellcheck} onChange={handleChangeSpellcheck} />} />
+                <SettingsSection.Content>
+                    <Switch defaultChecked={user?.preferences.spellcheck} onChange={handleChangeSpellcheck} />
+                </SettingsSection.Content>
             </SettingsSection>
 
             <SettingsSection>
                 <SettingsSection.Info title="Danger zone" description="Proceed with caution" />
-                <SettingsSection.Content
-                    children={
-                        <>
-                            <Button color="secondary" onClick={() => setSHowLogoutModal(true)}>
-                                Log out
-                            </Button>
-                            <Button color="red" onClick={() => setSHowDeleteModal(true)}>
-                                Delete account
-                            </Button>
-                            {showDeleteModal && (
-                                <ConfirmationModal
-                                    title="Delete account?"
-                                    message={
-                                        <span>
-                                            Your account will be <b>permanently deleted</b>, along with your workspaces and all the releases, tasks, and
-                                            documents in them. This cannot be undone.
-                                        </span>
-                                    }
-                                    onDelete={handleDelete}
-                                    onClose={() => setSHowDeleteModal(false)}
-                                />
-                            )}
-                            {showLogoutModal && (
-                                <ConfirmationModal
-                                    title="Log out?"
-                                    message={
-                                        <span>Are you sure you want to log out of your account? You will need to sign in again to access your workspace.</span>
-                                    }
-                                    onDelete={handleLogout}
-                                    onClose={() => setSHowLogoutModal(false)}
-                                />
-                            )}
-                        </>
-                    }
-                />
+                <SettingsSection.Content>
+                    <Button color="secondary" onClick={() => setSHowLogoutModal(true)}>
+                        Log out
+                    </Button>
+                    <Button color="red" onClick={() => setSHowDeleteModal(true)}>
+                        Delete account
+                    </Button>
+                    {showDeleteModal && (
+                        <ConfirmationModal
+                            title="Delete account?"
+                            message={
+                                <span>
+                                    Your account will be <b>permanently deleted</b>, along with your workspaces and all the releases, tasks, and documents in
+                                    them. This cannot be undone.
+                                </span>
+                            }
+                            onDelete={handleDelete}
+                            onClose={() => setSHowDeleteModal(false)}
+                        />
+                    )}
+                    {showLogoutModal && (
+                        <ConfirmationModal
+                            title="Log out?"
+                            message={<span>Are you sure you want to log out of your account? You will need to sign in again to access your workspace.</span>}
+                            onDelete={handleLogout}
+                            onClose={() => setSHowLogoutModal(false)}
+                        />
+                    )}
+                </SettingsSection.Content>
             </SettingsSection>
         </div>
     );

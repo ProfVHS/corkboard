@@ -31,8 +31,10 @@ class Document < ApplicationRecord
       id: id,
       name: name,
       owner: {
-        id: owner_id,
-        username: User.find(owner_id).username
+        id: owner.id,
+        username: owner.username,
+        color: owner.color,
+        avatar_url: owner.avatar_url
       },
       updated_at: updated_at,
     }

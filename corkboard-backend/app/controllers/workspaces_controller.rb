@@ -13,7 +13,7 @@ class WorkspacesController < ApplicationController
 
   def update
     @workspace = current_user.workspaces.find(params[:id])
-    code_prefix_changed = @workspace.code_prefix != params[:code_prefix]
+    code_prefix_changed = params.key?(:code_prefix) && @workspace.code_prefix != params[:code_prefix]
     @workspace&.update!(workspace_params)
     @workspace&.rebuild_task_codes! if code_prefix_changed
     release_id = @workspace&.current_release&.id
@@ -52,9 +52,9 @@ class WorkspacesController < ApplicationController
 
   def collaborators
     @workspace = Workspace.find(params[:id])
-    @users = @workspace.users
+    @users = @workspace.users.includes(avatar_attachment: :blob)
     invited_user_ids = WorkspaceInvitation.where(workspace_id: params[:id]).pluck(:invited_user_id)
-    @invited_users = User.where(id: invited_user_ids)
+    @invited_users = User.where(id: invited_user_ids).includes(avatar_attachment: :blob)
   end
 
   def invitation

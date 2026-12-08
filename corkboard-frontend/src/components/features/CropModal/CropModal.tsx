@@ -3,6 +3,11 @@ import React, { useCallback, useRef, useState } from "react";
 import { Button } from "../../ui/Button/Button.tsx";
 import "./CropModal.scss"
 
+const STAGE_WIDTH = 440;
+const STAGE_HEIGHT = 300;
+const CROP_SIZE = 220;
+const OUTPUT_SIZE = 512;
+
 type NaturalSize = {
     w: number;
     h: number;
@@ -21,7 +26,7 @@ type DragState = {
 
 type CropModal = {
     imagePath: string;
-    onConfirm: (blob: Blob) => void;
+    onConfirm: (blob: Blob) => Promise<unknown>;
     onClose: () => void;
 };
 
@@ -30,6 +35,7 @@ export const CropImageModal = ({imagePath, onConfirm, onClose}: CropModal) => {
     const [baseScale, setBaseScale] = useState<number>(1);
     const [zoom, setZoom] = useState<number>(1);
     const [offset, setOffset] = useState<Offset>({ x: 0, y: 0 });
+    const [uploading, setUploading] = useState<boolean>(false);
 
     const imgRef = useRef<HTMLImageElement>(null);
     const dragState = useRef<DragState | null>(null);
@@ -40,8 +46,8 @@ export const CropImageModal = ({imagePath, onConfirm, onClose}: CropModal) => {
             const scale = baseScale * currentZoom;
             const scaledW = size.w * scale;
             const scaledH = size.h * scale;
-            const maxX = Math.max(0, (scaledW - 280) / 2);
-            const maxY = Math.max(0, (scaledH - 280) / 2);
+            const maxX = Math.max(0, (scaledW - CROP_SIZE) / 2);
+            const maxY = Math.max(0, (scaledH - CROP_SIZE) / 2);
             return {
                 x: Math.min(maxX, Math.max(-maxX, next.x)),
                 y: Math.min(maxY, Math.max(-maxY, next.y)),
@@ -78,7 +84,7 @@ export const CropImageModal = ({imagePath, onConfirm, onClose}: CropModal) => {
         const target = e.currentTarget;
         const w = target.naturalWidth;
         const h = target.naturalHeight;
-        const scale = Math.max(280 / w, 280 / h);
+        const scale = Math.max(CROP_SIZE / w, CROP_SIZE / h);
         setNaturalSize({ w, h });
         setBaseScale(scale);
         setZoom(1);
@@ -102,48 +108,57 @@ export const CropImageModal = ({imagePath, onConfirm, onClose}: CropModal) => {
     };
 
     const handleSave = () => {
-        if (!naturalSize || !imgRef.current) return;
+        if (!naturalSize || !imgRef.current || uploading) return;
 
         const canvas = document.createElement("canvas");
-        canvas.width = 280;
-        canvas.height = 280;
+        canvas.width = OUTPUT_SIZE;
+        canvas.height = OUTPUT_SIZE;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        const exportScale = 1;
+        const exportScale = OUTPUT_SIZE / CROP_SIZE;
         const scale = baseScale * zoom * exportScale;
         const drawW = naturalSize.w * scale;
         const drawH = naturalSize.h * scale;
 
-        const dx = 280 / 2 - drawW / 2 + offset.x * exportScale;
-        const dy = 280 / 2 - drawH / 2 + offset.y * exportScale;
+        const dx = OUTPUT_SIZE / 2 - drawW / 2 + offset.x * exportScale;
+        const dy = OUTPUT_SIZE / 2 - drawH / 2 + offset.y * exportScale;
 
         ctx.save();
         ctx.drawImage(imgRef.current, dx, dy, drawW, drawH);
         ctx.restore();
 
+        setUploading(true);
         canvas.toBlob((blob) => {
-            if(!blob) return;
-            onConfirm(blob);
+            if (!blob) {
+                setUploading(false);
+                return;
+            }
+            onConfirm(blob)
+                .then(() => onClose())
+                .catch(() => setUploading(false));
         }, 'image/jpeg');
     };
 
     return (
-        <Modal onClose={() => onClose()} className="crop-modal">
+        <Modal onClose={() => !uploading && onClose()} className="crop-modal">
             <Modal.Header>Crop Photo</Modal.Header>
             <Modal.Body>
-                <div className="crop-modal__hint">Drag the photo to change the frame, and use the slider to zoom in.</div>
                 <div
                     className="crop-modal__stage"
-                    style={{ width: 280, height: 280 }}
+                    style={{ width: STAGE_WIDTH, height: STAGE_HEIGHT }}
                     onPointerDown={onPointerDown}
                     onPointerMove={onPointerMove}
                     onPointerUp={onPointerUp}
                     onPointerLeave={onPointerUp}
                 >
                     <img ref={imgRef} src={imagePath} alt="" onLoad={handleImgLoad} style={imgStyle} className="crop-modal__image" draggable={false} />
+                    <div className="crop-modal__frame" style={{ width: CROP_SIZE, height: CROP_SIZE }}>
+                        <span className="crop-modal__frame-hint">Drag to reposition</span>
+                    </div>
                 </div>
                 <div className="crop-modal__zoom">
+                    <span className="crop-modal__zoom-label">Zoom</span>
                     <input
                         type="range"
                         min={1}
@@ -152,13 +167,13 @@ export const CropImageModal = ({imagePath, onConfirm, onClose}: CropModal) => {
                         value={zoom}
                         onChange={handleZoomChange}
                         className="crop-modal__zoom-slider"
-                        aria-label="Powiększenie"
+                        aria-label="Zoom"
                     />
                 </div>
             </Modal.Body>
             <Modal.Footer>
-                <Button color="outlined" onClick={() => onClose()}>Cancel</Button>
-                <Button color="secondary" onClick={handleSave}>Upload</Button>
+                <Button color="outlined" onClick={() => onClose()} disabled={uploading}>Cancel</Button>
+                <Button color="secondary" onClick={handleSave} loading={uploading}>Upload</Button>
             </Modal.Footer>
         </Modal>
     );
