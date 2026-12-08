@@ -46,10 +46,10 @@ const UserPopover = ({ taskId, taskUsers, variant = "task" }: UserSelectProps) =
                         {taskUsers.length > 0 ? (
                             <>
                                 {variant === "modal" ? (
-                                    taskUsers.map((user) => <UserAvatar key={user.id} username={user.username} />)
+                                    taskUsers.map((user) => <UserAvatar key={user.id} user={user} />)
                                 ) : (
                                     <>
-                                        <UserAvatar username={taskUsers[0].username} />
+                                        <UserAvatar user={taskUsers[0]} />
                                         {taskUsers.length > 1 && <div className="more">+{taskUsers.length - 1}</div>}
                                     </>
                                 )}
@@ -63,7 +63,8 @@ const UserPopover = ({ taskId, taskUsers, variant = "task" }: UserSelectProps) =
                 {users.length > 0 ? (
                     users.map((user) => (
                         <Popover.PopoverItem
-                            icon={<UserAvatar username={user.username} />}
+                            key={user.id}
+                            icon={<UserAvatar user={user} />}
                             label={user.username}
                             value={user}
                             selected={taskUsers.some((u) => u.id === user.id)}

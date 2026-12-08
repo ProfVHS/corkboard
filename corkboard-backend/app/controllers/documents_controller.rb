@@ -4,7 +4,7 @@ class DocumentsController < ApplicationController
 
   def index
     authorize! :index, Document.new(workspace_id: params[:workspace_id])
-    @documents = Document.not_task_documents.where(workspace_id: params[:workspace_id]).order(:created_at)
+    @documents = Document.not_task_documents.where(workspace_id: params[:workspace_id]).includes(owner: { avatar_attachment: :blob }).order(:created_at)
   end
 
   def show

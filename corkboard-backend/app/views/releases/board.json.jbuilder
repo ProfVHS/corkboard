@@ -7,8 +7,14 @@ json.columns do
     json.tasks grouped.fetch(status, []) do |task|
       json.partial! "tasks/task", task: task
 
+
       json.user do
-        task.user ? json.extract!(task.user, :id, :username) : json.nil!
+        if task.user
+          json.extract!(task.user, :id, :username)
+          json.avatar_url task.user.avatar_url
+        else
+          json.nil!
+        end
       end
     end
   end

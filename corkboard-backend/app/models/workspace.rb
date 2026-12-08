@@ -22,15 +22,12 @@
 #  fk_rails_...  (owner_id => users.id) ON DELETE => nullify
 #
 
-
-
-
-
 class Workspace < ApplicationRecord
   has_many :releases, dependent: :destroy
   has_many :tasks, dependent: :destroy
   has_many :documents, dependent: :destroy
   has_many :tags, dependent: :destroy
+  has_one_attached :logo
 
   has_and_belongs_to_many :users
   belongs_to :owner, class_name: "User", foreign_key: :owner_id
@@ -79,4 +76,13 @@ class Workspace < ApplicationRecord
       )
     end
   end
+
+  def logo_url
+    if self.logo.attached?
+      Rails.application.routes.url_helpers.rails_storage_proxy_url(self.logo, only_path: false)
+    else
+      nil
+    end
+  end
+
 end

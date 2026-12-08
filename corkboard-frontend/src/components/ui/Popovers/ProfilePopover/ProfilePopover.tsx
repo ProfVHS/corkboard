@@ -33,7 +33,7 @@ const ProfilePopover = () => {
             <Popover
                 trigger={
                     <div>
-                        <UserAvatar username={user.username} />
+                        <UserAvatar user={user} />
                         <span>{user.username}</span>
                     </div>
                 }

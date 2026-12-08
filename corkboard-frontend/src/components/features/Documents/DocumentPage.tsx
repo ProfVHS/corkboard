@@ -48,7 +48,7 @@ const DocumentPage = ({ document, onUpdate }: DocumentPageProps) => {
                 />
 
                 <div className="owner">
-                    <UserAvatar username={document.owner.username} />
+                    <UserAvatar user={document.owner} />
                     <span>{document.owner.username}</span>
                     <div className="dot"></div>
                     <span>

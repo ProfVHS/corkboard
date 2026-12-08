@@ -3,7 +3,7 @@ import { Input } from "@/ui/Input/Input.tsx";
 import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/ui/Button/Button.tsx";
 import * as yup from "yup";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useAuth } from "@/context/auth/useAuth.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
@@ -13,10 +13,12 @@ import workspacesApi from "@/api/workspaces.ts";
 import { api } from "@/api";
 import { useToast } from "@/hooks/useToast.ts";
 import SettingsSection from "@/features/Settings/SettingsSection.tsx";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
+import { CropImageModal } from "@/features/CropModal/CropModal.tsx";
+import { WorkspaceAvatar } from "@/ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
 
 const schema = yup
     .object({
@@ -45,6 +47,11 @@ const WorkspaceGeneral = () => {
     const navigate = useNavigate();
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
     const [showDeleteModal, setSHowDeleteModal] = useState<boolean>(false);
+    const workspace = useWorkspaceStore((state) => state.workspace);
+
+    const [logo, setLogo] = useState<string | null>(null)
+
+    const imageInput = useRef<HTMLInputElement>(null);
 
     const {
         register,
@@ -52,7 +59,6 @@ const WorkspaceGeneral = () => {
         formState: { isDirty, isLoading },
         getValues,
         reset,
-        watch,
         control,
     } = useForm({
         resolver: yupResolver(schema),
@@ -61,6 +67,7 @@ const WorkspaceGeneral = () => {
             return await response.data;
         },
     });
+    const codePrefixEnabled = useWatch({ control, name: "code_prefix_enabled" });
     const workspaceOwner = getValues("owner")?.id === user?.id;
     const toast = useToast();
 
@@ -83,10 +90,47 @@ const WorkspaceGeneral = () => {
         );
     };
 
-    if (isLoading) return <Loading overlay={true} />;
+    const handleImageSave = (value: Blob) => {
+        if (!user) return Promise.reject();
+
+        const formData = new FormData();
+
+        formData.append("logo", value, "logo.jpg");
+
+        return api.put(`workspaces/${workspaceId}`, formData, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        }).then((response) => {
+            setWorkspace(response.data);
+        }).catch((error) => {
+            toast.error("Failed to upload logo");
+            throw error;
+        });
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file || !file.type.startsWith("image/")) return;
+
+        const reader = new FileReader();
+        reader.onload = () => setLogo(reader.result as string);
+        reader.readAsDataURL(file);
+
+        e.target.value = "";
+    };
+
+    const handleImageClick = () => {
+        if (!imageInput.current) return;
+
+        imageInput.current.click();
+    };
+
+    if (isLoading && !workspace) return <Loading overlay={true} />;
 
     return (
         <div className="workspace-general">
+            {logo && <CropImageModal imagePath={logo} onConfirm={handleImageSave} onClose={() => setLogo(null)} />}
             <div className="title">
                 Workspace settings
                 <div className="buttons">
@@ -101,7 +145,14 @@ const WorkspaceGeneral = () => {
                 <SettingsSection.Content
                     children={
                         <>
-                            <div className="avatar">{getValues("name")?.[0]?.toUpperCase()}</div>
+                            <span className="workspace-general__label">Avatar</span>
+                            <div className="photo-upload">
+                                {workspace && <WorkspaceAvatar workspace={workspace} />}
+                                <Button color="secondary" size="small" onClick={handleImageClick}>
+                                    Upload photo
+                                </Button>
+                                <input type="file" accept="image/*" ref={imageInput} onChange={(e) => handleFileChange(e)} style={{ display: "none" }} />
+                            </div>
                             <Input register={register("name")} placeholder="Workspace name" />
                         </>
                     }
@@ -132,7 +183,7 @@ const WorkspaceGeneral = () => {
                     }
                 />
 
-                {watch("code_prefix_enabled") && (
+                {codePrefixEnabled && (
                     <>
                         <SettingsSection.Info description="Tasks code prefix" />
                         <SettingsSection.Content

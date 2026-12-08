@@ -89,17 +89,17 @@ class Task < ApplicationRecord
       workspace_id: workspace_id,
       tags: tag_ids,
       blocked_by: blocked_by,
-      users: users.map { |u| { id: u.id, username: u.username } }
+      users: users.map { |u| { id: u.id, username: u.username, color: u.color, avatar_url: u.avatar_url } }
     }
   end
 
   def self.state_for(release_id)
-    where(release_id: release_id).includes(:users, :tags).reorder(:position).map(&:as_broadcast)
+    where(release_id: release_id).includes(:tags, users: { avatar_attachment: :blob }).reorder(:position).map(&:as_broadcast)
   end
 
   def self.backlog_state_for(workspace_id)
     where(workspace_id: workspace_id, release_id: nil, status: "backlog")
-      .includes(:users, :tags).reorder(:position).map(&:as_broadcast)
+      .includes(:tags, users: { avatar_attachment: :blob }).reorder(:position).map(&:as_broadcast)
   end
 
   private

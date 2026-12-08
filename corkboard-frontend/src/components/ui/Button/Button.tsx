@@ -8,14 +8,15 @@ type ButtonProps = {
     variant?: "rounded" | "square" | "text" | "icon" | "tab";
     size?: "medium" | "small" | "large";
     icon?: IconNames;
+    loading?: boolean;
     ref?: React.Ref<HTMLButtonElement>;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-export const Button = ({ children, className, color = "primary", variant = "square", size = "medium", icon, ref, ...props }: ButtonProps) => {
+export const Button = ({ children, className, color = "primary", variant = "square", size = "medium", icon, loading = false, disabled, ref, ...props }: ButtonProps) => {
     return (
-        <button ref={ref} className={ClassNames("button", className, [color, variant, size])} {...props}>
+        <button ref={ref} className={ClassNames("button", className, [color, variant, size], { loading })} disabled={disabled || loading} aria-busy={loading} {...props}>
             <span className="button__content">
-                {icon && <Icon icon={icon} className="button__icon" />}
+                {loading ? <span className="button__spinner" /> : icon && <Icon icon={icon} className="button__icon" />}
                 {children}
             </span>
         </button>
