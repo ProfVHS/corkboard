@@ -3,8 +3,8 @@ import { forwardRef } from "react";
 import { useWorkspaceMenuStore } from "@/store/workspaceMenuStore.ts";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import classNames from "classnames";
-import { WorkspaceAvatar } from "../../ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
-import type { WorkspaceType } from "../../../types/WorkspaceType.ts";
+import { WorkspaceAvatar } from "@/ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
+import type { WorkspaceType } from "@/types/WorkspaceType.ts";
 
 type WorkspaceProps = {
     workspace: WorkspaceType;

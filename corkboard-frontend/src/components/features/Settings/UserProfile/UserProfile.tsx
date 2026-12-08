@@ -15,9 +15,9 @@ import { LabeledInput } from "@/ui/LabeledInput/LabeledInput.tsx";
 import type { TaskDisplayType } from "@/types/TaskDisplayType.ts";
 import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
 import { Icon } from "@/ui/Icons/Icon.tsx";
-import { UserAvatar } from "../../../ui/UserAvatar/UserAvatar.tsx";
-import { CropImageModal } from "../../CropModal/CropModal.tsx";
-import { api } from "../../../../api/api.ts";
+import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
+import { CropImageModal } from "@/features/CropModal/CropModal.tsx";
+import { api } from "@/api/api.ts";
 
 const UserProfile = () => {
     const { user, loading, setUser } = useAuth();

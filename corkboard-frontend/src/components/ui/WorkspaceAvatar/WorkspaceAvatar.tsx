@@ -1,13 +1,13 @@
 import "./WorkspaceAvatar.scss";
-import type { WorkspaceType } from "../../../types/WorkspaceType.ts";
+import type { WorkspaceType } from "@/types/WorkspaceType.ts";
 import classNames from "classnames";
 
-type UserAvatarProps = {
+type WorkspaceAvatarProps = {
     workspace: WorkspaceType;
     onClick?: () => void;
     className?: string
 };
-export const WorkspaceAvatar = ({ workspace, onClick, className }: UserAvatarProps) => {
+export const WorkspaceAvatar = ({ workspace, onClick, className }: WorkspaceAvatarProps) => {
     const usernameFirstLetter = workspace.name[0].toUpperCase();
 
     return (

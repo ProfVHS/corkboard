@@ -17,8 +17,8 @@ import { useRef, useState } from "react";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
-import { CropImageModal } from "../../CropModal/CropModal.tsx";
-import { WorkspaceAvatar } from "../../../ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
+import { CropImageModal } from "@/features/CropModal/CropModal.tsx";
+import { WorkspaceAvatar } from "@/ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
 
 const schema = yup
     .object({

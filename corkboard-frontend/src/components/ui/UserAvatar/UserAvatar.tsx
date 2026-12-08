@@ -1,9 +1,9 @@
 import "./UserAvatar.scss";
-import { ClassNames } from "../../../global/utils.ts";
-import type { User } from "../../../context/auth/types.ts";
+import { ClassNames } from "@/global/utils.ts";
+import type { UserSettings } from "@/context/auth/types.ts";
 
 type UserAvatarProps = {
-    user: User
+    user: UserSettings;
     onClick?: () => void;
 };
 export const UserAvatar = ({ user, onClick }: UserAvatarProps) => {

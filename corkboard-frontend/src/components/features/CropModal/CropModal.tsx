@@ -1,6 +1,6 @@
-import Modal from "../../ui/Modal/Modal.tsx";
+import Modal from "@/ui/Modal/Modal.tsx";
 import React, { useCallback, useRef, useState } from "react";
-import { Button } from "../../ui/Button/Button.tsx";
+import { Button } from "@/ui/Button/Button.tsx";
 import "./CropModal.scss"
 
 const STAGE_WIDTH = 440;

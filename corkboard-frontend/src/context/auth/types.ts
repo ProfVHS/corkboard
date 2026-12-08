@@ -8,7 +8,7 @@ export type User = {
 export type UserSettings = {
     id: string;
     username: string;
-    avatar_url: string
+    avatar_url: string | null;
     preferences: UserPreferences;
     role: "user" | "superadmin";
     color: string;

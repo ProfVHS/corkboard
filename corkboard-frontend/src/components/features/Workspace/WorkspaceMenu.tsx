@@ -7,7 +7,7 @@ import { Button } from "@/ui/Button/Button.tsx";
 import { forwardRef } from "react";
 import { useWorkspaceMenuStore } from "@/store/workspaceMenuStore.ts";
 import * as _ from "lodash";
-import { WorkspaceAvatar } from "../../ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
+import { WorkspaceAvatar } from "@/ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
 
 type WorkspaceMenuProps = {
     workspaces: WorkspaceType[];
