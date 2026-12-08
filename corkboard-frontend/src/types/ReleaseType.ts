@@ -1,10 +1,12 @@
 export type ReleaseType = {
-    id: number,
-    name: string
-    order: number
-    status: "NOT_QUEUED" | "QUEUED"
+    id: string;
+    name: string;
+    position: number;
+    current: boolean;
+    next?: boolean;
+    status: "NOT_QUEUED" | "QUEUED" | "COMPLETED";
     progress: {
-        tasks: number
-        accepted_tasks: number
-    }
-}
+        tasks: number;
+        accepted_tasks: number;
+    };
+};

@@ -1,0 +1,41 @@
+.user-popover {
+  width: 100%;
+
+  .trigger {
+    display: flex;
+    align-items: center;
+
+    &.users {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .user-avatar {
+      flex-shrink: 0;
+    }
+
+    .more {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+
+      font-size: 11px;
+      color: #5a5a5a;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  }
+
+  .item {
+    .user-avatar {
+      width: 20px;
+      height: 20px;
+    }
+
+    .button__content {
+      padding: 2px;
+      gap: 0;
+    }
+  }
+}

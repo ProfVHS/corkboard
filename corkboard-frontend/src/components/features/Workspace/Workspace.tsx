@@ -1,6 +1,8 @@
-import './Workspace.scss';
-import { forwardRef } from 'react';
-import { useWorkspaceMenuStore } from '../../../store/workspaceMenuStore.ts';
+import "./Workspace.scss";
+import { forwardRef } from "react";
+import { useWorkspaceMenuStore } from "@/store/workspaceMenuStore.ts";
+import { Icon } from "@/ui/Icons/Icon.tsx";
+import classNames from "classnames";
 import { WorkspaceAvatar } from "../../ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
 import type { WorkspaceType } from "../../../types/WorkspaceType.ts";
 
@@ -18,7 +20,7 @@ export const Workspace = forwardRef<HTMLDivElement, WorkspaceProps>(({ workspace
                 <WorkspaceAvatar workspace={workspace} />
             </div>
             <span className="workspace-current__name">{workspace.name}</span>
-            <span className="workspace-current__arrow">v</span>
+            <Icon icon="caretDouble" className={classNames({ flip: isMenuOpen })} />
         </div>
     );
 });

@@ -1,16 +1,39 @@
 class DocumentsController < ApplicationController
+  before_action :authenticate_user!, except: [:ydoc, :update_ydoc]
+  load_and_authorize_resource only: [:update, :destroy]
 
   def index
-    @documents = Document.not_task_documents.where(workspace_id: params[:workspace_id])
+    authorize! :index, Document.new(workspace_id: params[:workspace_id])
+    @documents = Document.not_task_documents.where(workspace_id: params[:workspace_id]).order(:created_at)
   end
 
   def show
     @document = Document.find_by!(task_id: params[:task_id])
+    authorize! :read, @document
   end
 
   def create
-    @document = Document.create!(name: "Untilted", owner_id: current_user.id, workspace_id: params[:workspace_id])
-    @document.broadcast("document_created", current_user)
+    workspace_id = params[:workspace_id]
+    authorize! :create, Document.new(workspace_id: workspace_id)
+
+    @document = Document.create!(name: "Untilted", owner_id: current_user.id, workspace_id: workspace_id)
+
+    WorkspaceBroadcaster.broadcast(workspace_id, "create_document", document: @document.as_broadcast)
+    render :show
+  end
+
+  def update
+    @document.update!(document_params)
+
+    WorkspaceBroadcaster.broadcast(@document.workspace_id, "update_document", document: @document.as_broadcast)
+
+    render :show
+  end
+
+  def destroy
+    WorkspaceBroadcaster.broadcast(@document.workspace_id, "delete_document", document: @document.as_broadcast)
+    @document.destroy!
+    render json: { message: "Successfully deleted!" }
   end
 
   def ydoc
@@ -38,25 +61,12 @@ class DocumentsController < ApplicationController
     head :ok
   end
 
-  def update
-    @document = Document.find(params[:id])
-    @document.update(document_params)
-    @document.broadcast("document_updated", current_user)
-    render json: { message: "Successfully updated!" }
-  end
-
-  def destroy
-    @document = Document.find(params[:id])
-    @document.broadcast("document_destroyed", current_user)
-    @document.destroy
-
-    render json: { message: "Successfully deleted!" }
-  end
-
   private
 
+  ALLOWED_PARAMS = [:name, content: {}]
+
   def document_params
-    params.permit(:name, content: {})
+    params.permit(ALLOWED_PARAMS)
   end
 
   def verify_internal_token!

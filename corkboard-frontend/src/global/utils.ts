@@ -1,4 +1,5 @@
 import classNames from "classnames";
+import type { TaskStatus } from "@/types/ReleaseBoardTypes.ts";
 
 type Modifier = string | false | null | undefined;
 type ConditionalModifiers = Record<string, boolean | undefined | null>;
@@ -11,9 +12,9 @@ export const ClassNames = (block: string, ...args: (Modifier[] | ConditionalModi
     args.forEach((arg) => {
         if (Array.isArray(arg)) {
             modifiers = arg;
-        } else if (typeof arg === 'string') {
+        } else if (typeof arg === "string") {
             className = arg;
-        } else if (typeof arg === 'object' && arg !== null) {
+        } else if (typeof arg === "object" && arg !== null) {
             conditionalModifiers = arg;
         }
     });
@@ -25,3 +26,16 @@ export const ClassNames = (block: string, ...args: (Modifier[] | ConditionalModi
 
     return classNames(block, ...formattedModifiers, ...conditionalClasses, className);
 };
+
+export const reverseColor = (color: string) => {
+    const hex = color.replace("#", "");
+
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+
+    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+    return yiq >= 128 ? "#000000" : "#ffffff";
+};
+
+export const BOARD_COLUMNS: TaskStatus[] = ["todo", "in_progress", "review_pending", "testing", "adjustments", "accepted"];

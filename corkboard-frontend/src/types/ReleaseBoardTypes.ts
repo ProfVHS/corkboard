@@ -3,19 +3,24 @@ import type { User } from "../context/auth/types.ts";
 export type Priority = "low" | "medium" | "high" | "urgent";
 
 export type TaskType = {
-    id: number;
+    id: string;
     name: string;
-    description: string;
-    release_id: number | null;
-    workspace_id: number | null;
-    status: string;
-    order: number;
+    release_id: string | null;
+    workspace_id: string | null;
+    status: TaskStatus;
+    position: number;
     priority: string | null;
-    user: User | null;
-    actor_id?: number;
+    code_name: string;
+    users: User[];
+    tags: string[];
+    start_date: string | null;
+    due_date: string | null;
+    blocked_by: TaskType[];
 };
 
 export type Column = {
-    id: string;
-    taskIds: number[];
+    id: TaskStatus;
+    taskIds: string[];
 };
+
+export type TaskStatus = "backlog" | "todo" | "in_progress" | "review_pending" | "testing" | "adjustments" | "accepted";

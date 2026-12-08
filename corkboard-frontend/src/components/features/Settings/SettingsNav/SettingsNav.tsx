@@ -1,8 +1,8 @@
 import "./SettingsNav.scss";
 import { NavLink } from "react-router-dom";
-import { Icon } from "../../../ui/Icons/Icon.tsx";
-import { useWorkspaceStore } from "../../../../store/workspaceStore.ts";
-import SubNavbar from "../../../layout/SubNavbar/SubNavbar.tsx";
+import { Icon } from "@/ui/Icons/Icon.tsx";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import SubNavbar from "@/layout/SubNavbar/SubNavbar.tsx";
 
 export const SettingsNav = () => {
     const workspace = useWorkspaceStore((state) => state.workspace);
@@ -22,6 +22,10 @@ export const SettingsNav = () => {
                     <NavLink className="settings-nav__tab" to={`/settings/workspace/${workspace?.id}/users`}>
                         <Icon icon="users" />
                         Users
+                    </NavLink>
+                    <NavLink className="settings-nav__tab" to={`/settings/workspace/${workspace?.id}/tags`}>
+                        <Icon icon="tag" />
+                        Tags Manager
                     </NavLink>
                 </SubNavbar.Body>
             </div>

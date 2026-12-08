@@ -1,19 +1,40 @@
 import classNames from "classnames";
 import "./TaskEditorContent.scss";
-import { useAuth } from "../../../context/auth/useAuth.ts";
-import { useTaskEditor } from "./useTaskEditor.ts";
+import { useAuth } from "@/context/auth/useAuth.ts";
 import { CollaborativeEditor } from "../CollaborativeEditor/CollaborativeEditor.tsx";
-import Loading from "../../ui/Loading/Loading.tsx";
+import Loading from "@/ui/Loading/Loading.tsx";
 import TaskProperties from "../TaskProperties/TaskProperties.tsx";
+import { useEffect, useState } from "react";
+import tasksApi from "@/api/tasks.ts";
+import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
 
 interface TaskEditorContentProps {
-    taskId: number;
+    task: TaskType;
     className?: string;
 }
 
-export const TaskEditorContent = ({ taskId, className }: TaskEditorContentProps) => {
+export const TaskEditorContent = ({ task, className }: TaskEditorContentProps) => {
     const { user, token } = useAuth();
-    const { task, taskName, setTaskName, documentId, isDocumentReady, setIsDocumentReady, handleNameBlur } = useTaskEditor(taskId);
+
+    const [documentId, setDocumentId] = useState<string | null>(null);
+    const [isDocumentReady, setIsDocumentReady] = useState(false);
+
+    const [draftName, setDraftName] = useState<string | null>(null);
+    const taskName = draftName ?? task?.name ?? "";
+
+    const handleNameBlur = (value: string) => {
+        const trimmed = value.trim();
+
+        if (!trimmed || !task || task.name === trimmed) return;
+
+        if (task && task.name !== trimmed) {
+            tasksApi.update(task.id, { name: trimmed }, () => {});
+        }
+    };
+
+    useEffect(() => {
+        tasksApi.getDocument(task.id, (response) => setDocumentId(response.id));
+    }, [task.id]);
 
     if (!task) return null;
 
@@ -29,12 +50,16 @@ export const TaskEditorContent = ({ taskId, className }: TaskEditorContentProps)
                 <textarea
                     className="name"
                     value={taskName}
-                    onChange={(e) => setTaskName(e.target.value)}
-                    onBlur={(e) => handleNameBlur(e.target.value)}
+                    spellCheck={user.preferences.spellcheck}
+                    onFocus={() => setDraftName(task.name)}
+                    onChange={(e) => setDraftName(e.target.value)}
+                    onBlur={(e) => {
+                        handleNameBlur(e.target.value);
+                        setDraftName(null);
+                    }}
                     onKeyDown={(e) => {
                         if (e.key === "Enter") {
                             e.preventDefault();
-                            handleNameBlur(taskName);
                             e.currentTarget.blur();
                         }
                     }}

@@ -25,28 +25,40 @@ Rails.application.routes.draw do
   resources :releases do
     member do
       get "board"
-      get "all_tasks"
+      put "move"
     end
   end
-
-  resources :backlog
 
   resources :tasks do
     member do
       put :move_to_next_release
+      put :move
+      put :block
+      delete :unblock
+      post :assign
+      delete :unassign
+    end
+    resources :tags, only: [] do
+      member do
+        post :assign
+        delete :unassign
+      end
     end
   end
 
+  resources :tags
+
   resources :workspaces do
     member do
+      get :backlog, controller: "tasks", action: :backlog
       get :collaborators
       get :current_release
-      get :releases
       post :invite_user
       post :accept_invitation
       delete :decline_invitation
       delete :cancel_invitation
       delete :delete_user
+      delete :leave_workspace
       post :complete_release
     end
 

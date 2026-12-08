@@ -1,7 +1,7 @@
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../../context/auth/useAuth.ts";
-import { Navbar } from "./Navbar/Navbar.tsx";
-import Loading from "../ui/Loading/Loading.tsx";
+import { useAuth } from "@/context/auth/useAuth.ts";
+import { Navbar } from "@/features/Navbar/Navbar.tsx";
+import Loading from "@/ui/Loading/Loading.tsx";
 
 type ProtectedRouteProps = {
     role?: string;
@@ -16,7 +16,12 @@ export const ProtectedRoute = ({ role = "user", children }: ProtectedRouteProps)
         return <Navigate to="/" replace />;
     }
 
-    if (loading) return <Loading overlay={true} />;
+    if (loading)
+        return (
+            <div style={{ width: "100%", height: "100vh", display: "flex" }}>
+                <Loading overlay={true} />
+            </div>
+        );
 
     if (user?.role !== role) {
         return <Navigate to="/" replace />;

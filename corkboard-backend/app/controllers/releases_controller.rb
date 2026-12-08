@@ -1,44 +1,66 @@
 class ReleasesController < ApplicationController
-  before_action :set_release, only: [:board, :all_tasks]
+  before_action :authenticate_user!
+  before_action :set_release, only: [:board]
+  load_and_authorize_resource
+
+  def index
+    workspace = Workspace.find(params[:workspace_id])
+    @releases = workspace.releases&.order("releases.position ASC") || []
+    @current_release = @releases.find_by(current: true)
+  end
 
   def create
-    workspace = current_user.workspaces.find_by(id: params[:workspace_id])
-    if workspace
-      releases_count = workspace.releases.where(completed: false).count
+    workspace = Workspace.find(params[:workspace_id])
+    @release = Release.create!(release_params)
 
-      @release = Release.create!(
-        release_params.merge(order: releases_count, workspace_id: workspace.id)
-      )
+    if @release.status == "QUEUED" || @release.current
+      WorkspaceBroadcaster.broadcast(workspace.id, "create_current_release", releases: Release.state_for(workspace.id))
+    else
+      WorkspaceBroadcaster.broadcast(workspace.id, "create_release", release: @release.as_broadcast)
     end
+
+    render :show
   end
 
   def update
-    release = Release.find(params[:id])
-
-    Releases::UpdateRelease.new(
-      release: release,
-      params: release_params,
-    ).call
+    @release.update!(release_params)
+    WorkspaceBroadcaster.broadcast(@release.workspace_id, "update_release", release: @release.as_broadcast)
+    render :show
   end
 
   def destroy
-    release = Release&.find_by(id: params[:id])
-    release&.destroy!
+    workspace_id = @release.workspace_id
+    @release.destroy!
+    WorkspaceBroadcaster.broadcast(workspace_id, "delete_release", releases: Release.state_for(workspace_id))
   end
 
   def board
-    @tasks = @release.tasks.includes(:user)
-    @backlog_tasks = Task.where(workspace_id: @release.workspace_id, status: Task.statuses[:backlog], release_id: nil)
+    @tasks = @release.tasks.includes(:user, :tags).order(:position)
   end
 
-  def all_tasks
-    @tasks = @release.tasks
+  def move
+    workspace = Workspace.find(release_params[:workspace_id])
+    release = workspace.releases.find(params[:id])
+    new_status = release_params[:status]
+    position = release_params[:position].to_i
+
+    workspace.with_lock do
+      release.reload
+      release.update!(status: new_status) if release.status != new_status
+      release.insert_at(position)
+    end
+
+    @releases = workspace.releases.includes(:tasks).reorder(:position)
+    WorkspaceBroadcaster.broadcast(workspace.id, "move_release", releases: Release.state_for(workspace.id))
+    render :index
   end
 
   private
 
+  ALLOWED_PARAMS = [:name, :workspace_id, :status, :position]
+
   def release_params
-    params.permit(:name, :workspace_id, :status, :order)
+    params.permit(ALLOWED_PARAMS)
   end
 
   def set_release

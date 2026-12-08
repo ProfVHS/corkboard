@@ -1,0 +1,49 @@
+.task-status-popover {
+  .trigger {
+    width: fit-content;
+
+    display: flex;
+    justify-content: start;
+    align-items: center;
+    gap: 7px;
+
+    padding: 2px 10px;
+    border-radius: 5px;
+
+    color: white;
+    cursor: pointer;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+
+    border-radius: 50%;
+
+    background-color: rgba(0, 0, 0, 0.3);
+  }
+
+  .adjustments {
+    background-color: #EF4444;
+  }
+
+  .todo, .backlog {
+    background-color: #353535;
+  }
+
+  .in_progress {
+    background-color: #0084FF;
+  }
+
+  .review_pending {
+    background-color: #F59E0B;
+  }
+
+  .testing {
+    background-color: #14B8A6;
+  }
+
+  .accepted {
+    background-color: #22C55E;
+  }
+}

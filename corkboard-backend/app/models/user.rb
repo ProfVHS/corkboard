@@ -2,7 +2,7 @@
 #
 # Table name: users
 #
-#  id                     :bigint           not null, primary key
+#  id                     :uuid             not null, primary key
 #  color                  :string           not null
 #  encrypted_password     :string           default(""), not null
 #  jti                    :string           not null
@@ -10,21 +10,20 @@
 #  reset_password_sent_at :datetime
 #  reset_password_token   :string
 #  role                   :string           default("user"), not null
-#  username               :citext
+#  username               :citext           not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
-#  last_workspace_id      :bigint
+#  last_workspace_id      :uuid
 #
 # Indexes
 #
 #  index_users_on_jti                   (jti) UNIQUE
-#  index_users_on_last_workspace_id     (last_workspace_id)
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_username              (username) UNIQUE
 #
 # Foreign Keys
 #
-#  fk_rails_...  (last_workspace_id => workspaces.id)
+#  fk_rails_...  (last_workspace_id => workspaces.id) ON DELETE => nullify
 #
 class User < ApplicationRecord
   include Devise::JWT::RevocationStrategies::JTIMatcher
@@ -43,9 +42,11 @@ class User < ApplicationRecord
               message: "cannot contain spaces"
             }
   validates :password, length: { minimum: 6 }, if: -> { new_record? || password.present? }
-
   has_and_belongs_to_many :workspaces
   has_many :documents, foreign_key: :owner_id, dependent: :destroy
+  has_many :owned_workspaces, class_name: "Workspace", foreign_key: :owner_id, inverse_of: :owner, dependent: :destroy
+  has_many :tasks_users, dependent: :destroy
+  has_many :tasks, through: :tasks_users
   has_one :user_preference, dependent: :destroy
   belongs_to :last_workspace, class_name: "Workspace", optional: true
 
@@ -93,7 +94,7 @@ class User < ApplicationRecord
   private
 
   def create_workspace
-    workspace = Workspace.create(name: "#{username}'s Workspace", owner: self)
+    workspace = workspaces.create!(name: "#{username}'s Workspace", owner: self)
     update_column(:last_workspace_id, workspace.id) if workspace.persisted? && respond_to?(:last_workspace_id)
   end
 

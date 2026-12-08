@@ -1,4 +1,4 @@
-@use '../../../global/colors' as colors;
+@use '@/global/colors' as colors;
 
 .release-list {
   display: flex;
@@ -8,7 +8,10 @@
   width: 100%;
   min-width: 0;
 
-  &__placeholder {
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  .placeholder {
     width: 100%;
     height: 1px;
     background: colors.$blue;
@@ -16,7 +19,7 @@
     padding: 0;
   }
 
-  &__dropzone {
+  .dropzone {
     display: flex;
     justify-content: center;
     width: 100%;

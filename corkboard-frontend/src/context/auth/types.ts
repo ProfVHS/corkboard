@@ -1,12 +1,12 @@
 export type User = {
-    id: number;
+    id: string;
     username: string;
     avatar_url: string;
     color: string;
 };
 
 export type UserSettings = {
-    id: number;
+    id: string;
     username: string;
     avatar_url: string
     preferences: UserPreferences;
@@ -16,6 +16,8 @@ export type UserSettings = {
 
 export type UserPreferences = {
     task_display: "modal" | "sidebar";
+    show_board_tags: boolean;
+    spellcheck: boolean;
 };
 
 export type AuthContextType = {

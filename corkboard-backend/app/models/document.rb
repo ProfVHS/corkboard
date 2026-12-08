@@ -2,27 +2,21 @@
 #
 # Table name: documents
 #
-#  id           :bigint           not null, primary key
+#  id           :uuid             not null, primary key
 #  content      :jsonb
-#  name         :string
+#  name         :string           not null
 #  yjs_state    :binary
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
-#  owner_id     :bigint           not null
-#  task_id      :bigint
-#  workspace_id :bigint           not null
-#
-# Indexes
-#
-#  index_documents_on_owner_id      (owner_id)
-#  index_documents_on_task_id       (task_id)
-#  index_documents_on_workspace_id  (workspace_id)
+#  owner_id     :uuid             not null
+#  task_id      :uuid
+#  workspace_id :uuid             not null
 #
 # Foreign Keys
 #
-#  fk_rails_...  (owner_id => users.id)
-#  fk_rails_...  (task_id => tasks.id)
-#  fk_rails_...  (workspace_id => workspaces.id)
+#  fk_rails_...  (owner_id => users.id) ON DELETE => cascade
+#  fk_rails_...  (task_id => tasks.id) ON DELETE => nullify
+#  fk_rails_...  (workspace_id => workspaces.id) ON DELETE => cascade
 #
 
 
@@ -32,19 +26,15 @@ class Document < ApplicationRecord
 
   scope :not_task_documents, -> { where(task_id: nil) }
 
-  def broadcast(type, current_user)
-    ActionCable.server.broadcast "documents_#{self.workspace_id}", {
-      type: type,
-      document: {
-        id: self.id,
-        name: self.name,
-        updated_at: self.updated_at,
-        owner: {
-          id: self.owner.id,
-          username: self.owner.username
-        },
-        actor_id: current_user&.id
-      }
+  def as_broadcast
+    {
+      id: id,
+      name: name,
+      owner: {
+        id: owner_id,
+        username: User.find(owner_id).username
+      },
+      updated_at: updated_at,
     }
   end
 end

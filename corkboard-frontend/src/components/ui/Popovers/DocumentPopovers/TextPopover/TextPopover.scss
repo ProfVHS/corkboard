@@ -1,0 +1,27 @@
+.text-popover {
+  .panel {
+    padding: 10px 5px;
+
+    .icon {
+      width: 20px;
+    }
+
+    .button {
+      min-width: 20px;
+      gap: 0;
+      border-radius: 2px;
+
+      .icon {
+        width: 20px;
+        height: 20px;
+
+        color: #5a5a5a;
+      }
+
+      .label {
+        padding-left: 8px;
+        font-size: 10px;
+      }
+    }
+  }
+}

@@ -1,47 +1,40 @@
 import "./Documents.scss";
 import DocumentsNav from "./DocumentsNav/DocumentsNav.tsx";
 import DocumentPage from "./DocumentPage.tsx";
-import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useWorkspaceStore } from "../../../store/workspaceStore.ts";
-import { useDocumentsStore } from "../../../store/documentsStore.ts";
-import { useDocumentsSubscription } from "../../../store/documentsSubscription.ts";
-import { useAuth } from "../../../context/auth/useAuth.ts";
-import Loading from "../../ui/Loading/Loading.tsx";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import Loading from "@/ui/Loading/Loading.tsx";
+import { useDocuments, useDocumentsCache } from "@/query/useDocuments.ts";
+import { useEffect } from "react";
 
 export const Documents = () => {
-    const { documentId } = useParams();
-    const workspace = useWorkspaceStore((state) => state.workspace);
-    const [loading, setLoading] = useState<boolean>(true);
+    const { documentId, workspaceId: workspaceIdParam } = useParams();
+    const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
+    const { data: documents, isLoading } = useDocuments(workspaceId);
+    const { addDocument, updateDocument } = useDocumentsCache(workspaceId);
     const navigate = useNavigate();
-    const { user } = useAuth();
 
-    const fetchDocuments = useDocumentsStore((state) => state.fetchDocuments);
-    const documents = useDocumentsStore((state) => state.documents);
-
-    useDocumentsSubscription(workspace?.id, user?.id);
+    const currentDocument = documents?.find((d) => d.id === documentId);
 
     useEffect(() => {
-        if (!workspace) return;
-        fetchDocuments(workspace?.id, (res) => {
-            if (!documentId && res.length > 0) navigate(`${res[0].id}`);
-            setLoading(false);
-        });
-    }, [documentId, fetchDocuments, navigate, workspace]);
+        if (!documents || documents.length === 0) return;
 
-    if (loading) return <Loading overlay={true} />;
+        if (!currentDocument) {
+            navigate(`/workspaces/${workspaceIdParam ?? workspaceId}/documents/${documents[0].id}`, { replace: true });
+        }
+    }, [documents, currentDocument, navigate, workspaceIdParam, workspaceId]);
+
+    if (!documents || isLoading) return <Loading overlay={true} />;
 
     return (
         <div className="documents">
-            <DocumentsNav documents={documents} />
+            <DocumentsNav documents={documents} onAdd={(response) => addDocument(response)} />
 
-            {documents.length > 0 ? (
-                <DocumentPage key={documentId} document={documents.find((d) => d.id === Number(documentId)) ?? documents[0]} />
-            ) : documents.length > 0 ? (
-                <div className="page-status">Choose document</div>
-            ) : (
+            {documents.length === 0 ? (
                 <div className="page-status">Create new document</div>
-            )}
+            ) : currentDocument ? (
+                <DocumentPage key={currentDocument.id} document={currentDocument} onUpdate={(response) => updateDocument(response.id, response)} />
+            ) : null}
         </div>
     );
 };

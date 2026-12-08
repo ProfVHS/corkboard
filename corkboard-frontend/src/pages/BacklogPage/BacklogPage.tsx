@@ -1,52 +1,70 @@
-import { Page } from "../../components/layout/Page/Page.tsx";
-import { BacklogColumn } from "./BacklogColumn/BacklogColumn.tsx";
-
 import "./BacklogPage.scss";
-import { useEffect, useState } from "react";
-import { api } from "../../api/api.ts";
-import { useWorkspaceStore } from "../../store/workspaceStore.ts";
-import { useReleaseBoardStore } from "../../store/releaseBoardStore.ts";
-import { BoardColumn } from "../../components/features/BoardColumn/BoardColumn.tsx";
-import { useShallow } from "zustand/react/shallow";
-import type { ReleaseType } from "../../types/ReleaseType.ts";
-import Loading from "../../components/ui/Loading/Loading.tsx";
+import { Page } from "@/layout/Page/Page.tsx";
+import { BacklogColumn } from "@/pages/BacklogPage/BacklogColumn/BacklogColumn.tsx";
+import { useEffect, useMemo, useState } from "react";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { BoardColumn } from "@/features/BoardColumn/BoardColumn.tsx";
+import Loading from "@/ui/Loading/Loading.tsx";
+import { useCurrentRelease, useReleases } from "@/query/useReleases.ts";
+import { useBacklogTasks, useBoardColumns } from "@/query/useTasks.ts";
+import { useParams } from "react-router-dom";
 
-export const BacklogPage = () => {
+const BacklogPage = () => {
+    const { releaseId } = useParams<{ releaseId?: string }>();
+
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
+    const { data: currentRelease, isLoading: isLoadingCurrent } = useCurrentRelease(workspaceId);
+    const { data: releases = [], isLoading: isLoadingReleases } = useReleases(workspaceId);
 
-    const fetchBoard = useReleaseBoardStore((state) => state.fetchBoard);
-    const fetchBacklog = useReleaseBoardStore((state) => state.fetchBacklog);
+    const release = useMemo(() => {
+        const fromParams = releaseId ? releases.find((r) => String(r.id) === String(releaseId)) : undefined;
+        return fromParams ?? currentRelease;
+    }, [releaseId, releases, currentRelease]);
 
-    const columnIds = useReleaseBoardStore(useShallow((state) => state.columns.map((col) => col.id)));
-    const [isCreateTaskOpen, setIsCreateTaskOpen] = useState<boolean>(false);
-
-    const [release, setRelease] = useState<ReleaseType | null>(null);
+    const { data: columns = [], isLoading: isLoadingTasks } = useBoardColumns(release?.id, { refetchOnMount: "always", staleTime: 0 });
+    const { data: backlogTasks = [], isLoading: isLoadingBacklog } = useBacklogTasks(workspaceId, { refetchOnMount: "always", staleTime: 0 });
+    const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
+    const setActiveReleaseId = useWorkspaceStore((state) => state.setActiveReleaseId);
 
     useEffect(() => {
-        if (workspaceId) {
-            api.get(`/workspaces/${workspaceId}/current_release`).then((res) => {
-                const release = res.data;
-                setRelease(release);
-                fetchBoard(release.id, () => fetchBacklog(workspaceId));
-            });
-        }
-    }, [workspaceId, fetchBoard, fetchBacklog]);
+        setActiveReleaseId(release?.id ?? null);
+        return () => setActiveReleaseId(null);
+    }, [release?.id, setActiveReleaseId]);
 
-    if (!release) return <Loading overlay={true} />;
+    if (isLoadingCurrent || isLoadingReleases || isLoadingTasks || isLoadingBacklog) {
+        return <Loading overlay={true} />;
+    }
 
     return (
         <Page title="Backlog" subTitle={release?.name} className="backlog-page">
             <BacklogColumn title="Backlog" icon="rows">
-                <BoardColumn columnId="backlog" key="backlog" isCreateTaskOpen={isCreateTaskOpen} setIsCreateTaskOpen={setIsCreateTaskOpen} />
+                <BoardColumn
+                    columnId="backlog"
+                    releaseId={null}
+                    tasks={backlogTasks}
+                    isCreateTaskOpen={isCreateTaskOpen}
+                    setIsCreateTaskOpen={setIsCreateTaskOpen}
+                />
             </BacklogColumn>
 
             <BacklogColumn title="Tasks" icon="box">
-                {columnIds
-                    .filter((col) => !["backlog"].includes(col as string))
-                    .map((col) => (
-                        <BoardColumn columnId={col} key={col} isCreateTaskOpen={isCreateTaskOpen} setIsCreateTaskOpen={setIsCreateTaskOpen} />
-                    ))}
+                {release ? (
+                    columns.map((col) => (
+                        <BoardColumn
+                            key={col.id}
+                            columnId={col.id}
+                            tasks={col.tasks}
+                            releaseId={release.id}
+                            isCreateTaskOpen={isCreateTaskOpen}
+                            setIsCreateTaskOpen={setIsCreateTaskOpen}
+                        />
+                    ))
+                ) : (
+                    <div className="releases-empty-message">You don't have any active releases yet.</div>
+                )}
             </BacklogColumn>
         </Page>
     );
 };
+
+export default BacklogPage;

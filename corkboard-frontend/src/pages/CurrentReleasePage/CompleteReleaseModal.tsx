@@ -1,22 +1,60 @@
-import Modal from "../../components/ui/Modal/Modal.tsx";
-import {Button} from "../../components/ui/Button/Button.tsx";
+import "./CompleteReleaseModal.scss";
+import Modal from "@/ui/Modal/Modal.tsx";
+import { Button } from "@/ui/Button/Button.tsx";
+import { useState } from "react";
+import { useNextRelease } from "@/query/useReleases.ts";
 
-type CompleteReleaseModal = {
-    onClose: () => void
-    onComplete: () => void
+export type NotAcceptedTasksAction = "accepted" | "next_release" | "backlog";
+
+interface CompleteReleaseModalProps {
+    onSave: (tasksAction: NotAcceptedTasksAction) => void;
+    onClose: () => void;
 }
 
-export const CompleteReleaseModal = ({onComplete, onClose}: CompleteReleaseModal) => {
+const CompleteReleaseModal = ({ onSave, onClose }: CompleteReleaseModalProps) => {
+    const [tasksAction, setTasksAction] = useState<NotAcceptedTasksAction>("accepted");
+    const { data: nextRelease } = useNextRelease();
+
+    const options: { value: NotAcceptedTasksAction; label: string }[] = [
+        { value: "accepted", label: "Accepted" },
+        { value: "backlog", label: "Backlog" },
+        ...(nextRelease ? [{ value: "next_release" as const, label: "Next release" }] : []),
+    ];
+
     return (
-        <Modal onClose={onClose}>
-            <Modal.Header>Complete Release</Modal.Header>
+        <Modal className="complete-release-modal" onClose={onClose}>
+            <Modal.Header title="Commplete release" />
             <Modal.Body>
-                <span>Are you sure you want to complete Current Release?</span>
+                <div>
+                    <div>Where do you want to move not accepted tasks?:</div>
+                    <div className="options">
+                        {options.map(({ value, label }) => (
+                            <div key={value} className="option">
+                                <input
+                                    type="radio"
+                                    id={`action-${value}`}
+                                    name="not-accepted-action"
+                                    value={value}
+                                    checked={tasksAction === value}
+                                    onChange={() => setTasksAction(value)}
+                                />
+                                <label className="label" htmlFor={`action-${value}`}>
+                                    {label}
+                                </label>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div>Are you sure you want to complete current release?</div>
             </Modal.Body>
             <Modal.Footer>
-                <Button onClick={onComplete}>Complete Release</Button>
-                <Button color="red" onClick={onClose}>Cancel</Button>
+                <Button onClick={() => onSave(tasksAction)}>Complete</Button>
+                <Button onClick={onClose} color="secondary">
+                    Cancel
+                </Button>
             </Modal.Footer>
         </Modal>
-    )
-}
+    );
+};
+
+export default CompleteReleaseModal;

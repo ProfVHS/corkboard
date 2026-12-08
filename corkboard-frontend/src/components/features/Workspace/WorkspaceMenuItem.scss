@@ -1,8 +1,9 @@
-@use '../../../global/colors' as colors;
+@use '@/global/colors' as colors;
 
 .workspace-menu__workspace {
   position: relative;
   display: flex;
+  align-items: center;
   cursor: pointer;
   background: none;
   border: none;
@@ -26,9 +27,15 @@
   }
 
   &-name {
+    min-width: 0;
+    flex: 1;
+
     font-size: 16px;
-    display: flex;
-    align-items: center;
     margin-left: 10px;
+    text-align: left;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }

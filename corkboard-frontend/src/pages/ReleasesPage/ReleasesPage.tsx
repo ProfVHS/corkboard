@@ -1,86 +1,115 @@
 import "./ReleasesPage.scss";
-import { useEffect, useState } from "react";
-import { CreateReleaseModal } from "./CreateReleaseModal.tsx";
-import { useReleasesStore } from "../../store/releasesStore.ts";
-import { Button } from "../../components/ui/Button/Button.tsx";
-import type { ReleaseType } from "../../types/ReleaseType.ts";
-import { DeleteReleaseModal } from "./DeleteReleaseModal.tsx";
+import { useState } from "react";
+import { Button } from "@/ui/Button/Button.tsx";
+import type { ReleaseType } from "@/types/ReleaseType.ts";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { Row } from "@/layout/Row/Row.tsx";
+import { Page } from "@/layout/Page/Page.tsx";
+import ReleaseList from "@/pages/ReleasesPage/ReleaseList/ReleaseList.tsx";
+import Loading from "@/ui/Loading/Loading.tsx";
+import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
+import CreateModal from "@/ui/Modals/CreateModal.tsx";
 import { EditReleaseModal } from "./EditReleaseModal.tsx";
-import { useWorkspaceStore } from "../../store/workspaceStore.ts";
-import { Row } from "../../components/layout/Row/Row.tsx";
-import { Page } from "../../components/layout/Page/Page.tsx";
-import { ReleaseList } from "./ReleaseList/ReleaseList.tsx";
-import Loading from "../../components/ui/Loading/Loading.tsx";
+import releasesApi from "@/api/releases.ts";
+import { useReleases, useReleasesCache } from "@/query/useReleases.ts";
+import classNames from "classnames";
+import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
 
 export const ReleasesPage = () => {
     const [showCreateReleaseModal, setShowCreateReleaseModal] = useState<boolean>(false);
+    const [showCompletedReleases, setShowCompletedReleases] = useState<boolean>(false);
     const [releaseToDelete, setReleaseToDelete] = useState<ReleaseType | null>(null);
     const [releaseToEdit, setReleaseToEdit] = useState<ReleaseType | null>(null);
-    const releases = useReleasesStore((state) => state.releases);
-    const notQueuedReleases = useReleasesStore((state) => state.notQueuedReleases);
-    const addRelease = useReleasesStore((state) => state.addRelease);
-    const deleteRelease = useReleasesStore((state) => state.deleteRelease);
-    const updateRelease = useReleasesStore((state) => state.updateRelease);
-    const fetchReleases = useReleasesStore((state) => state.fetchReleases);
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
-    const [loading, setLoading] = useState<boolean>(true);
+    const { data: releases, isLoading } = useReleases(workspaceId);
+    const { setReleases } = useReleasesCache();
 
-    const handleSave = (name: string) => {
-        addRelease(name, workspaceId!, "NOT_QUEUED");
-        setShowCreateReleaseModal(false);
-    };
-
-    const handleDelete = (releaseId: number) => {
-        deleteRelease(releaseId);
-        setReleaseToDelete(null);
-    };
-
-    const handleEdit = (releaseId: number, name: string) => {
-        updateRelease(releaseId, name);
-        setReleaseToDelete(null);
-    };
-
-    useEffect(() => {
+    const handleSave = (data: { name: string }) => {
         if (!workspaceId) return;
 
-        fetchReleases(workspaceId, () => setLoading(false));
-    }, [fetchReleases, workspaceId]);
+        releasesApi.create({ name: data.name, workspace_id: workspaceId, status: "NOT_QUEUED" }, () => {
+            setShowCreateReleaseModal(false);
+        });
+    };
 
-    if (loading) return <Loading overlay={true} />;
+    const handleDelete = () => {
+        if (!releaseToDelete) return;
+
+        releasesApi.delete(releaseToDelete.id, () => {
+            setReleaseToDelete(null);
+        });
+    };
+
+    const handleEdit = (releaseId: string, name: string) => {
+        releasesApi.update(releaseId, { name }, () => {
+            setReleaseToEdit(null);
+        });
+    };
+
+    if (isLoading) return <Loading overlay={true} />;
 
     return (
         <Page title="Releases" className="releases">
-            <div className="releases__content">
-                <div className="releases__list">
-                    <Row>
-                        Releases
+            <div className="list">
+                <Row className="header">
+                    <span>Releases</span>
+                    <div className="actions">
+                        <Tooltip text="Completed">
+                            <Button
+                                variant="icon"
+                                color="outlined"
+                                size="large"
+                                icon="success"
+                                className={classNames("button-icon", { active: showCompletedReleases })}
+                                onClick={() => setShowCompletedReleases(!showCompletedReleases)}
+                            ></Button>
+                        </Tooltip>
                         <Button variant="square" color="outlined" size="large" onClick={() => setShowCreateReleaseModal(true)}>
                             Create a new Release
                         </Button>
-                        <div className="releases__tabs">
-                            <Button variant="square" color="outlined" size="large">
-                                Not Queued
-                            </Button>
-
-                            <Button variant="square" color="outlined" size="large">
-                                Completed
-                            </Button>
-                        </div>
-                    </Row>
-                    <ReleaseList columnId="NOT_QUEUED" releases={notQueuedReleases} onEdit={setReleaseToEdit} onDelete={setReleaseToDelete} />
-                </div>
-
-                <div className="releases__list">
-                    Queue
-                    <ReleaseList columnId="QUEUED" releases={releases} onEdit={setReleaseToEdit} onDelete={setReleaseToDelete} />
-                </div>
+                    </div>
+                </Row>
+                <ReleaseList
+                    columnId={showCompletedReleases ? "COMPLETED" : "NOT_QUEUED"}
+                    releases={releases!.filter((r) => r.status === (showCompletedReleases ? "COMPLETED" : "NOT_QUEUED"))}
+                    onMove={setReleases}
+                    onEdit={setReleaseToEdit}
+                    onDelete={setReleaseToDelete}
+                    readOnly={showCompletedReleases}
+                />
             </div>
-            {showCreateReleaseModal && <CreateReleaseModal onSave={handleSave} onClose={() => setShowCreateReleaseModal(false)} />}
+
+            <div className="list">
+                <div className="header">Queue</div>
+                <ReleaseList
+                    columnId="QUEUED"
+                    releases={releases!.filter((r) => r.status === "QUEUED")}
+                    onMove={setReleases}
+                    onEdit={setReleaseToEdit}
+                    onDelete={setReleaseToDelete}
+                />
+            </div>
+            {showCreateReleaseModal && (
+                <CreateModal
+                    title="Create new release"
+                    defaultValue={`Release ${releases && releases.length > 0 ? releases.length + 1 : 1}`}
+                    onSave={handleSave}
+                    onClose={() => setShowCreateReleaseModal(false)}
+                />
+            )}
             {releaseToDelete && (
-                <DeleteReleaseModal
+                <ConfirmationModal
+                    title="Delete Release:"
+                    subtitle={releaseToDelete.name}
+                    message={
+                        <>
+                            Are you sure that you want to delete this release?
+                            <br />
+                            (All tasks assigned to this release will be moved to the backlog)
+                        </>
+                    }
+                    onDelete={handleDelete}
                     onClose={() => setReleaseToDelete(null)}
-                    releaseName={releaseToDelete.name}
-                    onDelete={() => handleDelete(releaseToDelete.id)}
                 />
             )}
 

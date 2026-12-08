@@ -1,19 +1,24 @@
 import "./TaskModal.scss";
-import Modal from "../../ui/Modal/Modal.tsx";
-import { useTaskStore } from "../../../store/taskStore.ts";
+import Modal from "@/ui/Modal/Modal.tsx";
+import { useTaskStore } from "@/store/taskStore.ts";
 import { TaskEditorContent } from "./TaskEditorContent.tsx";
+import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
+import BlockedModal from "@/features/TaskModal/BlockedModal.tsx";
 
 interface TaskModalProps {
-    taskId: number;
+    task: TaskType;
 }
 
-const TaskModal = ({ taskId }: TaskModalProps) => {
+const TaskModal = ({ task }: TaskModalProps) => {
     const setIsOpen = useTaskStore((state) => state.setIsOpen);
+    const showBlocked = useTaskStore((state) => state.showBlocked);
 
     return (
         <Modal className="task-modal" onClose={() => setIsOpen(false)}>
             <Modal.Body>
-                <TaskEditorContent key={taskId} taskId={taskId} />
+                <TaskEditorContent key={task.id} task={task} />
+
+                {showBlocked && <BlockedModal task={task} />}
             </Modal.Body>
         </Modal>
     );

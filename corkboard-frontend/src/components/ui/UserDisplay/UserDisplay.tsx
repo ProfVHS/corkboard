@@ -1,7 +1,7 @@
 import "./UserDisplay.scss";
-import type { User } from "../../../context/auth/types.ts";
-import { UserAvatar } from "../UserAvatar/UserAvatar.tsx";
-import { useWorkspaceStore } from "../../../store/workspaceStore.ts";
+import type { User } from "@/context/auth/types.ts";
+import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 
 type UserDisplayProps = {
     user: User;
@@ -14,7 +14,7 @@ export const UserDisplay = ({ user }: UserDisplayProps) => {
         <div className="user-display">
             <UserAvatar user={user}/>
             <span>{user.username}</span>
-            {workspace?.owner.id === user.id && <span className="owner-badge">Owner</span>}
+            {workspace?.owner?.id === user.id && <span className="owner-badge">Owner</span>}
         </div>
     );
 };

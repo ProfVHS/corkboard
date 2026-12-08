@@ -13,6 +13,7 @@ gem "annotaterb"
 gem "redis"
 gem "dotenv-rails"
 gem "cancancan"
+gem "acts_as_list"
 gem "aws-sdk-s3", require: false
 gem "chroma"
 
@@ -40,4 +41,9 @@ group :development, :test do
   gem "mutex_m"
 
   gem "rubocop-rails-omakase", require: false
+
+  gem "dotenv-rails"
+
+  gem 'rspec-rails', '~> 7.0'
+  gem 'rspec-snapshot'
 end

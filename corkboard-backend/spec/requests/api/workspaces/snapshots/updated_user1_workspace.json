@@ -1,0 +1,13 @@
+{
+  "id": "ANY",
+  "name": "New Workspace Name",
+  "owner_id": "ANY",
+  "code_prefix": "XX",
+  "code_prefix_enabled": true,
+  "auto_assign": false,
+  "owner": {
+    "id": "ANY",
+    "username": "User1"
+  },
+  "number_of_members": 1
+}

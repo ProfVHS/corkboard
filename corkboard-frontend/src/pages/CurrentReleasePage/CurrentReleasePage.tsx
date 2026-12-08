@@ -1,46 +1,36 @@
 import "./CurrentReleasePage.scss";
-import { Button } from "../../components/ui/Button/Button.tsx";
-import { useEffect, useState } from "react";
-import { api } from "../../api/api.ts";
-import { ReleaseBoard } from "../../components/features/ReleaseBoard/ReleaseBoard.tsx";
-import type { ReleaseType } from "../../types/ReleaseType.ts";
-import { useWorkspaceStore } from "../../store/workspaceStore.ts";
-import { CreateReleaseModal } from "../ReleasesPage/CreateReleaseModal.tsx";
-import { useReleasesStore } from "../../store/releasesStore.ts";
-import { CompleteReleaseModal } from "./CompleteReleaseModal.tsx";
-import { Page } from "../../components/layout/Page/Page.tsx";
-import { useReleaseSubscription } from "../../store/useReleaseSubscription.ts";
-import { useAuth } from "../../context/auth/useAuth.ts";
-import Loading from "../../components/ui/Loading/Loading.tsx";
+import { Button } from "@/ui/Button/Button.tsx";
+import { useState } from "react";
+import { ReleaseBoard } from "@/features/ReleaseBoard/ReleaseBoard.tsx";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { Page } from "@/layout/Page/Page.tsx";
+import Loading from "@/ui/Loading/Loading.tsx";
+import CreateModal from "@/ui/Modals/CreateModal.tsx";
+import releasesApi from "@/api/releases.ts";
+import workspacesApi from "@/api/workspaces.ts";
+import CompleteReleaseModal, { type NotAcceptedTasksAction } from "@/pages/CurrentReleasePage/CompleteReleaseModal.tsx";
+import { useCurrentRelease, useReleases } from "@/query/useReleases.ts";
 
 export const CurrentReleasePage = () => {
-    const [release, setRelease] = useState<ReleaseType | null>(null);
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
+    const { data: currentRelease, isLoading } = useCurrentRelease(workspaceId!);
+    const { data: releases } = useReleases(workspaceId);
+
     const [showCreateReleaseModal, setShowCreateReleaseModal] = useState(false);
     const [showCompleteReleaseModal, setShowCompleteReleaseModal] = useState(false);
-    const addRelease = useReleasesStore((state) => state.addRelease);
-    const [loading, setLoading] = useState<boolean>(true);
-    const { user } = useAuth();
 
-    useReleaseSubscription(release ? release.id : null, user ? user.id : null);
+    const handleCreateRelease = (data: { name: string }) => {
+        if (!workspaceId) return;
 
-    useEffect(() => {
-        if (workspaceId) {
-            api.get(`/workspaces/${workspaceId}/current_release`).then((res) => {
-                setRelease(res.data);
-                setLoading(false);
-            });
-        }
-    }, [workspaceId]);
-
-    const handleCreateRelease = (name: string) => {
-        addRelease(name, workspaceId!, "QUEUED", (release: ReleaseType) => setRelease(release));
-        setShowCreateReleaseModal(false);
+        releasesApi.create({ name: data.name, workspace_id: workspaceId, status: "QUEUED" }, () => {
+            setShowCreateReleaseModal(false);
+        });
     };
 
-    const handleCompleteRelease = () => {
-        api.post(`/workspaces/${workspaceId}/complete_release`).then((res) => {
-            setRelease(res.data || null);
+    const handleCompleteRelease = (tasksAction: NotAcceptedTasksAction) => {
+        if (!workspaceId || !tasksAction) return;
+
+        workspacesApi.completeRelease(workspaceId, tasksAction, () => {
             setShowCompleteReleaseModal(false);
         });
     };
@@ -48,7 +38,7 @@ export const CurrentReleasePage = () => {
     const renderOptionsButtons = () => {
         return (
             <>
-                {release && (
+                {currentRelease && (
                     <Button color="primary" size="small" onClick={() => setShowCompleteReleaseModal(true)}>
                         Complete Release
                     </Button>
@@ -57,20 +47,27 @@ export const CurrentReleasePage = () => {
         );
     };
 
-    if (loading) return <Loading overlay={true} />;
+    if (isLoading) return <Loading overlay={true} />;
 
     return (
-        <Page title="Current Release" subTitle={release?.name} className="current-release" buttons={renderOptionsButtons()}>
-            {release && <ReleaseBoard releaseId={release.id} />}
-            {!release && (
-                <div className="current-release__no-active">
+        <Page title="Current Release" subTitle={currentRelease?.name} className="current-release" buttons={renderOptionsButtons()}>
+            {currentRelease && <ReleaseBoard releaseId={currentRelease.id} />}
+            {!currentRelease && (
+                <div className="no-active">
                     <span>There is no active release</span>
                     <Button onClick={() => setShowCreateReleaseModal(true)}>Create Release</Button>
                 </div>
             )}
 
-            {showCreateReleaseModal && <CreateReleaseModal onSave={handleCreateRelease} onClose={() => setShowCreateReleaseModal(false)} />}
-            {showCompleteReleaseModal && <CompleteReleaseModal onComplete={handleCompleteRelease} onClose={() => setShowCompleteReleaseModal(false)} />}
+            {showCreateReleaseModal && (
+                <CreateModal
+                    title="Create new release"
+                    defaultValue={`Release ${releases && releases.length > 0 ? releases.length + 1 : 1}`}
+                    onSave={handleCreateRelease}
+                    onClose={() => setShowCreateReleaseModal(false)}
+                />
+            )}
+            {showCompleteReleaseModal && <CompleteReleaseModal onClose={() => setShowCompleteReleaseModal(false)} onSave={handleCompleteRelease} />}
         </Page>
     );
 };

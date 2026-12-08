@@ -1,0 +1,91 @@
+.tags-popover {
+  width: 100%;
+
+  .task-tags {
+    display: flex;
+    gap: 5px;
+  }
+
+  .button__content {
+    .label {
+      color: unset;
+    }
+  }
+
+  .panel {
+    max-height: 250px;
+    min-width: 200px;
+    padding: 0;
+  }
+
+  .tag {
+    min-width: 50px;
+    width: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: start;
+
+    padding: 0;
+    border-radius: 5px;
+
+    &:hover {
+      scale: 1.02;
+      opacity: 0.95;
+
+      .icon-container {
+        pointer-events: all;
+        opacity: 1;
+      }
+    }
+
+    .label {
+      padding: 3px 5px;
+      font-weight: 500;
+    }
+
+    .icon-container {
+      padding-right: 5px;
+      pointer-events: none;
+      opacity: 0;
+
+      transition: opacity 0.15s ease-in-out;
+    }
+
+    .icon {
+      height: 15px;
+      width: 15px;
+    }
+  }
+
+  .section {
+    background-color: #1a1a1a;
+  }
+
+  .header {
+    font-size: 12px;
+    color: #555555;
+    padding-left: 10px;
+  }
+
+  .list {
+    max-width: 320px;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+
+    padding: 10px;
+
+    .empty {
+      padding: 3px;
+    }
+  }
+
+  .add {
+    width: fit-content;
+    color: #5a5a5a;
+
+    margin: 10px;
+  }
+}

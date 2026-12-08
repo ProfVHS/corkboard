@@ -1,0 +1,39 @@
+@use "@/global/colors" as colors;
+
+.settings-section {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(200px, 4fr);
+  border: 1px solid colors.$border-color;
+  border-radius: 1rem;
+
+  .info {
+    box-sizing: border-box;
+    padding: 20px;
+
+    .title {
+      color: #fff;
+      margin-bottom: 15px;
+    }
+
+    .description {
+      color: #4D4D4D;
+    }
+  }
+
+  .content {
+    box-sizing: border-box;
+    padding: 20px;
+    width: max-content;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    .input {
+      height: 35px;
+    }
+  }
+
+  &:has(.info .title) .content {
+    justify-content: end;
+  }
+}

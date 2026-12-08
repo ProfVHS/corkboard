@@ -1,19 +1,22 @@
 import "./SignUpPage.scss";
-import { Button } from "../../components/ui/./Button/Button.tsx";
-import { LabeledInput } from "../../components/ui/LabeledInput/LabeledInput.tsx";
+import { Button } from "@/ui/Button/Button.tsx";
+import { LabeledInput } from "@/ui/LabeledInput/LabeledInput.tsx";
 import { useForm } from "react-hook-form";
-import { api } from "../../api/api.ts";
 import { useNavigate } from "react-router-dom";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Icon } from "../../components/ui/Icons/Icon.tsx";
-import { useToast } from "../../hooks/useToast.ts";
+import { Icon } from "@/ui/Icons/Icon.tsx";
+import { useToast } from "@/hooks/useToast.ts";
+import sessionApi from "@/api/session.ts";
 
 const schema = yup
     .object({
         username: yup.string().required("You have to enter a username!"),
         password: yup.string().required("You have to enter a password!"),
-        confirmPassword: yup.string().oneOf([yup.ref("password")], "Passwords must match"),
+        confirmPassword: yup
+            .string()
+            .required("You have to enter a password!")
+            .oneOf([yup.ref("password")], "Passwords must match"),
     })
     .required();
 
@@ -31,22 +34,21 @@ export const SignUpPage = () => {
     const navigate = useNavigate();
 
     const onSubmit = (data: FormData) => {
-        api.post("/signup", { user: data }).then((response) => {
-            localStorage.setItem("token", response.data.token);
+        sessionApi.signup(data, (response) => {
             navigate("/");
-            toast.success(response.data.message);
+            toast.success(response.message);
         });
     };
 
     return (
         <div className="signup-page">
-            <div className="signup-page__content">
-                <div className="signup-page__header">
-                    <Icon icon="appLogo" className="login-page__app-logo" />
-                    <div className="signup-page__app-name">Corkboard</div>
-                    <div className="signup-page__horizontal-line" />
+            <div className="content">
+                <div className="header">
+                    <Icon icon="appLogo" />
+                    <div className="name">Corkboard</div>
+                    <div className="horizontal-line" />
                 </div>
-                <div className="signup-page__description">Manage your project with easy to use App</div>
+                <div className="description">Manage your project with easy to use App</div>
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <LabeledInput label="Username" require={true} isInvaild={!!errors.username} register={register("username")} />
                     <LabeledInput label="Password" type="password" require={true} isInvaild={!!errors.password} register={register("password")} />
@@ -61,13 +63,13 @@ export const SignUpPage = () => {
                         Sign up
                     </Button>
                 </form>
-                <div className="signup-page__errors">
-                    {errors.username && <span className="signup-page__error">{errors.username.message}</span>}
-                    {errors.password && <span className="signup-page__error">{errors.password.message}</span>}
-                    {errors.confirmPassword && <span className="signup-page__error">{errors.confirmPassword.message}</span>}
+                <div className="errors">
+                    {errors.username && <span className="error">{errors.username.message}</span>}
+                    {errors.password && <span className="error">{errors.password.message}</span>}
+                    {errors.confirmPassword && <span className="error">{errors.confirmPassword.message}</span>}
                 </div>
 
-                <div className="signup-page__sign-up">
+                <div className="login">
                     <span className="small-text">You already have an account?</span>
                     <Button variant="text" onClick={() => navigate("/")}>
                         Log In

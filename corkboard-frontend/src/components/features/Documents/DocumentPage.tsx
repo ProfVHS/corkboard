@@ -1,30 +1,33 @@
 import "./DocumentPage.scss";
-import { UserAvatar } from "../../ui/UserAvatar/UserAvatar.tsx";
-import type { DocumentType } from "../../../types/DocumentType.ts";
-import { Input } from "../../ui/Input/Input.tsx";
-import { api } from "../../../api/api.ts";
+import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
+import type { DocumentType } from "@/types/DocumentType.ts";
+import { Input } from "@/ui/Input/Input.tsx";
 import { CollaborativeEditor } from "../CollaborativeEditor/CollaborativeEditor.tsx";
-import { useAuth } from "../../../context/auth/useAuth.ts";
-import { useDocumentsStore } from "../../../store/documentsStore.ts";
+import { useAuth } from "@/context/auth/useAuth.ts";
 import { useEffect, useState } from "react";
-import Loading from "../../ui/Loading/Loading.tsx";
+import Loading from "@/ui/Loading/Loading.tsx";
 import classNames from "classnames";
+import documentsApi from "@/api/documents.ts";
 
 interface DocumentPageProps {
     document: DocumentType;
+    onUpdate: (response: DocumentType) => void;
 }
 
-const DocumentPage = ({ document }: DocumentPageProps) => {
+const DocumentPage = ({ document, onUpdate }: DocumentPageProps) => {
     const [documentName, setDocumentName] = useState("");
     const [isDocumentReady, setIsDocumentReady] = useState<boolean>(false);
     const { user, token } = useAuth();
-    const updateDocument = useDocumentsStore((state) => state.updateDocument);
 
     const handleUpdateDocumentName = (value: string) => {
-        if (document.name !== value) {
-            api.patch(`documents/${document.id}`, { name: value }).then(() => {
-                updateDocument({ ...document, name: value });
+        const trimmed = value.trim();
+
+        if (trimmed && trimmed !== document.name) {
+            documentsApi.update(document.id, { name: value }, (response) => {
+                onUpdate(response);
             });
+        } else {
+            setDocumentName(document.name);
         }
     };
 
@@ -38,13 +41,13 @@ const DocumentPage = ({ document }: DocumentPageProps) => {
 
             <div className={classNames("document-page", { hidden: !isDocumentReady })}>
                 <Input
-                    className="document-page__title"
+                    className="name"
                     value={documentName}
                     onChange={(e) => setDocumentName(e.target.value)}
                     onBlur={(e) => handleUpdateDocumentName(e.target.value)}
                 />
 
-                <div className="document-page__owner">
+                <div className="owner">
                     <UserAvatar user={document.owner} />
                     <span>{document.owner.username}</span>
                     <div className="dot"></div>

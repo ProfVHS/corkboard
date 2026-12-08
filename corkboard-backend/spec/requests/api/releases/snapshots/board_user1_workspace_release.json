@@ -1,0 +1,54 @@
+{
+  "columns": [
+    {
+      "id": "ANY",
+      "tasks": []
+    },
+    {
+      "id": "ANY",
+      "tasks": [
+        {
+          "id": "ANY",
+          "name": "Task 2",
+          "status": "todo",
+          "priority": null,
+          "position": 1,
+          "code_name": "UW-02",
+          "start_date": null,
+          "due_date": null,
+          "tags": [],
+          "user": null
+        }
+      ]
+    },
+    {
+      "id": "ANY",
+      "tasks": []
+    },
+    {
+      "id": "ANY",
+      "tasks": []
+    },
+    {
+      "id": "ANY",
+      "tasks": [
+        {
+          "id": "ANY",
+          "name": "Task 3",
+          "status": "testing",
+          "priority": null,
+          "position": 2,
+          "code_name": "UW-03",
+          "start_date": null,
+          "due_date": null,
+          "tags": [],
+          "user": null
+        }
+      ]
+    },
+    {
+      "id": "ANY",
+      "tasks": []
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 import "./WorkspaceMenuItem.scss";
-import { useWorkspaceStore } from "../../../store/workspaceStore.ts";
 import { useNavigate } from "react-router-dom";
-import { useWorkspaceMenuStore } from "../../../store/workspaceMenuStore.ts";
-import { WorkspaceAvatar } from "../../ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { useWorkspaceMenuStore } from "@/store/workspaceMenuStore.ts";
+import usersApi from "@/api/users.ts";
+import { useAuth } from "@/context/auth/useAuth.ts";
 import type { WorkspaceType } from "../../../types/WorkspaceType.ts";
+import { WorkspaceAvatar } from "../../ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
 
 type WorkspaceMenuItemProps = {
     workspace: WorkspaceType;
@@ -13,11 +15,15 @@ export const WorkspaceMenuItem = ({ workspace }: WorkspaceMenuItemProps) => {
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
     const setMenuOpen = useWorkspaceMenuStore((state) => state.setOpen);
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const id = workspace.id;
 
     const handleSwitchWorkspace = () => {
+        if (!user) return;
+
         localStorage.setItem("workspace_id", id.toString());
+        usersApi.update(user.id, { last_workspace_id: id }, () => {})
         setWorkspace(workspace);
         setMenuOpen(false);
         navigate(`/workspaces/${id}/current_release`);
