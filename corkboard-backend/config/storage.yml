@@ -12,5 +12,5 @@ railway_s3:
   secret_access_key: <%= ENV['AWS_SECRET_ACCESS_KEY'] %>
   region: <%= ENV.fetch('AWS_REGION', 'auto') %>
   bucket: <%= ENV['AWS_BUCKET'] %>
-  endpoint: <%= ENV['AWS_ENDPOINT_URL'] %>
+  endpoint: <%= ENV['AWS_ENDPOINT'] %>
   force_path_style: true

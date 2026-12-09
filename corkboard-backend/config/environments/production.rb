@@ -16,6 +16,7 @@ Rails.application.configure do
   config.active_job.queue_adapter = :sidekiq
 
   config.action_mailer.default_url_options = { host: "example.com" }
+  Rails.application.routes.default_url_options = { host: ENV.fetch("APP_HOST", "localhost:3000"), protocol: "https" }
   config.i18n.fallbacks = true
   config.active_record.dump_schema_after_migration = false
   config.active_record.attributes_for_inspect = [ :id ]
