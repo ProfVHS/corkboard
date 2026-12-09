@@ -40,13 +40,12 @@ class TasksController < ApplicationController
   end
 
   def update
-    @task = Task.includes(:user, :tags).find(params[:id])
+    @task = Task.includes(:users, :tags).find(params[:id])
     authorize! :update, @task
     workspace_id = @task.workspace_id
     release_id = @task.release_id
 
     attrs = params.permit(UPDATE_PARAMS).to_h
-    attrs[:user_id] = nil if attrs[:user_id].present? && attrs[:user_id].to_s == @task.user_id.to_s
 
     @task.update!(attrs) if attrs.present?
 
@@ -56,11 +55,11 @@ class TasksController < ApplicationController
       WorkspaceBroadcaster.broadcast(workspace_id, "update_backlog_task", task: @task.as_broadcast)
     end
 
-    render json: { task: @task, user: @task.user }, status: :ok
+    render json: { task: @task }, status: :ok
   end
 
   def move
-    @task = Task.includes(:user, :tags).find(params[:id])
+    @task = Task.includes(:users, :tags).find(params[:id])
     authorize! :update, @task
 
     move = params.permit(MOVE_PARAMS)
@@ -74,12 +73,11 @@ class TasksController < ApplicationController
     scope_changes[:status]     = new_status     if new_status != old_status
     scope_changes[:release_id] = new_release_id if new_release_id != old_release_id
 
-    if new_status == "in_progress" && old_status == "todo" && @task.user_id.nil? && @task.workspace.auto_assign
-      scope_changes[:user] = current_user
-    end
+    auto_assign = new_status == "in_progress" && old_status == "todo" && @task.users.empty? && @task.workspace.auto_assign
 
     ActiveRecord::Base.transaction do
       @task.update!(scope_changes) if scope_changes.any?
+      @task.tasks_users.find_or_create_by!(user: current_user) if auto_assign
       @task.insert_at(move[:position].to_i) if move[:position].present?
     end
 
@@ -198,7 +196,7 @@ class TasksController < ApplicationController
 
   private
 
-  UPDATE_PARAMS = [:name, :priority, :start_date, :due_date, :user_id, blocked_by_ids: []]
+  UPDATE_PARAMS = [:name, :priority, :start_date, :due_date, blocked_by_ids: []]
   MOVE_PARAMS   = [:status, :position, :release_id]
   ALLOWED_PARAMS = UPDATE_PARAMS + MOVE_PARAMS + [:release_id, :workspace_id]
 

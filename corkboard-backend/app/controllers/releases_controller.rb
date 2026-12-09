@@ -35,7 +35,7 @@ class ReleasesController < ApplicationController
   end
 
   def board
-    @tasks = @release.tasks.includes(:user, :tags).order(:position)
+    @tasks = @release.tasks.includes(:tags, users: { avatar_attachment: :blob }).order(:position)
   end
 
   def move
