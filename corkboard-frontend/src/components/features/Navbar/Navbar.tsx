@@ -1,4 +1,4 @@
-import "./Navbar.scss";
+import styles from "./Navbar.module.scss";
 import { NavbarItem } from "./NavbarItem.tsx";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import { useAuth } from "@/context/auth/useAuth.ts";
@@ -80,10 +80,10 @@ export const Navbar = () => {
     }, [setWorkspace]);
 
     return (
-        <div className="navbar">
-            <div className="navbar__app-info">
-                <Icon icon="appLogo" className="navbar__logo" />
-                <div className="navbar__app-name">Corkboard</div>
+        <div className={styles.navbar}>
+            <div className={styles.appInfo}>
+                <Icon icon="appLogo" className={styles.logo} />
+                <div>Corkboard</div>
             </div>
 
             {showWorkspaceForm && (
@@ -117,7 +117,7 @@ export const Navbar = () => {
 
             {user && (
                 <>
-                    <div className="user">
+                    <div className={styles.user}>
                         <ProfilePopover />
                         {workspace && (
                             <UserNotifications workspaceId={workspace.id} updateWorkspaces={(workspace: WorkspaceType) => workspaces.push(workspace)} />
