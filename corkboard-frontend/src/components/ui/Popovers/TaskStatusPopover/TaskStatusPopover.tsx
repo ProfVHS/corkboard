@@ -2,7 +2,11 @@ import "./TaskStatusPopover.scss";
 import classNames from "classnames";
 import { upperCase } from "lodash";
 import Popover from "@/ui/Popover/Popover.tsx";
-import useTaskStatusPopover from "./useTaskStatusPopover.ts";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { useCurrentRelease } from "@/query/useReleases.ts";
+import tasksApi from "@/api/tasks.ts";
+import type { TaskStatus } from "@/types/ReleaseBoardTypes.ts";
+import { useTaskCache } from "@/query/useTasks.ts";
 
 interface TaskStatusPopoverProps {
     taskId: string;
@@ -19,7 +23,18 @@ const statuses = [
 ];
 
 const TaskStatusPopover = ({ taskId, taskStatus }: TaskStatusPopoverProps) => {
-    const { handleUpdateTaskStatus } = useTaskStatusPopover({ taskId, taskStatus });
+    const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
+    const { data: release } = useCurrentRelease(workspaceId);
+    const { setBoardTasks, setBacklogTasks } = useTaskCache();
+
+    const handleUpdateTaskStatus = (value: string) => {
+        if (taskStatus === value) return;
+
+        tasksApi.move(taskId, { status: value as TaskStatus, release_id: value === "backlog" ? null : release!.id }, (response) => {
+            if (response.board_tasks) setBoardTasks(response.board_tasks);
+            if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
+        });
+    };
 
     return (
         <div className="task-status-popover">

@@ -1,11 +1,5 @@
 import { api } from "@/api";
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
-import type { User } from "@/context/auth/types.ts";
-
-type UpdateResponse = {
-    task: TaskType;
-    user: User;
-};
 
 const tasksApi = {
     getAll: (onSuccess: (response: TaskType[]) => void, onError?: (error: unknown) => void) => {
@@ -18,17 +12,12 @@ const tasksApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    update: (
-        taskId: string,
-        data: Partial<TaskType & { user_id: string | null }>,
-        onSuccess: (response: UpdateResponse) => void,
-        onError?: (error: unknown) => void,
-    ) => {
+    update: (taskId: string, data: Partial<TaskType & { user_id: string | null }>, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
         api.put(`/tasks/${taskId}`, data)
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    delete: (taskId: string, onSuccess: (response: TaskType) => void, onError?: (error: unknown) => void) => {
+    delete: (taskId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
         api.delete(`/tasks/${taskId}`)
             .then((response) => onSuccess(response.data))
             .catch(onError);
@@ -38,7 +27,7 @@ const tasksApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    moveToNextRelease: (taskId: string, onSuccess: () => void, onError?: (error: unknown) => void) => {
+    moveToNextRelease: (taskId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
         api.put(`/tasks/${taskId}/move_to_next_release`).then(onSuccess).catch(onError);
     },
     getDocument: (taskId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
@@ -53,6 +42,16 @@ const tasksApi = {
     },
     unblock: (taskId: string, blocked_by_ids: string[], onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
         api.delete(`/tasks/${taskId}/unblock`, { params: { blocked_by_ids } })
+            .then((response) => onSuccess(response.data))
+            .catch(onError);
+    },
+    assign: (taskId: string, user_id: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
+        api.post(`/tasks/${taskId}/assign`, { user_id })
+            .then((response) => onSuccess(response.data))
+            .catch(onError);
+    },
+    unassign: (taskId: string, user_id: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
+        api.delete(`/tasks/${taskId}/unassign`, { params: { user_id } })
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },

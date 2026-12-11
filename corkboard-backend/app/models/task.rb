@@ -68,6 +68,10 @@ class Task < ApplicationRecord
 
   acts_as_list scope: [:release_id, :status], column: :position, top_of_list: 0
 
+  scope :with_broadcast_includes, -> {
+    includes(:tags, :blocked_by, users: { avatar_attachment: :blob })
+  }
+
   def clear_release_id_for_backlog
     # TODO: Add status_changed? when we are sure that the update is called only once
     if self.status == "backlog"
@@ -93,13 +97,21 @@ class Task < ApplicationRecord
     }
   end
 
+  def self.for_release(release_id)
+    where(release_id: release_id).with_broadcast_includes.reorder(:position)
+  end
+
+  def self.backlog_for(workspace_id)
+    where(workspace_id: workspace_id, release_id: nil, status: "backlog")
+      .with_broadcast_includes.reorder(:position)
+  end
+
   def self.state_for(release_id)
-    where(release_id: release_id).includes(:tags, users: { avatar_attachment: :blob }).reorder(:position).map(&:as_broadcast)
+    for_release(release_id).map(&:as_broadcast)
   end
 
   def self.backlog_state_for(workspace_id)
-    where(workspace_id: workspace_id, release_id: nil, status: "backlog")
-      .includes(:tags, users: { avatar_attachment: :blob }).reorder(:position).map(&:as_broadcast)
+    backlog_for(workspace_id).map(&:as_broadcast)
   end
 
   private

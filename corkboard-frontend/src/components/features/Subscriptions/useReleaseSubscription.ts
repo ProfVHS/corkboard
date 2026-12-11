@@ -1,8 +1,7 @@
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
 import { useEffect } from "react";
 import { cable } from "@/lib/cable.ts";
-import { useBacklogCache, useTasksCache } from "@/query/useTasks.ts";
-import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { useTaskCache } from "@/query/useTasks.ts";
 
 type ReleaseEvent =
     | {
@@ -23,9 +22,7 @@ type ReleaseEvent =
       };
 
 const useReleaseSubscription = (releaseId?: string | null) => {
-    const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
-    const { addTask, updateTask, setTasks: setBoardTasks } = useTasksCache(releaseId!);
-    const { setTasks: setBacklogTasks } = useBacklogCache(workspaceId!);
+    const { addTask, updateTask, setBoardTasks, setBacklogTasks } = useTaskCache();
 
     useEffect(() => {
         if (!releaseId) return;

@@ -7,7 +7,7 @@ import type { TagType } from "@/types/TagType.ts";
 import type { DocumentType } from "@/types/DocumentType.ts";
 import type { WorkspaceType } from "@/types/WorkspaceType.ts";
 import { useReleasesCache } from "@/query/useReleases.ts";
-import { useBacklogCache } from "@/query/useTasks.ts";
+import { useTaskCache } from "@/query/useTasks.ts";
 import { useCollaboratorsCache } from "@/query/useCollaborators.ts";
 import { useTagsCache } from "@/query/useTags.ts";
 import { useDocumentsCache } from "@/query/useDocuments.ts";
@@ -68,7 +68,7 @@ type WorkspaceEvent =
 const useWorkspaceSubscription = (workspaceId?: string | null) => {
     const { addInvitedUser, removeInvitedUser, addCollaborator, removeCollaborator } = useCollaboratorsCache(workspaceId!);
     const { addRelease, updateRelease, setReleases } = useReleasesCache(workspaceId!);
-    const { addTask, updateTask, setTasks: setBacklogTasks } = useBacklogCache(workspaceId!);
+    const { addTask, updateTask, setBacklogTasks } = useTaskCache();
     const { addTag, updateTag, removeTag } = useTagsCache(workspaceId!);
     const { addDocument, updateDocument, removeDocument } = useDocumentsCache(workspaceId!);
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);

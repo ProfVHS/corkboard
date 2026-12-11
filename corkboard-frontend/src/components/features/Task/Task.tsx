@@ -20,6 +20,7 @@ import TagList from "@/features/Task/TagList.tsx";
 import Modal from "@/ui/Modal/Modal.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
 import { DependencySelect } from "@/features/Task/Select.tsx";
+import { useTaskCache } from "@/query/useTasks.ts";
 
 type TaskProps = {
     task: TaskType;
@@ -49,6 +50,7 @@ export const Task = memo(({ task }: TaskProps) => {
     const { data: currentRelease } = useCurrentRelease(workspace?.id);
     const { data: nextRelease } = useNextRelease(workspace?.id);
     const { data: tags = [] } = useTaskTags(task.tags);
+    const { updateTask, setBoardTasks, setBacklogTasks } = useTaskCache();
     const [dependencyIds, setDependencyIds] = useState<string[]>([]);
 
     commitRef.current = () => {
@@ -60,8 +62,9 @@ export const Task = memo(({ task }: TaskProps) => {
             return;
         }
 
-        tasksApi.update(taskId, { name }, () => {
+        tasksApi.update(taskId, { name }, (response) => {
             setIsEditing(false);
+            updateTask(taskId, response);
         });
     };
 
@@ -154,13 +157,21 @@ export const Task = memo(({ task }: TaskProps) => {
                     type: "button",
                     label: "Move To Next Release",
                     icon: "boxArrowUp",
-                    onClick: () => tasksApi.moveToNextRelease(taskId, () => {}),
+                    onClick: () =>
+                        tasksApi.moveToNextRelease(taskId, (response) => {
+                            if (response.board_tasks) setBoardTasks(response.board_tasks);
+                            if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
+                        }),
                 },
                 task.status !== "backlog" && {
                     type: "button",
                     label: "Move To Backlog",
                     icon: "boxArrowDown",
-                    onClick: () => tasksApi.move(taskId, { status: "backlog", release_id: null }, () => {}),
+                    onClick: () =>
+                        tasksApi.move(taskId, { status: "backlog", release_id: null }, (response) => {
+                            if (response.board_tasks) setBoardTasks(response.board_tasks);
+                            if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
+                        }),
                 },
                 { type: "hr" },
                 {
@@ -168,10 +179,14 @@ export const Task = memo(({ task }: TaskProps) => {
                     label: "Delete",
                     color: "red",
                     icon: "trash",
-                    onClick: () => tasksApi.delete(taskId, () => {}),
+                    onClick: () =>
+                        tasksApi.delete(taskId, (response) => {
+                            if (response.board_tasks) setBoardTasks(response.board_tasks);
+                            if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
+                        }),
                 },
             ].filter(Boolean) as ContextMenuItem[],
-        [task.blocked_by, task.status, currentRelease, nextRelease, setTaskId, taskId, setIsOpen],
+        [task.blocked_by, task.status, currentRelease, nextRelease, setTaskId, taskId, setIsOpen, setBoardTasks, setBacklogTasks],
     );
 
     return (

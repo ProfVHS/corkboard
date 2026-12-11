@@ -36,7 +36,7 @@ class TasksController < ApplicationController
       WorkspaceBroadcaster.broadcast(@task.workspace_id, "create_backlog_task", task: @task.as_broadcast)
     end
 
-    render "show"
+    render "tasks/show"
   end
 
   def update
@@ -55,7 +55,7 @@ class TasksController < ApplicationController
       WorkspaceBroadcaster.broadcast(workspace_id, "update_backlog_task", task: @task.as_broadcast)
     end
 
-    render json: { task: @task }, status: :ok
+    render "tasks/show"
   end
 
   def move
@@ -83,9 +83,10 @@ class TasksController < ApplicationController
 
     release_id = new_release_id || old_release_id
 
-    @release = Release.find_by!(id: release_id)
-
     if old_release_id != new_release_id
+      @board_tasks = Task.for_release(release_id).to_a
+      @backlog_tasks = Task.backlog_for(@task.workspace_id).to_a
+
       ReleaseBroadcaster.broadcast(
         release_id,
         "move_between_task",
@@ -100,6 +101,8 @@ class TasksController < ApplicationController
         WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_release", release: Release.find(new_release_id).as_broadcast)
       end
     elsif release_id
+      @release = Release.find_by!(id: release_id)
+      @board_tasks = Task.for_release(release_id).to_a
       ReleaseBroadcaster.broadcast(
         release_id,
         "move_board_task",
@@ -107,6 +110,7 @@ class TasksController < ApplicationController
       )
       WorkspaceBroadcaster.broadcast(@release.workspace_id, "update_release", release: @release.as_broadcast)
     else
+      @backlog_tasks = Task.backlog_for(@task.workspace_id).to_a
       WorkspaceBroadcaster.broadcast(
         @task.workspace_id,
         "move_backlog_task",
@@ -114,7 +118,7 @@ class TasksController < ApplicationController
       )
     end
 
-    render json: { task: @task.as_broadcast }, status: :ok
+    render "tasks/state"
   end
 
   def block
@@ -133,11 +137,12 @@ class TasksController < ApplicationController
     else
       WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_backlog_task", task: @task.as_broadcast)
     end
+
+    render "tasks/show"
   end
 
   def unblock
     ids = Array(update_params[:blocked_by_ids]).map(&:to_s).uniq - [@task.id.to_s]
-
     @task.blocked_tasks.where(blocked_by_task_id: ids).destroy_all
 
     if @task.release_id.present?
@@ -145,6 +150,8 @@ class TasksController < ApplicationController
     else
       WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_backlog_task", task: @task.as_broadcast)
     end
+
+    render "tasks/show"
   end
 
   def destroy
@@ -152,18 +159,21 @@ class TasksController < ApplicationController
     @task.destroy!
 
     if release_id
+      @board_tasks = Task.for_release(release_id).to_a
       ReleaseBroadcaster.broadcast(release_id, "delete_task", tasks: Task.state_for(release_id))
       WorkspaceBroadcaster.broadcast(workspace_id, "update_release", release: Release.find(release_id).as_broadcast)
+
     else
+      @backlog_tasks = Task.backlog_for(workspace_id).to_a
       WorkspaceBroadcaster.broadcast(workspace_id, "delete_backlog_task", tasks: Task.backlog_state_for(workspace_id))
     end
 
-    head :no_content
+    render "tasks/state", formats: :json
   end
 
   def move_to_next_release
     old_release_id = @task.release_id
-    next_release = @task.release&.next_release
+    next_release = @task.workspace&.next_release
     return head :unprocessable_entity unless next_release
 
     @task.update!(release_id: next_release.id)
@@ -182,6 +192,8 @@ class TasksController < ApplicationController
     else
       WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_backlog_task", task: @task.as_broadcast)
     end
+
+    render "tasks/show"
   end
 
   def unassign
@@ -192,6 +204,8 @@ class TasksController < ApplicationController
     else
       WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_backlog_task", task: @task.as_broadcast)
     end
+
+    render "tasks/show"
   end
 
   private

@@ -9,7 +9,7 @@ import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element
 import tasksApi from "@/api/tasks.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import type { TaskStatus, TaskType } from "@/types/ReleaseBoardTypes.ts";
-import { useTasksCache } from "@/query/useTasks.ts";
+import { useTaskCache } from "@/query/useTasks.ts";
 
 type BoardColumnProps = {
     columnId: TaskStatus;
@@ -28,7 +28,7 @@ export const BoardColumn = memo(({ columnId, releaseId, tasks, isCreateTaskOpen,
     const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
-    const { addTask, refetch } = useTasksCache();
+    const { addTask, refetch, setBoardTasks, setBacklogTasks } = useTaskCache();
 
     const handleTaskAdd = (name: string) => {
         const trimmedName = name.trim();
@@ -83,7 +83,10 @@ export const BoardColumn = memo(({ columnId, releaseId, tasks, isCreateTaskOpen,
                 const diffColumn = fromStatus !== columnId;
                 const payload = diffColumn ? { status: columnId, position: index, release_id: releaseId } : { position: index };
 
-                tasksApi.move(taskId, payload, () => {});
+                tasksApi.move(taskId, payload, (response) => {
+                    if (response.board_tasks) setBoardTasks(response.board_tasks);
+                    if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
+                });
             },
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps

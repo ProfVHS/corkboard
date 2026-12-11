@@ -8,7 +8,7 @@ import type { TagType } from "@/types/TagType.ts";
 import tagsApi from "@/api/tags.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useTags, useTagsCache } from "@/query/useTags.ts";
-import { useTask, useTasksCache } from "@/query/useTasks.ts";
+import { useTask, useTaskCache } from "@/query/useTasks.ts";
 
 interface TagsPopoverProps {
     taskId: string;
@@ -22,7 +22,7 @@ const TagsPopover = ({ taskId }: TagsPopoverProps) => {
 
     const { task } = useTask(taskId);
     const { data: allTags = [] } = useTags(workspaceId);
-    const { updateTask } = useTasksCache();
+    const { updateTask } = useTaskCache();
     const { addTag } = useTagsCache(workspaceId);
 
     const tagIds = task?.tags ?? [];

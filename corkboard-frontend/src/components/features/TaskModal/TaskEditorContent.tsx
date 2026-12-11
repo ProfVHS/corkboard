@@ -7,6 +7,7 @@ import TaskProperties from "../TaskProperties/TaskProperties.tsx";
 import { useEffect, useState } from "react";
 import tasksApi from "@/api/tasks.ts";
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
+import { useTaskCache } from "@/query/useTasks.ts";
 
 interface TaskEditorContentProps {
     task: TaskType;
@@ -15,12 +16,11 @@ interface TaskEditorContentProps {
 
 export const TaskEditorContent = ({ task, className }: TaskEditorContentProps) => {
     const { user, token } = useAuth();
-
     const [documentId, setDocumentId] = useState<string | null>(null);
     const [isDocumentReady, setIsDocumentReady] = useState(false);
-
     const [draftName, setDraftName] = useState<string | null>(null);
     const taskName = draftName ?? task?.name ?? "";
+    const { updateTask } = useTaskCache();
 
     const handleNameBlur = (value: string) => {
         const trimmed = value.trim();
@@ -28,7 +28,9 @@ export const TaskEditorContent = ({ task, className }: TaskEditorContentProps) =
         if (!trimmed || !task || task.name === trimmed) return;
 
         if (task && task.name !== trimmed) {
-            tasksApi.update(task.id, { name: trimmed }, () => {});
+            tasksApi.update(task.id, { name: trimmed }, (response) => {
+                updateTask(task.id, response);
+            });
         }
     };
 
