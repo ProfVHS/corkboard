@@ -122,7 +122,7 @@ class TasksController < ApplicationController
   end
 
   def block
-    ids = Array(update_params[:blocked_by_ids]).map(&:to_s).uniq - [@task.id.to_s]
+    ids = Array(update_params[:blocked_by_ids]).map(&:to_s).uniq - [ @task.id.to_s ]
     blockers = Task.where(workspace_id: @task.workspace_id, id: ids)
     raise ActiveRecord::RecordNotFound if blockers.size != ids.size
 
@@ -142,7 +142,7 @@ class TasksController < ApplicationController
   end
 
   def unblock
-    ids = Array(update_params[:blocked_by_ids]).map(&:to_s).uniq - [@task.id.to_s]
+    ids = Array(update_params[:blocked_by_ids]).map(&:to_s).uniq - [ @task.id.to_s ]
     @task.blocked_tasks.where(blocked_by_task_id: ids).destroy_all
 
     if @task.release_id.present?
@@ -168,7 +168,7 @@ class TasksController < ApplicationController
       WorkspaceBroadcaster.broadcast(workspace_id, "delete_backlog_task", tasks: Task.backlog_state_for(workspace_id))
     end
 
-    render "tasks/state", formats: :json
+    render "tasks/state"
   end
 
   def move_to_next_release
@@ -178,9 +178,17 @@ class TasksController < ApplicationController
 
     @task.update!(release_id: next_release.id)
 
-    ReleaseBroadcaster.broadcast(old_release_id, "move_to_next_task", tasks: Task.state_for(old_release_id))
+    [ old_release_id, next_release.id ].each do |rid|
+      ReleaseBroadcaster.broadcast(rid, "move_to_next_task", tasks: Task.state_for(rid))
+      WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_release", release: Release.find(rid).as_broadcast)
+    end
 
-    head :no_content
+    open_release_id = params[:open_release_id].presence
+    if open_release_id && [ old_release_id, next_release.id ].include?(open_release_id)
+      @board_tasks = Task.for_release(open_release_id).to_a
+    end
+
+    render "tasks/state"
   end
 
   def assign
@@ -210,9 +218,9 @@ class TasksController < ApplicationController
 
   private
 
-  UPDATE_PARAMS = [:name, :priority, :start_date, :due_date, blocked_by_ids: []]
-  MOVE_PARAMS   = [:status, :position, :release_id]
-  ALLOWED_PARAMS = UPDATE_PARAMS + MOVE_PARAMS + [:release_id, :workspace_id]
+  UPDATE_PARAMS = [ :name, :priority, :start_date, :due_date, blocked_by_ids: [] ]
+  MOVE_PARAMS   = [ :status, :position, :release_id ]
+  ALLOWED_PARAMS = UPDATE_PARAMS + MOVE_PARAMS + [ :release_id, :workspace_id ]
 
   def update_params
     params.permit(*UPDATE_PARAMS)

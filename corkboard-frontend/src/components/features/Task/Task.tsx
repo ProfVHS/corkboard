@@ -52,6 +52,7 @@ export const Task = memo(({ task }: TaskProps) => {
     const { data: tags = [] } = useTaskTags(task.tags);
     const { updateTask, setBoardTasks, setBacklogTasks } = useTaskCache();
     const [dependencyIds, setDependencyIds] = useState<string[]>([]);
+    const activeReleaseId = useWorkspaceStore((state) => state.activeReleaseId);
 
     commitRef.current = () => {
         const name = (getValues("name") ?? "").trim();
@@ -158,7 +159,7 @@ export const Task = memo(({ task }: TaskProps) => {
                     label: "Move To Next Release",
                     icon: "boxArrowUp",
                     onClick: () =>
-                        tasksApi.moveToNextRelease(taskId, (response) => {
+                        tasksApi.moveToNextRelease(taskId, activeReleaseId!, (response) => {
                             if (response.board_tasks) setBoardTasks(response.board_tasks);
                             if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
                         }),

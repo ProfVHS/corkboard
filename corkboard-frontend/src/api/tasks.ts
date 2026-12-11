@@ -27,8 +27,8 @@ const tasksApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    moveToNextRelease: (taskId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
-        api.put(`/tasks/${taskId}/move_to_next_release`).then(onSuccess).catch(onError);
+    moveToNextRelease: (taskId: string, open_release_id: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
+        api.put(`/tasks/${taskId}/move_to_next_release`, { open_release_id }).then(onSuccess).catch(onError);
     },
     getDocument: (taskId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
         api.get(`/tasks/${taskId}/document`)
