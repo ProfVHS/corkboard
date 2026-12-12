@@ -1,11 +1,14 @@
 [
   "name",
-  "status",
   "priority",
-  "position",
   "start_date",
   "due_date",
-  "user_id",
+  {
+    "blocked_by_ids": []
+  },
+  "status",
+  "position",
+  "release_id",
   "release_id",
   "workspace_id"
 ]

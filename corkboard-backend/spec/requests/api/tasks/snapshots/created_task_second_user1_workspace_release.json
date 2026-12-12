@@ -1,0 +1,15 @@
+{
+  "id": "ANY",
+  "name": "New Task",
+  "code_name": "UW-07",
+  "status": "todo",
+  "priority": null,
+  "position": 2,
+  "start_date": null,
+  "due_date": null,
+  "release_id": "ANY",
+  "workspace_id": "ANY",
+  "tags": [],
+  "blocked_by": [],
+  "users": []
+}

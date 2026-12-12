@@ -29,24 +29,46 @@ describe "Tasks", type: :request do
 
   context "functionality" do
     it "create" do
-      # user can create task
-      post "/tasks", params: { name: "New Task", release_id: user1_workspace_release.id, workspace_id: user1_workspace.id }, headers: auth_headers(user1)
+      # user can create task in release
+      post "/tasks", params: { name: "New Task", status: "todo", release_id: user1_workspace_release.id, workspace_id: user1_workspace.id }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("created_task_user1_workspace_release")
+
+      # user can create task in backlog
+      post "/tasks", params: { name: "New Task", status: "backlog", workspace_id: user1_workspace.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("created_task_backlog_user1_workspace_release")
+
+      # user can create second task in release (to see if position column works automatically)
+      post "/tasks", params: { name: "New Task", status: "todo", release_id: user1_workspace_release.id, workspace_id: user1_workspace.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("created_task_second_user1_workspace_release")
     end
 
     it "fetch" do
-      # user can fetch task
+      # user can fetch tasks (board)
       get "/tasks", params: { release_id: user1_workspace_release.id }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("tasks_user1_workspace_release")
     end
 
     it "update" do
       # user can update task
-      put "/tasks/#{user1_workspace_task.id}", params: { name: "Update Name", status: "in_progress", priority: "high", start_date: "2022-10-08", due_date: "2022-10-18", order: 2, user_id: user2.id }, headers: auth_headers(user1)
+      put "/tasks/#{user1_workspace_task.id}", params: { name: "Update Name", status: "in_progress", priority: "high", start_date: "2022-10-08", due_date: "2022-10-18", order: 2 }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("updated_task_user1_workspace_release")
+
+      # user can assign user to task
+      post "/tasks/#{user1_workspace_task.id}/assign", params: { user_id: user3.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("assigned_task_user1_workspace_release")
+
+      # user can unassign user from task
+      delete "/tasks/#{user1_workspace_task.id}/unassign", params: { user_id: user1.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("unassigned_task_user1_workspace_release")
+
+      # user can block task
+      put
+
+      # user can unblock task
 
       # user can move task to next release
       put "/tasks/#{user1_workspace_task.id}/move_to_next_release", headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("moved_to_next_release_task_user1_workspace_release")
       expect(Task.where(release_id: user1_workspace_release.id).count).to eq(1)
       expect(Task.where(release_id: user1_workspace_release_two.id).count).to eq(2)
     end

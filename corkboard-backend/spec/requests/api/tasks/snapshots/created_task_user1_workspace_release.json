@@ -1,11 +1,15 @@
 {
   "id": "ANY",
   "name": "New Task",
-  "status": null,
-  "priority": null,
-  "position": 0,
   "code_name": "UW-05",
+  "status": "todo",
+  "priority": null,
+  "position": 1,
   "start_date": null,
   "due_date": null,
-  "tags": []
+  "release_id": "ANY",
+  "workspace_id": "ANY",
+  "tags": [],
+  "blocked_by": [],
+  "users": []
 }
