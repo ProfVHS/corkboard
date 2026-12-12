@@ -8,17 +8,20 @@ import Modal from "@/ui/Modal/Modal.tsx";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/ui/Input/Input.tsx";
 import usersApi from "@/api/users.ts";
+import { useToast } from "@/hooks/useToast.ts";
 
 const SuperAdminUsers = () => {
     const [users, setUsers] = useState<UserSettings[]>([]);
     const [user, setUser] = useState<UserSettings | null>(null);
     const [searchValue, setSearchValue] = useState<string>("");
     const navigate = useNavigate();
+    const toast = useToast();
 
     const handleUserDelete = () => {
-        usersApi.delete(user!.id, () => {
+        usersApi.delete(user!.id, (response) => {
             setUsers(users.filter((u) => u.id !== user?.id));
             setUser(null);
+            toast.success(response.message);
         });
     };
 

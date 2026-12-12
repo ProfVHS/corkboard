@@ -1,5 +1,11 @@
 import { api } from "@/api";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
+import type { TaskStatus, TaskType } from "@/types/ReleaseBoardTypes.ts";
+
+type BoardResponse = {
+    id: TaskStatus;
+    tasks: TaskType[];
+};
 
 const releasesApi = {
     getAll: (workspaceId: string, onSuccess: (response: ReleaseType[]) => void, onError?: (error: unknown) => void) => {
@@ -22,7 +28,7 @@ const releasesApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    getBoard: (releaseId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
+    getBoard: (releaseId: string, onSuccess: (response: BoardResponse[]) => void, onError?: (error: unknown) => void) => {
         api.get(`/releases/${releaseId}/board`)
             .then((response) => onSuccess(response.data))
             .catch(onError);

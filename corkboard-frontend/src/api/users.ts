@@ -10,6 +10,10 @@ type MeResponse = {
     next_release: ReleaseType | null;
 };
 
+type UserDeleteResponse = {
+    message: string;
+};
+
 const usersApi = {
     getAll: (onSuccess: (response: UserSettings[]) => void, onError?: (error: unknown) => void) => {
         api.get(`/users`)
@@ -31,7 +35,7 @@ const usersApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    delete: (userId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
+    delete: (userId: string, onSuccess: (response: UserDeleteResponse) => void, onError?: (error: unknown) => void) => {
         api.delete(`/users/${userId}`)
             .then((response) => onSuccess(response.data))
             .catch(onError);
