@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { TagType } from "@/types/TagType.ts";
 import tagsApi from "@/api/tags.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
-import { useTags, useTagsCache } from "@/query/useTags.ts";
+import { useTags } from "@/query/useTags.ts";
 import { useTask, useTaskCache } from "@/query/useTasks.ts";
 
 interface TagsPopoverProps {
@@ -23,7 +23,6 @@ const TagsPopover = ({ taskId }: TagsPopoverProps) => {
     const { task } = useTask(taskId);
     const { data: allTags = [] } = useTags(workspaceId);
     const { updateTask } = useTaskCache();
-    const { addTag } = useTagsCache(workspaceId);
 
     const tagIds = task?.tags ?? [];
     const taskTags = allTags.filter((t) => tagIds.includes(t.id));
@@ -103,15 +102,7 @@ const TagsPopover = ({ taskId }: TagsPopoverProps) => {
                 <Popover.PopoverItem className="add" label="+ Add new" value={true} selected={false} onSelect={setShowCreateTagModal} />
             </Popover>
 
-            {showCreateTagModal && (
-                <CreateTagModal
-                    onSave={(tag) => {
-                        addTag(tag);
-                        setShowCreateTagModal(false);
-                    }}
-                    onClose={() => setShowCreateTagModal(false)}
-                />
-            )}
+            {showCreateTagModal && <CreateTagModal onSave={() => setShowCreateTagModal(false)} onClose={() => setShowCreateTagModal(false)} />}
         </div>
     );
 };

@@ -29,9 +29,11 @@ class ReleasesController < ApplicationController
   end
 
   def destroy
-    workspace_id = @release.workspace_id
+    workspace = Workspace.find(@release.workspace_id)
+    @releases = workspace.releases || []
     @release.destroy!
-    WorkspaceBroadcaster.broadcast(workspace_id, "delete_release", releases: Release.state_for(workspace_id))
+    WorkspaceBroadcaster.broadcast(workspace.id, "delete_release", releases: Release.state_for(workspace.id))
+    render :index
   end
 
   def board

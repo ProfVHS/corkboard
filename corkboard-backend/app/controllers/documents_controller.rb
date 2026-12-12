@@ -33,7 +33,7 @@ class DocumentsController < ApplicationController
   def destroy
     WorkspaceBroadcaster.broadcast(@document.workspace_id, "delete_document", document: @document.as_broadcast)
     @document.destroy!
-    render json: { message: "Successfully deleted!" }
+    render :show
   end
 
   def ydoc

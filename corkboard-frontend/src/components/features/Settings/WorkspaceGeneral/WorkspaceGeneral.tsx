@@ -49,7 +49,7 @@ const WorkspaceGeneral = () => {
     const [showDeleteModal, setSHowDeleteModal] = useState<boolean>(false);
     const workspace = useWorkspaceStore((state) => state.workspace);
 
-    const [logo, setLogo] = useState<string | null>(null)
+    const [logo, setLogo] = useState<string | null>(null);
 
     const imageInput = useRef<HTMLInputElement>(null);
 
@@ -97,16 +97,19 @@ const WorkspaceGeneral = () => {
 
         formData.append("logo", value, "logo.jpg");
 
-        return api.put(`workspaces/${workspaceId}`, formData, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            },
-        }).then((response) => {
-            setWorkspace(response.data);
-        }).catch((error) => {
-            toast.error("Failed to upload logo");
-            throw error;
-        });
+        return api
+            .put(`workspaces/${workspaceId}`, formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            })
+            .then((response) => {
+                setWorkspace(response.data);
+            })
+            .catch((error) => {
+                toast.error("Failed to upload logo");
+                throw error;
+            });
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -241,7 +244,7 @@ const WorkspaceGeneral = () => {
                                 {showDeleteModal && (
                                     <ConfirmationModal
                                         title="Delete workspace?"
-                                        message={<span>???</span>}
+                                        message={<span>Are you sure you want to delete this workspace?</span>}
                                         onDelete={handleDeleteWorkspace}
                                         onClose={() => setSHowDeleteModal(false)}
                                     />

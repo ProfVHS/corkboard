@@ -6,7 +6,7 @@ class UsersController < ApplicationController
     @user = current_user
 
     if @user.role == "user"
-      @workspace = @user.last_workspace
+      @workspace = @user.last_workspace || @user.workspaces.first
       @release = @workspace.current_release
       @next_release = @workspace.next_release
     end

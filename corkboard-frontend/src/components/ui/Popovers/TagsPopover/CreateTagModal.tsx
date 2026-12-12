@@ -6,10 +6,11 @@ import { type SubmitHandler, useForm } from "react-hook-form";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import type { TagType } from "@/types/TagType.ts";
 import tagsApi from "@/api/tags.ts";
+import { useTagsCache } from "@/query/useTags.ts";
 
 interface CreateTagModalProps {
     tag?: TagType;
-    onSave: (data: TagType) => void;
+    onSave: () => void;
     onClose: () => void;
 }
 
@@ -21,15 +22,18 @@ type Inputs = {
 const CreateTagModal = ({ tag, onSave, onClose }: CreateTagModalProps) => {
     const { register, handleSubmit } = useForm<Inputs>();
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
+    const { addTag, updateTag } = useTagsCache(workspaceId);
 
     const onSubmit: SubmitHandler<Inputs> = (data) => {
         if (tag?.id) {
             tagsApi.update(tag.id, { name: data.name, color: data.color }, (response) => {
-                onSave(response);
+                updateTag(tag.id, response);
+                onSave();
             });
         } else {
             tagsApi.create({ name: data.name, color: data.color, workspace_id: workspaceId! }, (response) => {
-                onSave(response);
+                addTag(response);
+                onSave();
             });
         }
     };

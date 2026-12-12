@@ -22,12 +22,13 @@ export const ReleasesPage = () => {
     const [releaseToEdit, setReleaseToEdit] = useState<ReleaseType | null>(null);
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const { data: releases, isLoading } = useReleases(workspaceId);
-    const { setReleases } = useReleasesCache();
+    const { setReleases, addRelease, updateRelease } = useReleasesCache(workspaceId);
 
     const handleSave = (data: { name: string }) => {
         if (!workspaceId) return;
 
-        releasesApi.create({ name: data.name, workspace_id: workspaceId, status: "NOT_QUEUED" }, () => {
+        releasesApi.create({ name: data.name, workspace_id: workspaceId, status: "NOT_QUEUED" }, (response) => {
+            addRelease(response);
             setShowCreateReleaseModal(false);
         });
     };
@@ -35,13 +36,16 @@ export const ReleasesPage = () => {
     const handleDelete = () => {
         if (!releaseToDelete) return;
 
-        releasesApi.delete(releaseToDelete.id, () => {
+        releasesApi.delete(releaseToDelete.id, (response) => {
+            setReleases(response);
             setReleaseToDelete(null);
         });
     };
 
     const handleEdit = (releaseId: string, name: string) => {
-        releasesApi.update(releaseId, { name }, () => {
+        releasesApi.update(releaseId, { name }, (response) => {
+            console.log(response);
+            updateRelease(response);
             setReleaseToEdit(null);
         });
     };

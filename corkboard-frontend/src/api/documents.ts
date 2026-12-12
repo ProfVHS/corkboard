@@ -22,8 +22,10 @@ const documentsApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    delete: (documentId: string, onSuccess: () => void, onError?: (error: unknown) => void) => {
-        api.delete(`/documents/${documentId}`).then(onSuccess).catch(onError);
+    delete: (documentId: string, onSuccess: (response: DocumentType) => void, onError?: (error: unknown) => void) => {
+        api.delete(`/documents/${documentId}`)
+            .then((response) => onSuccess(response.data))
+            .catch(onError);
     },
 };
 

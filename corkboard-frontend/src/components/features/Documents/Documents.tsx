@@ -11,7 +11,7 @@ export const Documents = () => {
     const { documentId, workspaceId: workspaceIdParam } = useParams();
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const { data: documents, isLoading } = useDocuments(workspaceId);
-    const { addDocument, updateDocument } = useDocumentsCache(workspaceId);
+    const { updateDocument } = useDocumentsCache(workspaceId);
     const navigate = useNavigate();
 
     const currentDocument = documents?.find((d) => d.id === documentId);
@@ -28,7 +28,7 @@ export const Documents = () => {
 
     return (
         <div className="documents">
-            <DocumentsNav documents={documents} onAdd={(response) => addDocument(response)} />
+            <DocumentsNav documents={documents} />
 
             {documents.length === 0 ? (
                 <div className="page-status">Create new document</div>

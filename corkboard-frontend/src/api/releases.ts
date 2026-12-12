@@ -17,8 +17,10 @@ const releasesApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    delete: (releaseId: string, onSuccess: () => void, onError?: (error: unknown) => void) => {
-        api.delete(`/releases/${releaseId}`).then(onSuccess).catch(onError);
+    delete: (releaseId: string, onSuccess: (response: ReleaseType[]) => void, onError?: (error: unknown) => void) => {
+        api.delete(`/releases/${releaseId}`)
+            .then((response) => onSuccess(response.data))
+            .catch(onError);
     },
     getBoard: (releaseId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
         api.get(`/releases/${releaseId}/board`)
