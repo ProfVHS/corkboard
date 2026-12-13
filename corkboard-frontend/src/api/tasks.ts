@@ -1,11 +1,7 @@
 import { api } from "@/api";
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
 import type { DocumentType } from "@/types/DocumentType.ts";
-
-type TaskStateResponse = {
-    board_tasks: TaskType[];
-    backlog_tasks: TaskType[];
-};
+import type { TaskStateResponse } from "@/types/ResponsesType.ts";
 
 const tasksApi = {
     getAll: (onSuccess: (response: TaskType[]) => void, onError?: (error: unknown) => void) => {

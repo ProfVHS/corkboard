@@ -1,11 +1,6 @@
 import { api } from "@/api";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
-import type { TaskStatus, TaskType } from "@/types/ReleaseBoardTypes.ts";
-
-type BoardResponse = {
-    id: TaskStatus;
-    tasks: TaskType[];
-};
+import type { BoardResponse } from "@/types/ResponsesType.ts";
 
 const releasesApi = {
     getAll: (workspaceId: string, onSuccess: (response: ReleaseType[]) => void, onError?: (error: unknown) => void) => {

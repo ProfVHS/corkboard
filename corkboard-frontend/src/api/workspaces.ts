@@ -2,45 +2,14 @@ import { api } from "@/api";
 import type { WorkspaceInvitationType, WorkspaceType } from "@/types/WorkspaceType.ts";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
 import type { NotAcceptedTasksAction } from "@/pages/CurrentReleasePage/CompleteReleaseModal.tsx";
-import type { User } from "@/context/auth/types.ts";
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
-
-type DeleteResponse = {
-    message: string;
-};
-
-type CollaboratorsResponse = {
-    collaborators: User[];
-    invited_users: User[];
-};
-
-type InviteUserResponse = {
-    message: string;
-    status: string;
-    user: User;
-};
-
-type LeaveWorkspaceResponse = {
-    message: string;
-    workspace: WorkspaceType;
-};
-
-type DeleteUserResponse = {
-    message: string;
-};
-
-type CancelUserInvitationResponse = {
-    message: string;
-};
-
-type DeclineUserInvitationResponse = {
-    message: string;
-};
-
-type AcceptUserInvitationResponse = {
-    message: string;
-    workspace: WorkspaceType;
-};
+import type {
+    AcceptUserInvitationResponse,
+    MessageResponse,
+    CollaboratorsResponse,
+    InviteUserResponse,
+    LeaveWorkspaceResponse,
+} from "@/types/ResponsesType.ts";
 
 const workspacesApi = {
     getAll: (onSuccess: (response: WorkspaceType[]) => void, onError?: (error: unknown) => void) => {
@@ -63,7 +32,7 @@ const workspacesApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    delete: (workspaceId: string, onSuccess: (response: DeleteResponse) => void, onError?: (error: unknown) => void) => {
+    delete: (workspaceId: string, onSuccess: (response: MessageResponse) => void, onError?: (error: unknown) => void) => {
         api.delete(`/workspaces/${workspaceId}`)
             .then((response) => onSuccess(response.data))
             .catch(onError);
@@ -93,12 +62,7 @@ const workspacesApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    declineInvitation: (
-        workspaceId: string,
-        data: { name: string },
-        onSuccess: (response: DeclineUserInvitationResponse) => void,
-        onError?: (error: unknown) => void,
-    ) => {
+    declineInvitation: (workspaceId: string, data: { name: string }, onSuccess: (response: MessageResponse) => void, onError?: (error: unknown) => void) => {
         api.delete(`/workspaces/${workspaceId}/decline_invitation`, { data })
             .then((response) => onSuccess(response.data))
             .catch(onError);
@@ -106,7 +70,7 @@ const workspacesApi = {
     cancelInvitation: (
         workspaceId: string,
         data: { invited_user_id: string },
-        onSuccess: (response: CancelUserInvitationResponse) => void,
+        onSuccess: (response: MessageResponse) => void,
         onError?: (error: unknown) => void,
     ) => {
         api.delete(`/workspaces/${workspaceId}/cancel_invitation`, { data })
@@ -116,7 +80,7 @@ const workspacesApi = {
     deleteUser: (
         workspaceId: string,
         data: { user_id: string; username: string },
-        onSuccess: (response: DeleteUserResponse) => void,
+        onSuccess: (response: MessageResponse) => void,
         onError?: (error: unknown) => void,
     ) => {
         api.delete(`/workspaces/${workspaceId}/delete_user`, { data })
