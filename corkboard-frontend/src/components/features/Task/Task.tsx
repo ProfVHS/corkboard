@@ -19,7 +19,7 @@ import classNames from "classnames";
 import TagList from "@/features/Task/TagList.tsx";
 import Modal from "@/ui/Modal/Modal.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
-import { DependencySelect } from "@/features/Task/Select.tsx";
+import DependencySelect from "@/features/Task/Select.tsx";
 import { useTaskCache } from "@/query/useTasks.ts";
 
 type TaskProps = {

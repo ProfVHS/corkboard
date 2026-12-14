@@ -4,7 +4,7 @@ import { api } from "@/api";
 import type { DocumentType } from "@/types/DocumentType.ts";
 import { documentKeys } from "@/query/queryKeys.ts";
 
-export function useDocuments<T = DocumentType[]>(workspaceId?: string, select?: (d: DocumentType[]) => T) {
+export const useDocuments = <T = DocumentType[]>(workspaceId?: string, select?: (d: DocumentType[]) => T) => {
     return useQuery({
         queryKey: documentKeys.list(workspaceId),
         queryFn: async () => (await api.get<DocumentType[]>(`/documents`, { params: { workspace_id: workspaceId } })).data,
@@ -12,9 +12,9 @@ export function useDocuments<T = DocumentType[]>(workspaceId?: string, select?: 
         staleTime: 5 * 60 * 1000,
         select,
     });
-}
+};
 
-export function useDocumentsCache(workspaceId?: string) {
+export const useDocumentsCache = (workspaceId?: string) => {
     const queryClient = useQueryClient();
 
     return useMemo(() => {
@@ -31,4 +31,4 @@ export function useDocumentsCache(workspaceId?: string) {
             refetch: () => queryClient.invalidateQueries({ queryKey: key }),
         };
     }, [queryClient, workspaceId]);
-}
+};

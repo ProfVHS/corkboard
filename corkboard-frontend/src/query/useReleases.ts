@@ -11,7 +11,7 @@ const selectQueued = (d: ReleaseType[]) => d.filter((r) => r.status === "QUEUED"
 const selectNotQueued = (d: ReleaseType[]) => d.filter((r) => r.status === "NOT_QUEUED");
 const selectCompleted = (d: ReleaseType[]) => d.filter((r) => r.status === "COMPLETED");
 
-function useReleasesQuery<T>(workspaceId: string | undefined, select: (d: ReleaseType[]) => T) {
+const useReleasesQuery = <T>(workspaceId: string | undefined, select: (d: ReleaseType[]) => T) => {
     return useQuery({
         queryKey: releaseKeys.list(workspaceId),
         queryFn: async () => {
@@ -22,7 +22,7 @@ function useReleasesQuery<T>(workspaceId: string | undefined, select: (d: Releas
         staleTime: 5 * 60 * 1000,
         select,
     });
-}
+};
 
 export const useReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectAll);
 export const useCurrentRelease = (workspaceId?: string) => useReleasesQuery(workspaceId, selectCurrent);
@@ -31,7 +31,7 @@ export const useQueuedReleases = (workspaceId?: string) => useReleasesQuery(work
 export const useNotQueuedReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectNotQueued);
 export const useCompletedReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectCompleted);
 
-export function useReleasesCache(workspaceId?: string) {
+export const useReleasesCache = (workspaceId?: string) => {
     const queryClient = useQueryClient();
 
     return useMemo(() => {
@@ -49,4 +49,4 @@ export function useReleasesCache(workspaceId?: string) {
             refetch: () => queryClient.invalidateQueries({ queryKey: key }),
         };
     }, [queryClient, workspaceId]);
-}
+};

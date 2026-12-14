@@ -1,5 +1,5 @@
 import "./TagsManager.scss";
-import { Table } from "@/ui/Table/Table.tsx";
+import Table from "@/ui/Table/Table.tsx";
 import { useState } from "react";
 import type { TagType } from "@/types/TagType.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";

@@ -1,5 +1,5 @@
 import "./SuperAdminUsers.scss";
-import { Table } from "@/ui/Table/Table.tsx";
+import Table from "@/ui/Table/Table.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
 import { useEffect, useMemo, useState } from "react";
 import type { UserSettings } from "@/context/auth/types.ts";

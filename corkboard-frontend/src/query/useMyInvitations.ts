@@ -4,7 +4,7 @@ import { api } from "@/api";
 import type { WorkspaceInvitationType } from "@/types/WorkspaceType.ts";
 import { invitationKeys } from "./queryKeys.ts";
 
-export function useMyInvitations() {
+export const useMyInvitations = () => {
     return useQuery({
         queryKey: invitationKeys.mine(),
         queryFn: async () => {
@@ -13,9 +13,9 @@ export function useMyInvitations() {
         },
         staleTime: 5 * 60 * 1000,
     });
-}
+};
 
-export function useMyInvitationsCache() {
+export const useMyInvitationsCache = () => {
     const queryClient = useQueryClient();
 
     return useMemo(
@@ -30,4 +30,4 @@ export function useMyInvitationsCache() {
         }),
         [queryClient],
     );
-}
+};

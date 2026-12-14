@@ -53,7 +53,7 @@ export const useBacklogTasks = (workspaceId?: string, opts?: QueryOpts) =>
 export const useBacklogTask = (workspaceId: string | undefined, taskId: string) =>
     useQuery({ ...backlogQuery(workspaceId), select: (d) => d.find((t) => t.id === taskId) });
 
-export function useTaskCache() {
+export const useTaskCache = () => {
     const queryClient = useQueryClient();
     const workspaceId = useWorkspaceStore((s) => s.workspace?.id);
     const { data: currentRelease } = useCurrentRelease(workspaceId);
@@ -90,7 +90,6 @@ export function useTaskCache() {
                 if (sameList) {
                     write(found.key, (old) => old.map((t) => (t.id === taskId ? next : t)));
                 } else {
-                    // przeniesienie backlog <-> board
                     write(found.key, (old) => old.filter((t) => t.id !== taskId));
                     write(keyFor(next.release_id), (old) => upsert(old, next));
                 }
@@ -111,9 +110,9 @@ export function useTaskCache() {
             },
         };
     }, [queryClient, workspaceId, releaseId]);
-}
+};
 
-export function useRefreshTasks(workspaceId?: string) {
+export const useRefreshTasks = (workspaceId?: string) => {
     const queryClient = useQueryClient();
     return useMemo(
         () => () => {
@@ -122,15 +121,15 @@ export function useRefreshTasks(workspaceId?: string) {
         },
         [queryClient, workspaceId],
     );
-}
+};
 
-function useBoardAndBacklog() {
+const useBoardAndBacklog = () => {
     const workspaceId = useWorkspaceStore((s) => s.workspace?.id);
     const { data: currentRelease } = useCurrentRelease(workspaceId);
     return { workspaceId, releaseId: currentRelease?.id };
-}
+};
 
-export function useTask(taskId: string) {
+export const useTask = (taskId: string) => {
     const { workspaceId, releaseId } = useBoardAndBacklog();
 
     return useQueries({
@@ -140,9 +139,9 @@ export function useTask(taskId: string) {
             isLoading: results.some((r) => r.isLoading),
         }),
     });
-}
+};
 
-export function useAllTasks() {
+export const useAllTasks = () => {
     const { workspaceId, releaseId } = useBoardAndBacklog();
 
     return useQueries({
@@ -153,4 +152,4 @@ export function useAllTasks() {
             return { tasks: [...map.values()], isLoading: results.some((r) => r.isLoading) };
         },
     });
-}
+};
