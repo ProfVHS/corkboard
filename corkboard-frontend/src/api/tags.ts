@@ -2,14 +2,9 @@ import { api } from "@/api";
 import type { TagType } from "@/types/TagType.ts";
 
 const tagsApi = {
-    getAll: (
-        data: { workspace_id: string } | { task_id: string },
-        onSuccess: (response: { tags: TagType[]; task_tags: TagType[] }) => void,
-        onError?: (error: unknown) => void,
-    ) => {
-        api.get(`/tags`, { params: data })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getAll: async (workspaceId: string) => {
+        const { data } = await api.get<TagType[]>(`/tags`, { params: { workspace_id: workspaceId } });
+        return data;
     },
     create: (data: Partial<TagType> & { workspace_id: string }, onSuccess: (response: TagType) => void, onError?: (error: unknown) => void) => {
         api.post(`/tags`, data)

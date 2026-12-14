@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/api";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
 import { releaseKeys } from "./queryKeys.ts";
+import releasesApi from "@/api/releases.ts";
 
 const selectAll = (d: ReleaseType[]) => d;
 const selectCurrent = (d: ReleaseType[]) => d.find((r) => r.current) ?? null;
@@ -14,10 +14,7 @@ const selectCompleted = (d: ReleaseType[]) => d.filter((r) => r.status === "COMP
 const useReleasesQuery = <T>(workspaceId: string | undefined, select: (d: ReleaseType[]) => T) => {
     return useQuery({
         queryKey: releaseKeys.list(workspaceId),
-        queryFn: async () => {
-            const { data } = await api.get<ReleaseType[]>(`/releases`, { params: { workspace_id: workspaceId } });
-            return data;
-        },
+        queryFn: () => releasesApi.getAll(workspaceId!),
         enabled: !!workspaceId,
         staleTime: 5 * 60 * 1000,
         select,

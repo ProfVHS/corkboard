@@ -2,9 +2,10 @@ import { useMemo } from "react";
 import { queryOptions, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TaskStatus, TaskType } from "@/types/ReleaseBoardTypes.ts";
 import { taskKeys } from "@/query/queryKeys.ts";
-import { api } from "@/api";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCurrentRelease } from "@/query/useReleases.ts";
+import tasksApi from "@/api/tasks.ts";
+import workspacesApi from "@/api/workspaces.ts";
 
 type QueryOpts = { refetchOnMount?: boolean | "always"; staleTime?: number };
 
@@ -18,7 +19,7 @@ const selectSorted = (tasks: TaskType[]) => [...tasks].sort(bySort);
 const boardQuery = (releaseId?: string) =>
     queryOptions({
         queryKey: taskKeys.board(releaseId),
-        queryFn: async () => (await api.get<TaskType[]>(`/tasks`, { params: { release_id: releaseId } })).data,
+        queryFn: async () => tasksApi.getAll(releaseId!),
         enabled: !!releaseId,
         staleTime: STALE_TIME,
     });
@@ -26,7 +27,7 @@ const boardQuery = (releaseId?: string) =>
 const backlogQuery = (workspaceId?: string) =>
     queryOptions({
         queryKey: taskKeys.backlog(workspaceId),
-        queryFn: async () => (await api.get<TaskType[]>(`/workspaces/${workspaceId}/backlog`)).data,
+        queryFn: () => workspacesApi.getBacklog(workspaceId!),
         enabled: !!workspaceId,
         staleTime: STALE_TIME,
     });

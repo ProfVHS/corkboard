@@ -1,14 +1,14 @@
 import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/api";
 import type { TagType } from "@/types/TagType.ts";
 import { tagKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import tagsApi from "@/api/tags.ts";
 
 export const useTags = <T = TagType[]>(workspaceId?: string, select?: (d: TagType[]) => T) => {
     return useQuery({
         queryKey: tagKeys.list(workspaceId),
-        queryFn: async () => (await api.get<TagType[]>(`/tags`, { params: { workspace_id: workspaceId } })).data,
+        queryFn: () => tagsApi.getAll(workspaceId!),
         enabled: !!workspaceId,
         staleTime: 5 * 60 * 1000,
         select,

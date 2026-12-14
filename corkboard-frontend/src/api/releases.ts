@@ -3,10 +3,9 @@ import type { ReleaseType } from "@/types/ReleaseType.ts";
 import type { BoardResponse } from "@/types/ResponsesType.ts";
 
 const releasesApi = {
-    getAll: (workspaceId: string, onSuccess: (response: ReleaseType[]) => void, onError?: (error: unknown) => void) => {
-        api.get(`/releases`, { params: { workspace_id: workspaceId } })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getAll: async (workspaceId: string) => {
+        const { data } = await api.get<ReleaseType[]>(`/releases`, { params: { workspace_id: workspaceId } });
+        return data;
     },
     create: (data: Partial<ReleaseType> & { workspace_id: string }, onSuccess: (response: ReleaseType) => void, onError?: (error: unknown) => void) => {
         api.post(`/releases`, data)

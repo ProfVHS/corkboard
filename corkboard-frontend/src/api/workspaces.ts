@@ -37,25 +37,22 @@ const workspacesApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    getCollaborators: (workspaceId: string, onSuccess: (response: CollaboratorsResponse) => void, onError?: (error: unknown) => void) => {
-        api.get(`/workspaces/${workspaceId}/collaborators`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getCollaborators: async (workspaceId: string) => {
+        const { data } = await api.get<CollaboratorsResponse>(`/workspaces/${workspaceId}/collaborators`);
+        return data;
     },
     inviteUser: (workspaceId: string, data: { username: string }, onSuccess: (response: InviteUserResponse) => void, onError?: (error: unknown) => void) => {
         api.post(`/workspaces/${workspaceId}/invite_user`, data)
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    getInvitation: (onSuccess: (response: WorkspaceInvitationType[]) => void, onError?: (error: unknown) => void) => {
-        api.get(`/workspaces/invitation`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getInvitation: async () => {
+        const { data } = await api.get<WorkspaceInvitationType[]>(`/workspaces/invitation`);
+        return data;
     },
-    getBacklog: (workspaceId: string, onSuccess: (response: TaskType[]) => void, onError?: (error: unknown) => void) => {
-        api.get(`/workspaces/${workspaceId}/backlog`, { data: { workspace_id: workspaceId } })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getBacklog: async (workspaceId: string) => {
+        const { data } = await api.get<TaskType[]>(`/workspaces/${workspaceId}/backlog`);
+        return data;
     },
     acceptInvitation: (workspaceId: string, onSuccess: (response: AcceptUserInvitationResponse) => void, onError?: (error: unknown) => void) => {
         api.post(`/workspaces/${workspaceId}/accept_invitation`)

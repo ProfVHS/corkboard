@@ -4,10 +4,9 @@ import type { DocumentType } from "@/types/DocumentType.ts";
 import type { TaskStateResponse } from "@/types/ResponsesType.ts";
 
 const tasksApi = {
-    getAll: (onSuccess: (response: TaskType[]) => void, onError?: (error: unknown) => void) => {
-        api.get(`/tasks`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getAll: async (releaseId: string) => {
+        const { data } = await api.get<TaskType[]>(`/tasks`, { params: { release_id: releaseId } });
+        return data;
     },
     create: (data: Partial<TaskType>, onSuccess: (response: TaskType) => void, onError?: (error: unknown) => void) => {
         api.post(`/tasks`, data)

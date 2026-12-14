@@ -2,10 +2,9 @@ import { api } from "@/api";
 import type { DocumentType } from "@/types/DocumentType.ts";
 
 const documentsApi = {
-    getAll: (workspaceId: string, onSuccess: (response: DocumentType[]) => void, onError?: (error: unknown) => void) => {
-        api.get("/documents", { params: { workspace_id: workspaceId } })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getAll: async (workspaceId: string) => {
+        const { data } = await api.get<DocumentType[]>(`/documents`, { params: { workspace_id: workspaceId } });
+        return data;
     },
     get: (taskId: string, onSuccess: (response: DocumentType) => void, onError?: (error: unknown) => void) => {
         api.get("/documents", { params: { task_id: taskId } })
