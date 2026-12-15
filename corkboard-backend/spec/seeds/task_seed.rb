@@ -15,7 +15,15 @@ RSpec.shared_context 'task_seed' do
   end
   let!(:user1_workspace_backlog_task) do
     Task.create!(name: "User1 Backlog Task", workspace: user1_workspace, release: nil,
-                 users: [], position: 0, status: "backlog", priority: "high")
+                 users: [], position: 0, status: "backlog")
+  end
+  let!(:user1_workspace_backlog_task2) do
+    Task.create!(name: "User1 Backlog Task 2", workspace: user1_workspace, release: nil,
+                 users: [], position: 1, status: "backlog")
+  end
+  let!(:user1_workspace_backlog_task3) do
+    Task.create!(name: "User1 Backlog Task 3", workspace: user1_workspace, release: nil,
+                 users: [], position: 2, status: "backlog")
   end
 
   let!(:user2_workspace_task) do

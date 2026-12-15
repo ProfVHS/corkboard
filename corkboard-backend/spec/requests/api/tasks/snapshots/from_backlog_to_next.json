@@ -1,0 +1,92 @@
+{
+  "backlog_tasks": [
+    {
+      "id": "ANY",
+      "name": "User1 Backlog Task 3",
+      "code_name": "UW-06",
+      "status": "backlog",
+      "priority": null,
+      "position": 0,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [],
+      "blocked_by": [],
+      "users": []
+    }
+  ],
+  "board_tasks": [
+    {
+      "id": "ANY",
+      "name": "User1 Task Three",
+      "code_name": "UW-03",
+      "status": "accepted",
+      "priority": null,
+      "position": 0,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [],
+      "blocked_by": [],
+      "users": []
+    },
+    {
+      "id": "ANY",
+      "name": "Update Name",
+      "code_name": "UW-01",
+      "status": "todo",
+      "priority": "high",
+      "position": 0,
+      "start_date": "2022-10-08",
+      "due_date": "2022-10-18",
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [
+        "ANY",
+        "ANY"
+      ],
+      "blocked_by": [],
+      "users": [
+        {
+          "id": "ANY",
+          "username": "User1",
+          "color": "#56d926",
+          "avatar_url": null
+        }
+      ]
+    },
+    {
+      "id": "ANY",
+      "name": "User1 Backlog Task",
+      "code_name": "UW-04",
+      "status": "todo",
+      "priority": null,
+      "position": 1,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [],
+      "blocked_by": [],
+      "users": []
+    },
+    {
+      "id": "ANY",
+      "name": "User1 Backlog Task 2",
+      "code_name": "UW-05",
+      "status": "todo",
+      "priority": null,
+      "position": 2,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [],
+      "blocked_by": [],
+      "users": []
+    }
+  ],
+  "release_id": "ANY"
+}

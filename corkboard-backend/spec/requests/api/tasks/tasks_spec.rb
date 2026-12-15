@@ -2,6 +2,7 @@ require 'rails_helper'
 
 describe "Tasks", type: :request do
   include_context 'task_seed'
+  include_context 'release_seed'
 
   context 'authorization' do
     it "token" do
@@ -40,6 +41,11 @@ describe "Tasks", type: :request do
       # user can create second task in release (to see if position column works automatically)
       post "/tasks", params: { name: "New Task", status: "todo", release_id: user1_workspace_release.id, workspace_id: user1_workspace.id }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("created_task_second_user1_workspace_release")
+
+      # user can assign user to task
+      assigned_task = Task.create!(name: "Assigned task", workspace: second_user1_workspace, users: [user1], position: 0, status: "backlog")
+      post "/tasks/#{assigned_task.id}/assign", params: { user_id: user3.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("assigned_task_user1_workspace_release")
     end
 
     it "fetch" do
@@ -53,30 +59,30 @@ describe "Tasks", type: :request do
       put "/tasks/#{user1_workspace_task.id}", params: { name: "Update Name", status: "in_progress", priority: "high", start_date: "2022-10-08", due_date: "2022-10-18", order: 2 }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("updated_task_user1_workspace_release")
 
-      # user can assign user to task
-      post "/tasks/#{user1_workspace_task.id}/assign", params: { user_id: user3.id }, headers: auth_headers(user1)
-      expect(response.body).to match_json_snapshot("assigned_task_user1_workspace_release")
-
-      # user can unassign user from task
-      delete "/tasks/#{user1_workspace_task.id}/unassign", params: { user_id: user1.id }, headers: auth_headers(user1)
-      expect(response.body).to match_json_snapshot("unassigned_task_user1_workspace_release")
-
-      # user can block task
-      put
-
-      # user can unblock task
-
-      # user can move task to next release
-      put "/tasks/#{user1_workspace_task.id}/move_to_next_release", headers: auth_headers(user1)
+      # user moves task from other release
+      put "/tasks/#{user1_workspace_task.id}/move_to_next_release", params: { open_release_id: user1_workspace_release.id }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("moved_to_next_release_task_user1_workspace_release")
       expect(Task.where(release_id: user1_workspace_release.id).count).to eq(1)
       expect(Task.where(release_id: user1_workspace_release_two.id).count).to eq(2)
+
+      # user moves task from backlog
+      put "/tasks/#{user1_workspace_backlog_task.id}/move_to_next_release", params: { open_release_id: user1_workspace_release.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("moved_from_backlog_to_next_release_task_user1_workspace_release")
+
+      # user moves task from backlog with open next release
+      put "/tasks/#{user1_workspace_backlog_task2.id}/move_to_next_release", params: { open_release_id: user1_workspace_release_two.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("from_backlog_to_next")
     end
 
     it "delete" do
       # user can delete task
       delete "/tasks/#{user1_workspace_task.id}", headers: auth_headers(user1)
       expect(Task.where(release_id: user1_workspace_release.id).count).to eq(1)
+
+      # user can unassign user from task
+      unassigned_task = Task.create!(name: "Assigned task", workspace: second_user1_workspace, users: [user1, user3], position: 0, status: "backlog")
+      delete "/tasks/#{unassigned_task.id}/unassign", params: { user_id: user3.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("unassigned_task_user1_workspace_release")
     end
   end
 end

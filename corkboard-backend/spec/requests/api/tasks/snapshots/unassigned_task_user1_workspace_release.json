@@ -1,0 +1,22 @@
+{
+  "id": "ANY",
+  "name": "Assigned task",
+  "code_name": "UWT-01",
+  "status": "backlog",
+  "priority": null,
+  "position": 0,
+  "start_date": null,
+  "due_date": null,
+  "release_id": "ANY",
+  "workspace_id": "ANY",
+  "tags": [],
+  "blocked_by": [],
+  "users": [
+    {
+      "id": "ANY",
+      "username": "User1",
+      "color": "#56d926",
+      "avatar_url": null
+    }
+  ]
+}
