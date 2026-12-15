@@ -11,7 +11,9 @@
     "updated_at": "ANY",
     "owner": {
       "id": "ANY",
-      "username": "User1"
+      "username": "User1",
+      "color": "#56d926",
+      "avatar_url": null
     }
   }
 ]
