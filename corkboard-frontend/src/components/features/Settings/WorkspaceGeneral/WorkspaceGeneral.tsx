@@ -48,9 +48,7 @@ const WorkspaceGeneral = () => {
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
     const [showDeleteModal, setSHowDeleteModal] = useState<boolean>(false);
     const workspace = useWorkspaceStore((state) => state.workspace);
-
     const [logo, setLogo] = useState<string | null>(null);
-
     const imageInput = useRef<HTMLInputElement>(null);
 
     const {

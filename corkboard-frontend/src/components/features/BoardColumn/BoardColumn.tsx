@@ -84,7 +84,7 @@ export const BoardColumn = memo(({ columnId, releaseId, tasks, isCreateTaskOpen,
                 const payload = diffColumn ? { status: columnId, position: index, release_id: releaseId } : { position: index };
 
                 tasksApi.move(taskId, payload, (response) => {
-                    if (response.board_tasks) setBoardTasks(response.board_tasks);
+                    if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
                     if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
                 });
             },

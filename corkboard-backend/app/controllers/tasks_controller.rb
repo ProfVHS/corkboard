@@ -81,16 +81,16 @@ class TasksController < ApplicationController
       @task.insert_at(move[:position].to_i) if move[:position].present?
     end
 
-    release_id = new_release_id || old_release_id
+    @release_id = new_release_id || old_release_id
 
     if old_release_id != new_release_id
-      @board_tasks = Task.for_release(release_id).to_a
+      @board_tasks = Task.for_release(@release_id).to_a
       @backlog_tasks = Task.backlog_for(@task.workspace_id).to_a
 
       ReleaseBroadcaster.broadcast(
-        release_id,
+        @release_id,
         "move_between_task",
-        board_tasks:   Task.state_for(release_id),
+        board_tasks:   Task.state_for(@release_id),
         backlog_tasks: Task.backlog_state_for(@task.workspace_id)
       )
 
@@ -100,13 +100,13 @@ class TasksController < ApplicationController
       if new_release_id
         WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_release", release: Release.find(new_release_id).as_broadcast)
       end
-    elsif release_id
-      @release = Release.find_by!(id: release_id)
-      @board_tasks = Task.for_release(release_id).to_a
+    elsif @release_id
+      @release = Release.find_by!(id: @release_id)
+      @board_tasks = Task.for_release(@release_id).to_a
       ReleaseBroadcaster.broadcast(
-        release_id,
+        @release_id,
         "move_board_task",
-        tasks: Task.state_for(release_id)
+        tasks: Task.state_for(@release_id)
       )
       WorkspaceBroadcaster.broadcast(@release.workspace_id, "update_release", release: @release.as_broadcast)
     else
@@ -173,19 +173,30 @@ class TasksController < ApplicationController
 
   def move_to_next_release
     old_release_id = @task.release_id
+    workspace_id = @task.workspace_id
     next_release = @task.workspace&.next_release
     return head :unprocessable_entity unless next_release
 
-    @task.update!(release_id: next_release.id)
+    attrs = { release_id: next_release.id }
+    attrs[:status] = "todo" if @task.backlog?
+    @task.update!(attrs)
 
-    [ old_release_id, next_release.id ].each do |rid|
+    release_ids = [old_release_id, next_release.id].compact.uniq
+
+    release_ids.each do |rid|
       ReleaseBroadcaster.broadcast(rid, "move_to_next_task", tasks: Task.state_for(rid))
-      WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_release", release: Release.find(rid).as_broadcast)
+      WorkspaceBroadcaster.broadcast(workspace_id, "update_release", release: Release.find(rid).as_broadcast)
+    end
+
+    unless old_release_id
+      WorkspaceBroadcaster.broadcast(workspace_id, "move_backlog_task", tasks: Task.backlog_state_for(workspace_id))
+      @backlog_tasks = Task.backlog_for(workspace_id).to_a
     end
 
     open_release_id = params[:open_release_id].presence
-    if open_release_id && [ old_release_id, next_release.id ].include?(open_release_id)
+    if open_release_id && release_ids.include?(open_release_id)
       @board_tasks = Task.for_release(open_release_id).to_a
+      @release_id = open_release_id
     end
 
     render "tasks/state"

@@ -35,6 +35,7 @@ export type SignupResponse = {
 export type TaskStateResponse = {
     board_tasks: TaskType[];
     backlog_tasks: TaskType[];
+    release_id: string;
 };
 
 // ---------- Users ----------

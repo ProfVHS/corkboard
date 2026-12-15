@@ -31,7 +31,7 @@ const TaskStatusPopover = ({ taskId, taskStatus }: TaskStatusPopoverProps) => {
         if (taskStatus === value) return;
 
         tasksApi.move(taskId, { status: value as TaskStatus, release_id: value === "backlog" ? null : release!.id }, (response) => {
-            if (response.board_tasks) setBoardTasks(response.board_tasks);
+            if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
             if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
         });
     };

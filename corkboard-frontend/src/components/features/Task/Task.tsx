@@ -152,25 +152,30 @@ export const Task = memo(({ task }: TaskProps) => {
                         type: "button",
                         label: "Move To Current Release",
                         icon: "boxArrowUp",
-                        onClick: () => tasksApi.move(taskId, { status: "todo", release_id: currentRelease.id }, () => {}),
+                        onClick: () =>
+                            tasksApi.move(taskId, { status: "todo", release_id: currentRelease.id }, (response) => {
+                                if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
+                                if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
+                            }),
                     },
-                nextRelease && {
-                    type: "button",
-                    label: "Move To Next Release",
-                    icon: "boxArrowUp",
-                    onClick: () =>
-                        tasksApi.moveToNextRelease(taskId, activeReleaseId!, (response) => {
-                            if (response.board_tasks) setBoardTasks(response.board_tasks);
-                            if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
-                        }),
-                },
+                nextRelease &&
+                    (activeReleaseId !== nextRelease.id || task.status === "backlog") && {
+                        type: "button",
+                        label: "Move To Next Release",
+                        icon: "boxArrowUp",
+                        onClick: () =>
+                            tasksApi.moveToNextRelease(taskId, activeReleaseId!, (response) => {
+                                if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
+                                if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
+                            }),
+                    },
                 task.status !== "backlog" && {
                     type: "button",
                     label: "Move To Backlog",
                     icon: "boxArrowDown",
                     onClick: () =>
                         tasksApi.move(taskId, { status: "backlog", release_id: null }, (response) => {
-                            if (response.board_tasks) setBoardTasks(response.board_tasks);
+                            if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
                             if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
                         }),
                 },
@@ -187,7 +192,7 @@ export const Task = memo(({ task }: TaskProps) => {
                         }),
                 },
             ].filter(Boolean) as ContextMenuItem[],
-        [task.blocked_by, task.status, currentRelease, nextRelease, setTaskId, taskId, setIsOpen, setBoardTasks, setBacklogTasks],
+        [task.blocked_by, task.status, currentRelease, nextRelease, setTaskId, taskId, setIsOpen, setBoardTasks, setBacklogTasks, activeReleaseId],
     );
 
     return (
