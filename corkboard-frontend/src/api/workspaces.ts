@@ -84,8 +84,8 @@ const workspacesApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    leaveWorkspace: (workspaceId: string, onSuccess: (response: LeaveWorkspaceResponse) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/workspaces/${workspaceId}/leave_workspace`)
+    leave: (workspaceId: string, onSuccess: (response: LeaveWorkspaceResponse) => void, onError?: (error: unknown) => void) => {
+        api.delete(`/workspaces/${workspaceId}/leave`)
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },

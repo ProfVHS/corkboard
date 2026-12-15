@@ -42,7 +42,7 @@ const WorkspaceUsers = () => {
     const handleLeaveWorkspace = () => {
         if (!workspaceId || !userToLeave) return;
 
-        workspacesApi.leaveWorkspace(workspaceId, (response) => {
+        workspacesApi.leave(workspaceId, (response) => {
             setWorkspace(response.workspace);
             navigate(`/workspaces//${response.workspace.id}/current_release`);
             toast.success(response.message);

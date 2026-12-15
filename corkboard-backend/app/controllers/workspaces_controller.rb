@@ -125,7 +125,7 @@ class WorkspacesController < ApplicationController
     render json: { message: "User #{params[:username]} was removed from the workspace" }, status: :ok
   end
 
-  def leave_workspace
+  def leave
     UsersWorkspaces.where(workspace_id: params[:id], user_id: current_user.id).delete_all
     @workspace = current_user.workspaces.first
 
