@@ -86,6 +86,15 @@ describe "Tasks", type: :request do
       # user can block task
       put "/tasks/#{user1_workspace_task.id}/block", params: { blocked_by_ids: [user1_workspace_task_two.id, user1_workspace_task_three.id] }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("blocked_task_user1_workspace")
+
+      Task.create!(name: "User1 Backlog Task 4", workspace: user1_workspace, release: nil, users: [], status: "backlog")
+      # user can move (change) task position in column
+      put "/tasks/#{user1_workspace_backlog_task3.id}/move", params: { position: 0 }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("move_position_task_user1_workspace")
+
+      # user can move task to other column
+      put "/tasks/#{user1_workspace_backlog_task3.id}/move", params: { status: "review_pending", release_id: user1_workspace_release.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("move_status_task_user1_workspace")
     end
 
     it "delete" do
