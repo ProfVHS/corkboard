@@ -6,7 +6,7 @@
     "current": true,
     "name": "Update Release",
     "position": 0,
-    "status": "NOT_QUEUED",
+    "status": "QUEUED",
     "updated_at": "ANY",
     "workspace_id": "ANY"
   }

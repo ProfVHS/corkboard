@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ANY",
+    "name": "Update Release",
+    "current": true,
+    "position": 0,
+    "status": "QUEUED",
+    "progress": {
+      "tasks": 0,
+      "accepted_tasks": 0
+    },
+    "next": false
+  },
+  {
+    "id": "ANY",
+    "name": "Release 2 (Not queued)",
+    "current": false,
+    "position": 0,
+    "status": "NOT_QUEUED",
+    "progress": {
+      "tasks": 0,
+      "accepted_tasks": 0
+    },
+    "next": false
+  },
+  {
+    "id": "ANY",
+    "name": "User1 Workspace Release Two",
+    "current": false,
+    "position": 1,
+    "status": "QUEUED",
+    "progress": {
+      "tasks": 0,
+      "accepted_tasks": 0
+    },
+    "next": true
+  },
+  {
+    "id": "ANY",
+    "name": "Release 1 (Not queued)",
+    "current": false,
+    "position": 2,
+    "status": "NOT_QUEUED",
+    "progress": {
+      "tasks": 0,
+      "accepted_tasks": 0
+    },
+    "next": false
+  }
+]
