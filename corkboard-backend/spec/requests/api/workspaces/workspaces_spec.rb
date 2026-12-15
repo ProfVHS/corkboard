@@ -105,12 +105,14 @@ RSpec.describe "Workspaces", type: :request do
       expect(response).to have_http_status(:forbidden)
 
       # user can decline invitation to workspace
-      delete "/workspaces/#{user2_workspace.id}/decline_invitation", params: { name: second_user2_workspace.name }, headers: auth_headers(user2)
+      WorkspaceInvitation.create!(workspace: user2_workspace, invited_by_user_id: user2.id, invited_user_id: user3.id, status: "PENDING")
+      delete "/workspaces/#{user2_workspace.id}/decline_invitation", params: { name: user2_workspace.name }, headers: auth_headers(user3)
       expect(response.body).to match_json_snapshot("declined_invitation_user2_workspace")
-      expect(WorkspaceInvitation.where(workspace_id: user2_workspace.id, invited_user_id: user5.id).count).to eq(0)
+      expect(WorkspaceInvitation.where(workspace_id: user2_workspace.id, invited_user_id: user3.id).count).to eq(0)
 
       # user can cancel user invitation to workspace
-      delete "/workspaces/#{user2_workspace.id}/cancel_invitation", headers: auth_headers(user2)
+      WorkspaceInvitation.create!(workspace: user2_workspace, invited_by_user_id: user2.id, invited_user_id: user3.id, status: "PENDING")
+      delete "/workspaces/#{user2_workspace.id}/cancel_invitation", params: { invited_user_id: user3.id }, headers: auth_headers(user2)
       expect(response.body).to match_json_snapshot("canceled_invitation_user2_workspace")
       expect(WorkspaceInvitation.where(workspace_id: user2_workspace.id, invited_user_id: user5.id).count).to eq(0)
 
