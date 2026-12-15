@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ANY",
+    "name": "User1 Workspace Release",
+    "current": true,
+    "position": 0,
+    "status": "QUEUED",
+    "progress": {
+      "tasks": 0,
+      "accepted_tasks": 0
+    },
+    "next": false
+  },
+  {
+    "id": "ANY",
+    "name": "User1 Workspace Release Two",
+    "current": false,
+    "position": 1,
+    "status": "QUEUED",
+    "progress": {
+      "tasks": 0,
+      "accepted_tasks": 0
+    },
+    "next": true
+  }
+]

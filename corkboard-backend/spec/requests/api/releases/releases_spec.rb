@@ -33,14 +33,14 @@ describe "Releases", type: :request do
     end
 
     it "fetch" do
-      Task.create!(name: "Task 1", workspace: user1_workspace, release: user1_workspace_release,
-                   user: nil, position: 0, status: "backlog")
-      Task.create!(name: "Task 2", workspace: user1_workspace, release: user1_workspace_release,
-                   user: nil, position: 1, status: "todo")
-      Task.create!(name: "Task 3", workspace: user1_workspace, release: user1_workspace_release,
-                   user: nil, position: 2, status: "testing")
+      # user can fetch releases
+      get "/releases", params: { workspace_id: user1_workspace.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("releases_user1_workspace")
 
       # user can fetch release board
+      Task.create!(name: "Task 1", workspace: user1_workspace, release: user1_workspace_release, position: 0, status: "backlog")
+      Task.create!(name: "Task 2", workspace: user1_workspace, release: user1_workspace_release, position: 1, status: "todo")
+      Task.create!(name: "Task 3", workspace: user1_workspace, release: user1_workspace_release, position: 2, status: "testing")
       get "/releases/#{user1_workspace_release.id}/board", headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("board_user1_workspace_release")
     end
