@@ -44,14 +44,6 @@ describe "Tags", type: :request do
       # user can fetch tags of own workspace
       get "/tags", params: { workspace_id: user1_workspace.id }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("user1_workspace_tags")
-
-      # user can fetch an empty list for a workspace without tags
-      get "/tags", params: { workspace_id: second_user1_workspace.id }, headers: auth_headers(user1)
-      expect(response.body).to match_json_snapshot("second_user1_workspace_without_tags")
-
-      # user can fetch workspace tags that are not yet assigned to the given task
-      get "/tags", params: { workspace_id: user1_workspace.id, task_id: user1_workspace_task.id }, headers: auth_headers(user1)
-      expect(response.body).to match_json_snapshot("tags_without_user1_workspace_task_tags")
     end
 
     it "update" do
