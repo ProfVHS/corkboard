@@ -1,0 +1,56 @@
+{
+  "id": "ANY",
+  "name": "Update Name",
+  "code_name": "UW-01",
+  "status": "todo",
+  "priority": "high",
+  "position": 0,
+  "start_date": "2022-10-08",
+  "due_date": "2022-10-18",
+  "release_id": "ANY",
+  "workspace_id": "ANY",
+  "tags": [
+    "ANY",
+    "ANY"
+  ],
+  "blocked_by": [
+    {
+      "id": "ANY",
+      "code_name": "UW-02",
+      "code_number": 2,
+      "created_at": "ANY",
+      "name": "User1 Task Two",
+      "position": 1,
+      "priority": "medium",
+      "release_id": "ANY",
+      "status": "in_progress",
+      "updated_at": "ANY",
+      "workspace_id": "ANY",
+      "start_date": null,
+      "due_date": null
+    },
+    {
+      "id": "ANY",
+      "code_name": "UW-03",
+      "code_number": 3,
+      "created_at": "ANY",
+      "name": "User1 Task Three",
+      "position": 0,
+      "priority": null,
+      "release_id": "ANY",
+      "status": "accepted",
+      "updated_at": "ANY",
+      "workspace_id": "ANY",
+      "start_date": null,
+      "due_date": null
+    }
+  ],
+  "users": [
+    {
+      "id": "ANY",
+      "username": "User1",
+      "color": "#56d926",
+      "avatar_url": null
+    }
+  ]
+}

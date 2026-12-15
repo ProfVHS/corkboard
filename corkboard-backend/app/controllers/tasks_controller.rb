@@ -63,14 +63,13 @@ class TasksController < ApplicationController
     authorize! :update, @task
 
     move = params.permit(MOVE_PARAMS)
-
     old_release_id = @task.release_id
-    old_status     = @task.status
-    new_status     = move[:status].presence || old_status
+    old_status = @task.status
+    new_status = move[:status].presence || old_status
     new_release_id = move.key?(:release_id) ? move[:release_id].presence : old_release_id
 
     scope_changes = {}
-    scope_changes[:status]     = new_status     if new_status != old_status
+    scope_changes[:status] = new_status if new_status != old_status
     scope_changes[:release_id] = new_release_id if new_release_id != old_release_id
 
     auto_assign = new_status == "in_progress" && old_status == "todo" && @task.users.empty? && @task.workspace.auto_assign

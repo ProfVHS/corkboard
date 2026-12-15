@@ -6,20 +6,30 @@ describe "Tasks", type: :request do
 
   context 'authorization' do
     it "token" do
-      check_authentication(:post, "/tasks", { name: "New Task", release_id: user1_workspace_release.id, workspace_id: user1_workspace.id } )
+      check_authentication(:post, "/tasks")
+      check_authentication(:post, "/tasks/#{user1_workspace_task.id}/assign")
       check_authentication(:get, "/tasks")
-      check_authentication(:put, "/tasks/#{user1_workspace_task.id}", { name: "Update Name", status: "in_progress", priority: "high", order: 2, user_id: user2.id })
+      check_authentication(:put, "/tasks/#{user1_workspace_task.id}")
       check_authentication(:put, "/tasks/#{user1_workspace_task.id}/move_to_next_release")
+      check_authentication(:put, "/tasks/#{user1_workspace_task.id}/move")
+      check_authentication(:put, "/tasks/#{user1_workspace_task.id}/block")
       check_authentication(:delete, "/tasks/#{user1_workspace_task.id}")
+      check_authentication(:delete, "/tasks/#{user1_workspace_task.id}/unblock")
+      check_authentication(:delete, "/tasks/#{user1_workspace_task.id}/unassign")
     end
 
     it "permission" do
       [user5, superadmin].each do |user|
-        check_permission(:post, "/tasks", user, { name: "New Task", release_id: user2_workspace_release.id, workspace_id: user2_workspace.id })
-        check_permission(:get, "/tasks", user, { release_id: user2_workspace_release.id })
-        check_permission(:put, "/tasks/#{user2_workspace_task.id}", user, { name: "Update Name", status: "in_progress", priority: "high", order: 2, user_id: user2.id })
-        check_permission(:put, "/tasks/#{user2_workspace_task.id}/move_to_next_release", user)
-        check_permission(:delete, "/tasks/#{user2_workspace_task.id}", user)
+        check_permission(:post, "/tasks", user, { name: "New Task", release_id: user1_workspace_release.id, workspace_id: user1_workspace.id })
+        check_permission(:post, "/tasks/#{user1_workspace_task.id}/assign", user, { user_id: user1.id })
+        check_permission(:get, "/tasks", user, { release_id: user1_workspace_release.id })
+        check_permission(:put, "/tasks/#{user1_workspace_task.id}", user, { name: "Update Name", status: "in_progress", priority: "high", order: 2, user_id: user2.id })
+        check_permission(:put, "/tasks/#{user1_workspace_task.id}/move_to_next_release", user)
+        check_permission(:put, "/tasks/#{user1_workspace_task.id}/move", user, { position: 0, status: "backlog", release_id: nil })
+        check_permission(:put, "/tasks/#{user1_workspace_task.id}/block", user, { blocked_by_ids: [user1.id] })
+        check_permission(:delete, "/tasks/#{user1_workspace_task.id}", user)
+        check_permission(:delete, "/tasks/#{user1_workspace_task.id}/unblock", user, { blocked_by_ids: [user1.id] })
+        check_permission(:delete, "/tasks/#{user1_workspace_task.id}/unassign", user, { user_id: user1.id })
       end
     end
 
@@ -72,6 +82,10 @@ describe "Tasks", type: :request do
       # user moves task from backlog with open next release
       put "/tasks/#{user1_workspace_backlog_task2.id}/move_to_next_release", params: { open_release_id: user1_workspace_release_two.id }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("from_backlog_to_next")
+
+      # user can block task
+      put "/tasks/#{user1_workspace_task.id}/block", params: { blocked_by_ids: [user1_workspace_task_two.id, user1_workspace_task_three.id] }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("blocked_task_user1_workspace")
     end
 
     it "delete" do
@@ -83,6 +97,10 @@ describe "Tasks", type: :request do
       unassigned_task = Task.create!(name: "Assigned task", workspace: second_user1_workspace, users: [user1, user3], position: 0, status: "backlog")
       delete "/tasks/#{unassigned_task.id}/unassign", params: { user_id: user3.id }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("unassigned_task_user1_workspace_release")
+
+      # user can unblock task
+      delete "/tasks/#{user1_workspace_blocked_task.id}/unblock", params: { blocked_by_ids: [user1_workspace_task.id] }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("unblocked_task_user1_workspace")
     end
   end
 end
