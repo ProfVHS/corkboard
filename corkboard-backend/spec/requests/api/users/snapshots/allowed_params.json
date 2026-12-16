@@ -3,5 +3,7 @@
   "password",
   "password_confirmation",
   "last_workspace_id",
-  "avatar"
+  "avatar",
+  "color",
+  "remove_avatar"
 ]

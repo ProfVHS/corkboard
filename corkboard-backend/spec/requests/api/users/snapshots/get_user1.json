@@ -4,7 +4,7 @@
   "role": "user",
   "created_at": "ANY",
   "updated_at": "ANY",
-  "color": "#56d926",
+  "color": "#111111",
   "avatar_url": null,
   "preferences": {
     "task_display": "modal",

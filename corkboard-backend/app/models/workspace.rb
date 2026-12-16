@@ -39,11 +39,11 @@ class Workspace < ApplicationRecord
   validates :color, format: { with: /\A#\h{6}\z/ }
 
   before_validation :generate_code_prefix
-  before_save :defaults
+  before_validation :set_default_color
   after_save :purge_logo, if: :remove_logo
 
-  def defaults
-    self.color ||= "#F59E0B"
+  def set_default_color
+    self.color = "#F59E0B" if color.blank?
   end
 
   def queued_releases

@@ -15,13 +15,13 @@
     {
       "id": "ANY",
       "username": "User1",
-      "color": "#56d926",
+      "color": "#111111",
       "avatar_url": null
     },
     {
       "id": "ANY",
       "username": "User3",
-      "color": "#50d926",
+      "color": "#333333",
       "avatar_url": null
     }
   ]

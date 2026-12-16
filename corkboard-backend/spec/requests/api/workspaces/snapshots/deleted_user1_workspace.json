@@ -6,6 +6,7 @@
     "code_prefix": "UW",
     "code_prefix_enabled": false,
     "auto_assign": false,
+    "color": "#F59E0B",
     "logo_url": null,
     "owner": {
       "id": "ANY",
@@ -20,6 +21,7 @@
     "code_prefix": "UWT",
     "code_prefix_enabled": false,
     "auto_assign": false,
+    "color": "#D6428B",
     "logo_url": null,
     "owner": {
       "id": "ANY",

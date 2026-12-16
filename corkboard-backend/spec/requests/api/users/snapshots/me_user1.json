@@ -5,7 +5,7 @@
     "role": "user",
     "created_at": "ANY",
     "updated_at": "ANY",
-    "color": "#56d926",
+    "color": "#111111",
     "avatar_url": null,
     "preferences": {
       "task_display": "modal",
@@ -20,6 +20,7 @@
     "code_prefix": "UW",
     "code_prefix_enabled": false,
     "auto_assign": false,
+    "color": "#F59E0B",
     "logo_url": null,
     "owner": {
       "id": "ANY",

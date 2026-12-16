@@ -1,5 +1,6 @@
 {
   "name": "New Workspace Name",
   "code_prefix_enabled": true,
-  "code_prefix": "XX"
+  "code_prefix": "XX",
+  "color": "#fff000"
 }
