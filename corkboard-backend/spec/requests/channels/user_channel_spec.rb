@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe UserChannel, type: :channel do
-  let(:user) { User.create!(username: "User", password: "password123") }
-  let(:other) { User.create!(username: "Other", password: "password123") }
+  let(:user) { User.create!(username: "User", password: "password123", color: "#ffffff") }
+  let(:other) { User.create!(username: "Other", password: "password123", color: "#ffffff") }
 
   it "streams the current user's own channel" do
     stub_connection current_user: user

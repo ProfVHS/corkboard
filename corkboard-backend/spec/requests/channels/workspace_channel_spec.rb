@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe WorkspaceChannel, type: :channel do
-  let(:workspace) { Workspace.create!(name: "Test", owner: member) }
-  let(:member) { User.create!(username: "Member", password: "password123") }
-  let(:outsider) { User.create!(username: "Outsider", password: "password123") }
+  let(:workspace) { Workspace.create!(name: "Test", owner: member, color: "#ffffff") }
+  let(:member) { User.create!(username: "Member", password: "password123", color: "#ffffff") }
+  let(:outsider) { User.create!(username: "Outsider", password: "password123", color: "#ffffff") }
 
   before do
     workspace.users << member

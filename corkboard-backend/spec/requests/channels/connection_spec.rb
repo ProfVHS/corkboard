@@ -6,7 +6,7 @@ RSpec.describe ApplicationCable::Connection, type: :channel do
   end
 
   it "accepts a connection with a valid token" do
-    user = User.create!(username: "Member", password: "password123")
+    user = User.create!(username: "Member", password: "password123", color: "#ffffff")
     token, _payload = Warden::JWTAuth::UserEncoder.new.call(user, :user, nil)
 
     connect "/cable?token=#{token}"

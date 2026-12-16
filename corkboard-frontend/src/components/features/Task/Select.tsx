@@ -20,7 +20,7 @@ const DependencySelect = ({ taskId, value, onChange }: DependencySelectProps) =>
                 .filter((t) => t.id !== taskId)
                 .sort((a, b) =>
                     useCodePrefix
-                        ? String(a.code_name).localeCompare(String(b.code_name), undefined, { numeric: true })
+                        ? String(b.code_name).localeCompare(String(a.code_name), undefined, { numeric: true })
                         : a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
                 )
                 .map((t) => ({
