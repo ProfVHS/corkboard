@@ -1,5 +1,5 @@
 class UserChannel < ApplicationCable::Channel
   def subscribed
-    stream_from "user_#{params[:user_id]}"
+    stream_from "user_#{current_user.id}"
   end
 end

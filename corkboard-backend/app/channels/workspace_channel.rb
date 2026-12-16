@@ -1,5 +1,11 @@
 class WorkspaceChannel < ApplicationCable::Channel
   def subscribed
-    stream_from "workspace_#{params[:workspace_id]}"
+    workspace = Workspace.find_by(id: params[:workspace_id])
+
+    if workspace && ability.can?(:read, workspace)
+      stream_from "workspace_#{workspace.id}"
+    else
+      reject
+    end
   end
 end
