@@ -6,7 +6,7 @@
   "code_prefix_enabled": true,
   "auto_assign": false,
   "color": "#fff000",
-  "logo_url": "http://localhost:3000/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6IjRiZjc3MTcyLWQxZDAtNDRhZS1hZGMxLWZhM2E5OTAyN2Q4ZSIsInB1ciI6ImJsb2JfaWQifX0=--233b60916c6e7906331f58c19b1d133c1df19610/avatar.jpg",
+  "logo_url": "LOGO_URL",
   "owner": {
     "id": "ANY",
     "username": "User1"

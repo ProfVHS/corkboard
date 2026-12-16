@@ -52,7 +52,9 @@ RSpec.describe 'UsersController', type: :request do
 
       # user can add avatar
       put "/users/#{user1.id}", params: { avatar: fixture_file_upload("avatar.jpg", "image/jpeg") }, headers: auth_headers(user1)
-      expect(response.body).to match_json_snapshot("add_avatar_user1")
+      body = JSON.parse(response.body)
+      expect(body["avatar_url"]).to match(%r{/rails/active_storage/blobs/proxy/.+/avatar\.jpg\z})
+      expect(body.merge("avatar_url" => "AVATAR_URL").to_json).to match_json_snapshot("add_avatar_user1")
 
       # user can remove avatar
       put "/users/#{user1.id}", params: { remove_avatar: true }, headers: auth_headers(user1)

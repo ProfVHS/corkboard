@@ -97,7 +97,9 @@ RSpec.describe "Workspaces", type: :request do
 
       # user can add logo
       put "/workspaces/#{user1_workspace.id}", params: { logo: fixture_file_upload("avatar.jpg", "image/jpeg") }, headers: auth_headers(user1)
-      expect(response.body).to match_json_snapshot("add_logo_user1_workspace")
+      body = JSON.parse(response.body)
+      expect(body["logo_url"]).to match(%r{/rails/active_storage/blobs/proxy/.+/avatar\.jpg\z})
+      expect(body.merge("logo_url" => "LOGO_URL").to_json).to match_json_snapshot("add_logo_user1_workspace")
 
       # user can remove logo
       put "/workspaces/#{user1_workspace.id}", params: { remove_logo: true }, headers: auth_headers(user1)

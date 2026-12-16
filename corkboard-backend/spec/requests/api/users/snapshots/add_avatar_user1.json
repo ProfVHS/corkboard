@@ -5,7 +5,7 @@
   "created_at": "ANY",
   "updated_at": "ANY",
   "color": "#fff000",
-  "avatar_url": "http://localhost:3000/rails/active_storage/blobs/proxy/eyJfcmFpbHMiOnsiZGF0YSI6IjVlMWJjZDNhLWJhMTAtNGE1My1hYzUwLTcxMTAzNWExOTc5NSIsInB1ciI6ImJsb2JfaWQifX0=--dbed689865c7d58cb680344cd7d433369f5c0229/avatar.jpg",
+  "avatar_url": "AVATAR_URL",
   "preferences": {
     "task_display": "modal",
     "show_board_tags": true,
