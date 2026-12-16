@@ -2,7 +2,7 @@
   "id": "ANY",
   "name": "New Release",
   "current": false,
-  "position": 2,
+  "position": 0,
   "status": "NOT_QUEUED",
   "progress": {
     "tasks": 0,

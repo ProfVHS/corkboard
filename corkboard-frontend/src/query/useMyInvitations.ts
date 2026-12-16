@@ -1,21 +1,18 @@
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/api";
 import type { WorkspaceInvitationType } from "@/types/WorkspaceType.ts";
 import { invitationKeys } from "./queryKeys.ts";
+import workspacesApi from "@/api/workspaces.ts";
 
-export function useMyInvitations() {
+export const useMyInvitations = () => {
     return useQuery({
         queryKey: invitationKeys.mine(),
-        queryFn: async () => {
-            const { data } = await api.get<WorkspaceInvitationType[]>("workspaces/invitation");
-            return data;
-        },
+        queryFn: () => workspacesApi.getInvitation(),
         staleTime: 5 * 60 * 1000,
     });
-}
+};
 
-export function useMyInvitationsCache() {
+export const useMyInvitationsCache = () => {
     const queryClient = useQueryClient();
 
     return useMemo(
@@ -30,4 +27,4 @@ export function useMyInvitationsCache() {
         }),
         [queryClient],
     );
-}
+};

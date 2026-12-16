@@ -1,11 +1,11 @@
 import { api } from "@/api";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
+import type { BoardResponse } from "@/types/ResponsesType.ts";
 
 const releasesApi = {
-    getAll: (workspaceId: string, onSuccess: (response: ReleaseType[]) => void, onError?: (error: unknown) => void) => {
-        api.get(`/releases`, { params: { workspace_id: workspaceId } })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getAll: async (workspaceId: string) => {
+        const { data } = await api.get<ReleaseType[]>(`/releases`, { params: { workspace_id: workspaceId } });
+        return data;
     },
     create: (data: Partial<ReleaseType> & { workspace_id: string }, onSuccess: (response: ReleaseType) => void, onError?: (error: unknown) => void) => {
         api.post(`/releases`, data)
@@ -17,10 +17,12 @@ const releasesApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    delete: (releaseId: string, onSuccess: () => void, onError?: (error: unknown) => void) => {
-        api.delete(`/releases/${releaseId}`).then(onSuccess).catch(onError);
+    delete: (releaseId: string, onSuccess: (response: ReleaseType[]) => void, onError?: (error: unknown) => void) => {
+        api.delete(`/releases/${releaseId}`)
+            .then((response) => onSuccess(response.data))
+            .catch(onError);
     },
-    getBoard: (releaseId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
+    getBoard: (releaseId: string, onSuccess: (response: BoardResponse[]) => void, onError?: (error: unknown) => void) => {
         api.get(`/releases/${releaseId}/board`)
             .then((response) => onSuccess(response.data))
             .catch(onError);

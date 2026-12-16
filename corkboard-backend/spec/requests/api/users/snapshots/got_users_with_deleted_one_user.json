@@ -5,6 +5,8 @@
     "role": "user",
     "created_at": "ANY",
     "updated_at": "ANY",
+    "color": "#53d926",
+    "avatar_url": null,
     "preferences": {
       "task_display": "modal",
       "show_board_tags": true,
@@ -17,6 +19,8 @@
     "role": "user",
     "created_at": "ANY",
     "updated_at": "ANY",
+    "color": "#50d926",
+    "avatar_url": null,
     "preferences": {
       "task_display": "modal",
       "show_board_tags": true,
@@ -29,6 +33,8 @@
     "role": "user",
     "created_at": "ANY",
     "updated_at": "ANY",
+    "color": "#4dd926",
+    "avatar_url": null,
     "preferences": {
       "task_display": "modal",
       "show_board_tags": true,
@@ -41,6 +47,8 @@
     "role": "user",
     "created_at": "ANY",
     "updated_at": "ANY",
+    "color": "#4ad926",
+    "avatar_url": null,
     "preferences": {
       "task_display": "modal",
       "show_board_tags": true,

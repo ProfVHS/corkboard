@@ -4,6 +4,8 @@
   "user": {
     "id": "ANY",
     "username": "User3",
-    "role": "user"
+    "role": "user",
+    "color": "#50d926",
+    "avatar_url": null
   }
 }

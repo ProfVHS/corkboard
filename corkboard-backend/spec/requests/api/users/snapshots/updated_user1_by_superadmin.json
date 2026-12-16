@@ -4,6 +4,8 @@
   "role": "user",
   "created_at": "ANY",
   "updated_at": "ANY",
+  "color": "#56d926",
+  "avatar_url": null,
   "preferences": {
     "task_display": "modal",
     "show_board_tags": true,

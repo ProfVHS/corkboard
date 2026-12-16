@@ -1,0 +1,15 @@
+{
+  "id": "ANY",
+  "name": "New Task",
+  "code_name": "UW-09",
+  "status": "backlog",
+  "priority": null,
+  "position": 3,
+  "start_date": null,
+  "due_date": null,
+  "release_id": null,
+  "workspace_id": "ANY",
+  "tags": [],
+  "blocked_by": [],
+  "users": []
+}

@@ -19,6 +19,7 @@ RSpec.describe "Workspaces", type: :request do
       check_authentication(:delete, "/workspaces/#{user1_workspace.id}/decline_invitation", { name: second_user2_workspace.name })
       check_authentication(:delete, "/workspaces/#{user1_workspace.id}/cancel_invitation")
       check_authentication(:delete, "/workspaces/#{user1_workspace.id}/delete_user", { user_id: user5.id, username: user5.username })
+      check_authentication(:delete, "/workspaces/#{user1_workspace.id}/leave")
     end
 
     it "permission" do
@@ -40,6 +41,7 @@ RSpec.describe "Workspaces", type: :request do
         check_permission(:delete, "/workspaces/#{user1_workspace.id}/decline_invitation", user, { name: second_user2_workspace.name })
         check_permission(:delete, "/workspaces/#{user1_workspace.id}/cancel_invitation", user)
         check_permission(:delete, "/workspaces/#{user1_workspace.id}/delete_user", user, { user_id: user5.id, username: user5.username })
+        check_permission(:delete, "/workspaces/#{user1_workspace.id}/leave", user)
       end
    end
 
@@ -105,14 +107,20 @@ RSpec.describe "Workspaces", type: :request do
       expect(response).to have_http_status(:forbidden)
 
       # user can decline invitation to workspace
-      delete "/workspaces/#{user2_workspace.id}/decline_invitation", params: { name: second_user2_workspace.name }, headers: auth_headers(user2)
+      WorkspaceInvitation.create!(workspace: user2_workspace, invited_by_user_id: user2.id, invited_user_id: user3.id, status: "PENDING")
+      delete "/workspaces/#{user2_workspace.id}/decline_invitation", params: { name: user2_workspace.name }, headers: auth_headers(user3)
       expect(response.body).to match_json_snapshot("declined_invitation_user2_workspace")
-      expect(WorkspaceInvitation.where(workspace_id: user2_workspace.id, invited_user_id: user5.id).count).to eq(0)
+      expect(WorkspaceInvitation.where(workspace_id: user2_workspace.id, invited_user_id: user3.id).count).to eq(0)
 
       # user can cancel user invitation to workspace
-      delete "/workspaces/#{user2_workspace.id}/cancel_invitation", headers: auth_headers(user2)
+      WorkspaceInvitation.create!(workspace: user2_workspace, invited_by_user_id: user2.id, invited_user_id: user3.id, status: "PENDING")
+      delete "/workspaces/#{user2_workspace.id}/cancel_invitation", params: { invited_user_id: user3.id }, headers: auth_headers(user2)
       expect(response.body).to match_json_snapshot("canceled_invitation_user2_workspace")
       expect(WorkspaceInvitation.where(workspace_id: user2_workspace.id, invited_user_id: user5.id).count).to eq(0)
+
+      # user can leave from workspace
+      delete "/workspaces/#{second_user3_workspace.id}/leave", headers: auth_headers(user5)
+      expect(response.body).to match_json_snapshot("leave_user1_workspace")
 
       # owner can delete user from workspace
       delete "/workspaces/#{user1_workspace.id}/delete_user", params: { user_id: user5.id, username: user5.username }, headers: auth_headers(user1)

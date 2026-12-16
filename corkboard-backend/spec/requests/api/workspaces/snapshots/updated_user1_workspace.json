@@ -5,6 +5,7 @@
   "code_prefix": "XX",
   "code_prefix_enabled": true,
   "auto_assign": false,
+  "logo_url": null,
   "owner": {
     "id": "ANY",
     "username": "User1"

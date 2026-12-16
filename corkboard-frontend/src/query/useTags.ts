@@ -1,21 +1,21 @@
 import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/api";
 import type { TagType } from "@/types/TagType.ts";
 import { tagKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import tagsApi from "@/api/tags.ts";
 
-export function useTags<T = TagType[]>(workspaceId?: string, select?: (d: TagType[]) => T) {
+export const useTags = <T = TagType[]>(workspaceId?: string, select?: (d: TagType[]) => T) => {
     return useQuery({
         queryKey: tagKeys.list(workspaceId),
-        queryFn: async () => (await api.get<TagType[]>(`/tags`, { params: { workspace_id: workspaceId } })).data,
+        queryFn: () => tagsApi.getAll(workspaceId!),
         enabled: !!workspaceId,
         staleTime: 5 * 60 * 1000,
         select,
     });
-}
+};
 
-export function useTagsCache(workspaceId?: string) {
+export const useTagsCache = (workspaceId?: string) => {
     const queryClient = useQueryClient();
 
     return useMemo(() => {
@@ -30,9 +30,9 @@ export function useTagsCache(workspaceId?: string) {
             refetch: () => queryClient.invalidateQueries({ queryKey: key }),
         };
     }, [queryClient, workspaceId]);
-}
+};
 
-export function useTaskTags(tagIds: string[]) {
+export const useTaskTags = (tagIds: string[]) => {
     const workspaceId = useWorkspaceStore((s) => s.workspace?.id);
 
     return useTags(
@@ -45,4 +45,4 @@ export function useTaskTags(tagIds: string[]) {
             [tagIds],
         ),
     );
-}
+};

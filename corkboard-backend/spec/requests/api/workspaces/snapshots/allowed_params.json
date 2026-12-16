@@ -1,5 +1,7 @@
 [
   "username",
   "password",
-  "password_confirmation"
+  "password_confirmation",
+  "last_workspace_id",
+  "avatar"
 ]

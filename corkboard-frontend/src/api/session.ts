@@ -1,21 +1,5 @@
 import { api } from "@/api";
-import type { UserSettings } from "@/context/auth/types.ts";
-
-type LoginResponse = {
-    message: string;
-    token: string;
-    user: UserSettings;
-    workspace_id: string;
-};
-
-type SignupResponse = {
-    message: string;
-    token: string;
-};
-
-type LogoutResponse = {
-    message: string;
-};
+import type { LoginResponse, MessageResponse, SignupResponse } from "@/types/ResponsesType.ts";
 
 const sessionApi = {
     login: (data: { username: string; password: string }, onSuccess: (response: LoginResponse) => void, onError?: (error: unknown) => void) => {
@@ -32,7 +16,7 @@ const sessionApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    logout: (onSuccess: (response: LogoutResponse) => void, onError?: (error: unknown) => void) => {
+    logout: (onSuccess: (response: MessageResponse) => void, onError?: (error: unknown) => void) => {
         api.delete(`/logout`)
             .then((response) => onSuccess(response.data))
             .catch(onError);

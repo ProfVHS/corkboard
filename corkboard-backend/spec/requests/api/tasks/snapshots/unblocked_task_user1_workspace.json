@@ -1,0 +1,15 @@
+{
+  "id": "ANY",
+  "name": "User1 Blocked Task",
+  "code_name": "UW-07",
+  "status": "accepted",
+  "priority": null,
+  "position": 1,
+  "start_date": null,
+  "due_date": null,
+  "release_id": "ANY",
+  "workspace_id": "ANY",
+  "tags": [],
+  "blocked_by": [],
+  "users": []
+}

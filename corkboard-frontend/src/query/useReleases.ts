@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/api";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
 import { releaseKeys } from "./queryKeys.ts";
+import releasesApi from "@/api/releases.ts";
 
 const selectAll = (d: ReleaseType[]) => d;
 const selectCurrent = (d: ReleaseType[]) => d.find((r) => r.current) ?? null;
@@ -11,18 +11,15 @@ const selectQueued = (d: ReleaseType[]) => d.filter((r) => r.status === "QUEUED"
 const selectNotQueued = (d: ReleaseType[]) => d.filter((r) => r.status === "NOT_QUEUED");
 const selectCompleted = (d: ReleaseType[]) => d.filter((r) => r.status === "COMPLETED");
 
-function useReleasesQuery<T>(workspaceId: string | undefined, select: (d: ReleaseType[]) => T) {
+const useReleasesQuery = <T>(workspaceId: string | undefined, select: (d: ReleaseType[]) => T) => {
     return useQuery({
         queryKey: releaseKeys.list(workspaceId),
-        queryFn: async () => {
-            const { data } = await api.get<ReleaseType[]>(`/releases`, { params: { workspace_id: workspaceId } });
-            return data;
-        },
+        queryFn: () => releasesApi.getAll(workspaceId!),
         enabled: !!workspaceId,
         staleTime: 5 * 60 * 1000,
         select,
     });
-}
+};
 
 export const useReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectAll);
 export const useCurrentRelease = (workspaceId?: string) => useReleasesQuery(workspaceId, selectCurrent);
@@ -31,7 +28,7 @@ export const useQueuedReleases = (workspaceId?: string) => useReleasesQuery(work
 export const useNotQueuedReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectNotQueued);
 export const useCompletedReleases = (workspaceId?: string) => useReleasesQuery(workspaceId, selectCompleted);
 
-export function useReleasesCache(workspaceId?: string) {
+export const useReleasesCache = (workspaceId?: string) => {
     const queryClient = useQueryClient();
 
     return useMemo(() => {
@@ -49,4 +46,4 @@ export function useReleasesCache(workspaceId?: string) {
             refetch: () => queryClient.invalidateQueries({ queryKey: key }),
         };
     }, [queryClient, workspaceId]);
-}
+};

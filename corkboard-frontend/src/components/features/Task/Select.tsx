@@ -9,7 +9,7 @@ type DependencySelectProps = {
     onChange: (taskIds: string[]) => void;
 };
 
-export function DependencySelect({ taskId, value, onChange }: DependencySelectProps) {
+const DependencySelect = ({ taskId, value, onChange }: DependencySelectProps) => {
     const workspace = useWorkspaceStore((s) => s.workspace);
     const { tasks, isLoading } = useAllTasks();
     const useCodePrefix = !!workspace?.code_prefix_enabled;
@@ -41,4 +41,6 @@ export function DependencySelect({ taskId, value, onChange }: DependencySelectPr
             emptyText="No tasks found"
         />
     );
-}
+};
+
+export default DependencySelect;

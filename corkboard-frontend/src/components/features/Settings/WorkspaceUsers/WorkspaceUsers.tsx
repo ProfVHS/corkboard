@@ -3,7 +3,7 @@ import { WorkspaceUser } from "./WorkspaceUser.tsx";
 import { useState } from "react";
 import { Button } from "@/ui/Button/Button.tsx";
 import { useNavigate, useParams } from "react-router-dom";
-import { Table } from "@/ui/Table/Table.tsx";
+import Table from "@/ui/Table/Table.tsx";
 import { UserDisplay } from "@/ui/UserDisplay/UserDisplay.tsx";
 import Loading from "@/ui/Loading/Loading.tsx";
 import type { User } from "@/context/auth/types.ts";
@@ -42,7 +42,7 @@ const WorkspaceUsers = () => {
     const handleLeaveWorkspace = () => {
         if (!workspaceId || !userToLeave) return;
 
-        workspacesApi.leaveWorkspace(workspaceId, (response) => {
+        workspacesApi.leave(workspaceId, (response) => {
             setWorkspace(response.workspace);
             navigate(`/workspaces//${response.workspace.id}/current_release`);
             toast.success(response.message);

@@ -10,14 +10,17 @@
         {
           "id": "ANY",
           "name": "Task 2",
+          "code_name": "UW-02",
           "status": "todo",
           "priority": null,
           "position": 1,
-          "code_name": "UW-02",
           "start_date": null,
           "due_date": null,
+          "release_id": "ANY",
+          "workspace_id": "ANY",
           "tags": [],
-          "user": null
+          "blocked_by": [],
+          "users": []
         }
       ]
     },
@@ -35,14 +38,17 @@
         {
           "id": "ANY",
           "name": "Task 3",
+          "code_name": "UW-03",
           "status": "testing",
           "priority": null,
           "position": 2,
-          "code_name": "UW-03",
           "start_date": null,
           "due_date": null,
+          "release_id": "ANY",
+          "workspace_id": "ANY",
           "tags": [],
-          "user": null
+          "blocked_by": [],
+          "users": []
         }
       ]
     },

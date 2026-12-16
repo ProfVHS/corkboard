@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/api";
 import type { User } from "@/context/auth/types.ts";
 import { workspaceKeys } from "./queryKeys.ts";
+import workspacesApi from "@/api/workspaces.ts";
 
 export type CollaboratorsResponse = {
     collaborators: User[];
@@ -13,24 +13,21 @@ const selectAll = (d: CollaboratorsResponse) => d;
 const selectCollaborators = (d: CollaboratorsResponse) => d.collaborators;
 const selectInvitedUsers = (d: CollaboratorsResponse) => d.invited_users;
 
-function useCollaboratorsQuery<T>(workspaceId: string | undefined, select: (data: CollaboratorsResponse) => T) {
+const useCollaboratorsQuery = <T>(workspaceId: string | undefined, select: (data: CollaboratorsResponse) => T) => {
     return useQuery({
         queryKey: workspaceKeys.collaborators(workspaceId),
-        queryFn: async () => {
-            const { data } = await api.get<CollaboratorsResponse>(`/workspaces/${workspaceId}/collaborators`);
-            return data;
-        },
+        queryFn: () => workspacesApi.getCollaborators(workspaceId!),
         enabled: !!workspaceId,
         staleTime: 5 * 60 * 1000,
         select,
     });
-}
+};
 
 export const useCollaborators = (workspaceId?: string) => useCollaboratorsQuery(workspaceId, selectCollaborators);
 export const useInvitedUsers = (workspaceId?: string) => useCollaboratorsQuery(workspaceId, selectInvitedUsers);
 export const useCollaboratorsData = (workspaceId?: string) => useCollaboratorsQuery(workspaceId, selectAll);
 
-export function useCollaboratorsCache(workspaceId?: string) {
+export const useCollaboratorsCache = (workspaceId?: string) => {
     const queryClient = useQueryClient();
 
     const update = useCallback(
@@ -71,4 +68,4 @@ export function useCollaboratorsCache(workspaceId?: string) {
         }),
         [update, queryClient, workspaceId],
     );
-}
+};

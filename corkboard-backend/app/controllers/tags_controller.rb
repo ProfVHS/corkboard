@@ -3,7 +3,10 @@ class TagsController < ApplicationController
   load_and_authorize_resource
 
   def index
-    @tags = Tag.where(workspace_id: params[:workspace_id])
+    workspace = Workspace.find(params[:workspace_id])
+    authorize! :read, workspace
+
+    @tags = workspace.tags
   end
 
   def update

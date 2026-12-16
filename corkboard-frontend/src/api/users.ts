@@ -1,14 +1,6 @@
 import { api } from "@/api";
 import type { UserPreferences, UserSettings } from "@/context/auth/types.ts";
-import type { WorkspaceType } from "@/types/WorkspaceType.ts";
-import type { ReleaseType } from "@/types/ReleaseType.ts";
-
-type MeResponse = {
-    user: UserSettings;
-    workspace: WorkspaceType;
-    release: ReleaseType | null;
-    next_release: ReleaseType | null;
-};
+import type { MeResponse, MessageResponse } from "@/types/ResponsesType.ts";
 
 const usersApi = {
     getAll: (onSuccess: (response: UserSettings[]) => void, onError?: (error: unknown) => void) => {
@@ -31,7 +23,7 @@ const usersApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    delete: (userId: string, onSuccess: (response: any) => void, onError?: (error: unknown) => void) => {
+    delete: (userId: string, onSuccess: (response: MessageResponse) => void, onError?: (error: unknown) => void) => {
         api.delete(`/users/${userId}`)
             .then((response) => onSuccess(response.data))
             .catch(onError);

@@ -13,7 +13,7 @@ type TableProps<T> = {
     children?: React.ReactNode;
 };
 
-export function Table<T extends Record<string, any>>({ data, columns, children }: TableProps<T>) {
+const Table = <T extends Record<string, any>>({ data, columns, children }: TableProps<T>) => {
     return (
         <div className="table">
             <table>
@@ -43,4 +43,6 @@ export function Table<T extends Record<string, any>>({ data, columns, children }
             </table>
         </div>
     );
-}
+};
+
+export default Table;
