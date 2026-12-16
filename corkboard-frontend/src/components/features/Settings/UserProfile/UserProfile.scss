@@ -23,6 +23,49 @@
         display: flex;
         align-items: center;
         gap: 1rem;
+
+        .avatar-controls {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+
+          .avatar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+
+            .clear {
+              min-width: unset;
+              background-color: #18181B;
+              color: #9D9DAA;
+            }
+          }
+        }
+
+        .user-avatar {
+          width: 100px;
+          height: 100px;
+          font-size: 40px;
+        }
+
+        .colors {
+          display: grid;
+          grid-template-columns: repeat(6, 26px);
+          gap: 6px;
+
+          .color {
+            height: 25px;
+            width: 25px;
+            border-radius: 5px;
+          }
+
+          .custom {
+            min-width: unset;
+            padding: 0;
+            background: none;
+            border: 1px dashed #9a9aa4;
+          }
+        }
       }
     }
 

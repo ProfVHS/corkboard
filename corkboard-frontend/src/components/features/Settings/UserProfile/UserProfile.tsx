@@ -19,6 +19,8 @@ import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
 import { CropImageModal } from "@/features/CropModal/CropModal.tsx";
 import { api } from "@/api/api.ts";
 
+const colors = ["#10A876", "#20B356", "#07A5C0", "#3676DF", "#5A5DDB", "#7E54DF", "#D6428B", "#DD3A56", "#E16915", "#DE900C", "#67676F"];
+
 const UserProfile = () => {
     const { user, loading, setUser } = useAuth();
     const navigate = useNavigate();
@@ -28,8 +30,7 @@ const UserProfile = () => {
     const resetWorkspaceStore = useWorkspaceStore((state) => state.reset);
     const [username, setUsername] = useState<string>(user ? user.username : "");
     const [avatar, setAvatar] = useState<string | null>(null);
-
-    const avatarInput = useRef<HTMLInputElement>(null)
+    const avatarInput = useRef<HTMLInputElement>(null);
 
     const handleChangeUsername = (value: string) => {
         if (!user || user.username === value) return;
@@ -86,16 +87,19 @@ const UserProfile = () => {
 
         formData.append("avatar", value, "avatar.jpg");
 
-        return api.put(`users/${user.id}`, formData, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            },
-        }).then((response) => {
-            setUser(response.data);
-        }).catch((error) => {
-            toast.error("Failed to upload avatar");
-            throw error;
-        });
+        return api
+            .put(`users/${user.id}`, formData, {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            })
+            .then((response) => {
+                setUser(response.data);
+            })
+            .catch((error) => {
+                toast.error("Failed to upload avatar");
+                throw error;
+            });
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -110,10 +114,10 @@ const UserProfile = () => {
     };
 
     const handleAvatarClick = () => {
-        if (!avatarInput.current) return
+        if (!avatarInput.current) return;
 
-        avatarInput.current.click()
-    }
+        avatarInput.current.click();
+    };
 
     return (
         <div className="user-profile">
@@ -122,12 +126,24 @@ const UserProfile = () => {
             <SettingsSection>
                 <SettingsSection.Info title="Profile" description="Your personal information and account security settings" />
                 <SettingsSection.Content className="profile">
+                    {/*TODO: Make it as a component to use in workspace settings as well*/}
                     <div className="photo-upload">
                         {user && <UserAvatar user={user} />}
-                        <Button color="secondary" size="small" onClick={handleAvatarClick}>
-                            Upload photo
-                        </Button>
-                        <input type="file" accept="image/*" ref={avatarInput} onChange={(e) => handleFileChange(e)} style={{ display: "none" }} />
+                        <div className="avatar-controls">
+                            <div className="avatar-actions">
+                                <Button color="secondary" onClick={handleAvatarClick}>
+                                    + Upload photo
+                                </Button>
+                                <Button className="clear">Clear</Button>
+                            </div>
+                            <input type="file" accept="image/*" ref={avatarInput} onChange={(e) => handleFileChange(e)} style={{ display: "none" }} />
+                            <div className="colors">
+                                {colors.map((color) => (
+                                    <div className="color" style={{ backgroundColor: color }}></div>
+                                ))}
+                                <Button className="color custom">+</Button>
+                            </div>
+                        </div>
                     </div>
                     <LabeledInput
                         label="Full Name"
