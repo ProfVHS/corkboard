@@ -32,7 +32,7 @@ RSpec.describe 'UsersController', type: :request do
       get "/users/#{user1.id}", headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("get_user1")
 
-      # can get other user data
+      # user can get other user data
       get "/users/#{user1.id}", headers: auth_headers(user2)
       expect(response.body).to match_json_snapshot("get_user1")
 
@@ -42,17 +42,25 @@ RSpec.describe 'UsersController', type: :request do
     end
 
     it "update" do
-      # can update yourself
+      # user can update yourself
       put "/users/#{user1.id}", params: load_request("update_user1"), headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("updated_user1")
 
       # superadmin can update other users
       put "/users/#{user1.id}", params: load_request("update_user1_by_superadmin"), headers: auth_headers(superadmin)
       expect(response.body).to match_json_snapshot("updated_user1_by_superadmin")
+
+      # user can add avatar
+      put "/users/#{user1.id}", params: { avatar: fixture_file_upload("avatar.jpg", "image/jpeg") }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("add_avatar_user1")
+
+      # user can remove avatar
+      put "/users/#{user1.id}", params: { remove_avatar: true }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("remove_avatar_user1")
     end
 
     it "delete" do
-      # can delete yourself
+      # user can delete yourself
       delete "/users/#{user1.id}", headers: auth_headers(user1)
       get "/users", headers: auth_headers(superadmin)
       expect(response.body).to match_json_snapshot("got_users_with_deleted_one_user")

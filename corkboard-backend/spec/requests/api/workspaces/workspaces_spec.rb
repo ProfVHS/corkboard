@@ -94,6 +94,14 @@ RSpec.describe "Workspaces", type: :request do
       # user can update workspace
       put "/workspaces/#{user1_workspace.id}", params: load_request("update_user1_workspace"), headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("updated_user1_workspace")
+
+      # user can add logo
+      put "/workspaces/#{user1_workspace.id}", params: { logo: fixture_file_upload("avatar.jpg", "image/jpeg") }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("add_logo_user1_workspace")
+
+      # user can remove logo
+      put "/workspaces/#{user1_workspace.id}", params: { remove_logo: true }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("remove_logo_user1_workspace")
     end
 
     it "delete" do
