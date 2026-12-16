@@ -13,12 +13,13 @@ import workspacesApi from "@/api/workspaces.ts";
 import { api } from "@/api";
 import { useToast } from "@/hooks/useToast.ts";
 import SettingsSection from "@/features/Settings/SettingsSection.tsx";
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
-import { CropImageModal } from "@/features/CropModal/CropModal.tsx";
 import { WorkspaceAvatar } from "@/ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
+import { AvatarUpload } from "@/features/AvatarUpload/AvatarUpload.tsx";
+import type { WorkspaceType } from "@/types/WorkspaceType.ts";
 
 const schema = yup
     .object({
@@ -36,6 +37,7 @@ const schema = yup
             }),
         auto_assign: yup.boolean().nullable().default(false),
         owner: yup.object().optional(),
+        color: yup.string().optional(),
     })
     .required();
 
@@ -48,14 +50,15 @@ const WorkspaceGeneral = () => {
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
     const [showDeleteModal, setSHowDeleteModal] = useState<boolean>(false);
     const workspace = useWorkspaceStore((state) => state.workspace);
-    const [logo, setLogo] = useState<string | null>(null);
-    const imageInput = useRef<HTMLInputElement>(null);
+    const [logo, setLogo] = useState<{ blob: Blob; url: string } | null>(null);
+    const [removeLogo, setRemoveLogo] = useState<boolean>(false);
 
     const {
         register,
         handleSubmit,
         formState: { isDirty, isLoading },
         getValues,
+        setValue,
         reset,
         control,
     } = useForm({
@@ -66,8 +69,24 @@ const WorkspaceGeneral = () => {
         },
     });
     const codePrefixEnabled = useWatch({ control, name: "code_prefix_enabled" });
+    const color = useWatch({ control, name: "color" });
     const workspaceOwner = getValues("owner")?.id === user?.id;
     const toast = useToast();
+
+    useEffect(() => {
+        const url = logo?.url;
+        return () => {
+            if (url) URL.revokeObjectURL(url);
+        };
+    }, [logo]);
+
+    const hasChanges = isDirty || !!logo || removeLogo;
+
+    const previewWorkspace = workspace && {
+        ...workspace,
+        color: color ?? workspace.color,
+        logo_url: removeLogo ? null : (logo?.url ?? workspace.logo_url),
+    };
 
     const handleDeleteWorkspace = async () => {
         workspacesApi.delete(getValues("id"), (response) => {
@@ -76,66 +95,66 @@ const WorkspaceGeneral = () => {
         });
     };
 
-    const onSubmit = ({ id, name, code_prefix_enabled, code_prefix, auto_assign }: FormData) => {
+    const handleLogoSelect = (blob: Blob) => {
+        setLogo({ blob, url: URL.createObjectURL(blob) });
+        setRemoveLogo(false);
+    };
+
+    const handleLogoClear = () => {
+        setLogo(null);
+        setRemoveLogo(true);
+    };
+
+    const handleColorChange = (value: string) => {
+        setValue("color", value, { shouldDirty: true });
+    };
+
+    const onSubmit = ({ id, name, code_prefix_enabled, code_prefix, auto_assign, color }: FormData) => {
+        const handleSuccess = (response: WorkspaceType) => {
+            reset(response);
+            setWorkspace(response);
+            setLogo(null);
+            setRemoveLogo(false);
+            toast.success("Successfully updated workspace");
+        };
+
+        if (logo) {
+            const formData = new FormData();
+            formData.append("name", name);
+            formData.append("logo", logo.blob, "logo.jpg");
+            if (color) formData.append("color", color);
+            if (code_prefix_enabled != null) formData.append("code_prefix_enabled", String(code_prefix_enabled));
+            if (code_prefix) formData.append("code_prefix", code_prefix);
+            if (auto_assign != null) formData.append("auto_assign", String(auto_assign));
+
+            api.put(`workspaces/${id}`, formData, { headers: { "Content-Type": "multipart/form-data" } })
+                .then((response) => handleSuccess(response.data))
+                .catch(() => toast.error("Failed to update workspace"));
+            return;
+        }
+
         workspacesApi.update(
             id,
-            { name, code_prefix_enabled: code_prefix_enabled ?? undefined, code_prefix: code_prefix ?? undefined, auto_assign: auto_assign ?? undefined },
-            (response) => {
-                reset(response);
-                setWorkspace(response);
-                toast.success("Successfully updated workspace");
+            {
+                name,
+                color,
+                remove_logo: removeLogo || undefined,
+                code_prefix_enabled: code_prefix_enabled ?? undefined,
+                code_prefix: code_prefix ?? undefined,
+                auto_assign: auto_assign ?? undefined,
             },
+            handleSuccess,
         );
-    };
-
-    const handleImageSave = (value: Blob) => {
-        if (!user) return Promise.reject();
-
-        const formData = new FormData();
-
-        formData.append("logo", value, "logo.jpg");
-
-        return api
-            .put(`workspaces/${workspaceId}`, formData, {
-                headers: {
-                    "Content-Type": "multipart/form-data",
-                },
-            })
-            .then((response) => {
-                setWorkspace(response.data);
-            })
-            .catch((error) => {
-                toast.error("Failed to upload logo");
-                throw error;
-            });
-    };
-
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file || !file.type.startsWith("image/")) return;
-
-        const reader = new FileReader();
-        reader.onload = () => setLogo(reader.result as string);
-        reader.readAsDataURL(file);
-
-        e.target.value = "";
-    };
-
-    const handleImageClick = () => {
-        if (!imageInput.current) return;
-
-        imageInput.current.click();
     };
 
     if (isLoading && !workspace) return <Loading overlay={true} />;
 
     return (
         <div className="workspace-general">
-            {logo && <CropImageModal imagePath={logo} onConfirm={handleImageSave} onClose={() => setLogo(null)} />}
             <div className="title">
                 Workspace settings
                 <div className="buttons">
-                    <Button color="primary" disabled={!isDirty} onClick={handleSubmit(onSubmit)}>
+                    <Button color="primary" disabled={!hasChanges} onClick={handleSubmit(onSubmit)}>
                         Save
                     </Button>
                 </div>
@@ -143,21 +162,19 @@ const WorkspaceGeneral = () => {
 
             <SettingsSection>
                 <SettingsSection.Info title="General" description="Basic information about your workspace" />
-                <SettingsSection.Content
-                    children={
-                        <>
-                            <span className="workspace-general__label">Avatar</span>
-                            <div className="photo-upload">
-                                {workspace && <WorkspaceAvatar workspace={workspace} />}
-                                <Button color="secondary" size="small" onClick={handleImageClick}>
-                                    Upload photo
-                                </Button>
-                                <input type="file" accept="image/*" ref={imageInput} onChange={(e) => handleFileChange(e)} style={{ display: "none" }} />
-                            </div>
-                            <Input register={register("name")} placeholder="Workspace name" />
-                        </>
-                    }
-                />
+                <SettingsSection.Content>
+                    {previewWorkspace && (
+                        <AvatarUpload
+                            preview={<WorkspaceAvatar workspace={previewWorkspace} />}
+                            hasImage={!!previewWorkspace.logo_url}
+                            color={previewWorkspace.color}
+                            onSave={handleLogoSelect}
+                            onClear={handleLogoClear}
+                            onColorChange={handleColorChange}
+                        />
+                    )}
+                    <Input register={register("name")} placeholder="Workspace name" />
+                </SettingsSection.Content>
             </SettingsSection>
 
             <SettingsSection>
@@ -174,30 +191,26 @@ const WorkspaceGeneral = () => {
                         </>
                     }
                 />
-                <SettingsSection.Content
-                    children={
-                        <Controller
-                            control={control}
-                            name="code_prefix_enabled"
-                            render={({ field }) => <Switch checked={!!field.value} onChange={(checked) => field.onChange(checked)} />}
-                        />
-                    }
-                />
+                <SettingsSection.Content>
+                    <Controller
+                        control={control}
+                        name="code_prefix_enabled"
+                        render={({ field }) => <Switch checked={!!field.value} onChange={(checked) => field.onChange(checked)} />}
+                    />
+                </SettingsSection.Content>
 
                 {codePrefixEnabled && (
                     <>
                         <SettingsSection.Info description="Tasks code prefix" />
-                        <SettingsSection.Content
-                            children={
-                                <Input
-                                    className="code-prefix"
-                                    register={register("code_prefix", {
-                                        setValueAs: (value) => value?.toUpperCase() || "",
-                                    })}
-                                    maxLength={3}
-                                />
-                            }
-                        />
+                        <SettingsSection.Content>
+                            <Input
+                                className="code-prefix"
+                                register={register("code_prefix", {
+                                    setValueAs: (value) => value?.toUpperCase() || "",
+                                })}
+                                maxLength={3}
+                            />
+                        </SettingsSection.Content>
                     </>
                 )}
 
@@ -219,37 +232,31 @@ const WorkspaceGeneral = () => {
                         </>
                     }
                 />
-                <SettingsSection.Content
-                    children={
-                        <Controller
-                            control={control}
-                            name="auto_assign"
-                            render={({ field }) => <Switch checked={!!field.value} onChange={(checked) => field.onChange(checked)} />}
-                        />
-                    }
-                />
+                <SettingsSection.Content>
+                    <Controller
+                        control={control}
+                        name="auto_assign"
+                        render={({ field }) => <Switch checked={!!field.value} onChange={(checked) => field.onChange(checked)} />}
+                    />
+                </SettingsSection.Content>
             </SettingsSection>
 
             {workspaceOwner && (
                 <SettingsSection>
                     <SettingsSection.Info title="Danger zone" description="Proceed with caution" />
-                    <SettingsSection.Content
-                        children={
-                            <>
-                                <Button color="red" onClick={() => setSHowDeleteModal(true)}>
-                                    Delete workspace
-                                </Button>
-                                {showDeleteModal && (
-                                    <ConfirmationModal
-                                        title="Delete workspace?"
-                                        message={<span>Are you sure you want to delete this workspace?</span>}
-                                        onDelete={handleDeleteWorkspace}
-                                        onClose={() => setSHowDeleteModal(false)}
-                                    />
-                                )}
-                            </>
-                        }
-                    />
+                    <SettingsSection.Content>
+                        <Button color="red" onClick={() => setSHowDeleteModal(true)}>
+                            Delete workspace
+                        </Button>
+                        {showDeleteModal && (
+                            <ConfirmationModal
+                                title="Delete workspace?"
+                                message={<span>Are you sure you want to delete this workspace?</span>}
+                                onDelete={handleDeleteWorkspace}
+                                onClose={() => setSHowDeleteModal(false)}
+                            />
+                        )}
+                    </SettingsSection.Content>
                 </SettingsSection>
             )}
         </div>

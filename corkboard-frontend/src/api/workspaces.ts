@@ -27,7 +27,12 @@ const workspacesApi = {
             .then((response) => onSuccess(response.data))
             .catch(onError);
     },
-    update: (workspaceId: string, data: Partial<WorkspaceType>, onSuccess: (response: WorkspaceType) => void, onError?: (error: unknown) => void) => {
+    update: (
+        workspaceId: string,
+        data: Partial<WorkspaceType> & { remove_logo?: boolean },
+        onSuccess: (response: WorkspaceType) => void,
+        onError?: (error: unknown) => void,
+    ) => {
         api.put(`/workspaces/${workspaceId}`, data)
             .then((response) => onSuccess(response.data))
             .catch(onError);

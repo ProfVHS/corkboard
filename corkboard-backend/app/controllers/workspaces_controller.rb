@@ -170,7 +170,7 @@ class WorkspacesController < ApplicationController
 
   private
 
-  ALLOWED_PARAMS = [:name, :code_prefix, :code_prefix_enabled, :auto_assign, :logo]
+  ALLOWED_PARAMS = [:name, :code_prefix, :code_prefix_enabled, :auto_assign, :logo, :remove_logo, :color]
 
   def workspace_params
     params.permit(ALLOWED_PARAMS)

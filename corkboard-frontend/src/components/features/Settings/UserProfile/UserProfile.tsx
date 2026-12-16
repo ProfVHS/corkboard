@@ -9,17 +9,16 @@ import { Button } from "@/ui/Button/Button.tsx";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/useToast.ts";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { LabeledInput } from "@/ui/LabeledInput/LabeledInput.tsx";
 import type { TaskDisplayType } from "@/types/TaskDisplayType.ts";
 import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
 import { Icon } from "@/ui/Icons/Icon.tsx";
-import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
 import { CropImageModal } from "@/features/CropModal/CropModal.tsx";
 import { api } from "@/api/api.ts";
-
-const colors = ["#10A876", "#20B356", "#07A5C0", "#3676DF", "#5A5DDB", "#7E54DF", "#D6428B", "#DD3A56", "#E16915", "#DE900C", "#67676F"];
+import { AvatarUpload } from "@/features/AvatarUpload/AvatarUpload.tsx";
+import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
 
 const UserProfile = () => {
     const { user, loading, setUser } = useAuth();
@@ -30,7 +29,6 @@ const UserProfile = () => {
     const resetWorkspaceStore = useWorkspaceStore((state) => state.reset);
     const [username, setUsername] = useState<string>(user ? user.username : "");
     const [avatar, setAvatar] = useState<string | null>(null);
-    const avatarInput = useRef<HTMLInputElement>(null);
 
     const handleChangeUsername = (value: string) => {
         if (!user || user.username === value) return;
@@ -102,21 +100,20 @@ const UserProfile = () => {
             });
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file || !file.type.startsWith("image/")) return;
+    const handleAvatarClear = () => {
+        if (!user) return;
 
-        const reader = new FileReader();
-        reader.onload = () => setAvatar(reader.result as string);
-        reader.readAsDataURL(file);
-
-        e.target.value = "";
+        usersApi.update(user.id, { remove_avatar: true }, (response) => {
+            setUser(response);
+        });
     };
 
-    const handleAvatarClick = () => {
-        if (!avatarInput.current) return;
+    const handleAvatarColorChange = (color: string) => {
+        if (!user || user.color === color) return;
 
-        avatarInput.current.click();
+        usersApi.update(user.id, { color: color }, (response) => {
+            setUser(response);
+        });
     };
 
     return (
@@ -126,25 +123,16 @@ const UserProfile = () => {
             <SettingsSection>
                 <SettingsSection.Info title="Profile" description="Your personal information and account security settings" />
                 <SettingsSection.Content className="profile">
-                    {/*TODO: Make it as a component to use in workspace settings as well*/}
-                    <div className="photo-upload">
-                        {user && <UserAvatar user={user} />}
-                        <div className="avatar-controls">
-                            <div className="avatar-actions">
-                                <Button color="secondary" onClick={handleAvatarClick}>
-                                    + Upload photo
-                                </Button>
-                                <Button className="clear">Clear</Button>
-                            </div>
-                            <input type="file" accept="image/*" ref={avatarInput} onChange={(e) => handleFileChange(e)} style={{ display: "none" }} />
-                            <div className="colors">
-                                {colors.map((color) => (
-                                    <div className="color" style={{ backgroundColor: color }}></div>
-                                ))}
-                                <Button className="color custom">+</Button>
-                            </div>
-                        </div>
-                    </div>
+                    {user && (
+                        <AvatarUpload
+                            preview={<UserAvatar user={user} />}
+                            hasImage={!!user.avatar_url}
+                            color={user.color}
+                            onSave={handleAvatarSave}
+                            onClear={handleAvatarClear}
+                            onColorChange={handleAvatarColorChange}
+                        />
+                    )}
                     <LabeledInput
                         label="Full Name"
                         value={username}

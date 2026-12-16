@@ -15,7 +15,7 @@ const usersApi = {
     },
     update: (
         userId: string,
-        data: { username?: string; password?: string; password_confirmation?: string; last_workspace_id?: string },
+        data: { username?: string; password?: string; password_confirmation?: string; last_workspace_id?: string; color?: string; remove_avatar?: boolean },
         onSuccess: (response: UserSettings) => void,
         onError?: (error: unknown) => void,
     ) => {

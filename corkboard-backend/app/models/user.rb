@@ -42,6 +42,8 @@ class User < ApplicationRecord
               message: "cannot contain spaces"
             }
   validates :password, length: { minimum: 6 }, if: -> { new_record? || password.present? }
+  validates :color, format: { with: /\A#\h{6}\z/ }
+
   has_and_belongs_to_many :workspaces
   has_many :documents, foreign_key: :owner_id, dependent: :destroy
   has_many :owned_workspaces, class_name: "Workspace", foreign_key: :owner_id, inverse_of: :owner, dependent: :destroy
@@ -54,6 +56,9 @@ class User < ApplicationRecord
   after_create :create_preference
 
   before_save :defaults
+
+  attribute :remove_avatar, :boolean, default: false
+  after_save :purge_avatar, if: :remove_avatar
 
   def defaults
     self.color ||= username_to_color
@@ -102,5 +107,10 @@ class User < ApplicationRecord
     UserPreference.find_or_create_by(user_id: id) do |pref|
       pref.task_display = "modal"
     end
+  end
+
+  def purge_avatar
+    avatar.purge_later
+    self.remove_avatar = false
   end
 end

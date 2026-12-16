@@ -6,6 +6,7 @@
 #  auto_assign         :boolean          default(FALSE)
 #  code_prefix         :string(3)        not null
 #  code_prefix_enabled :boolean          default(FALSE), not null
+#  color               :string           not null
 #  current             :boolean          default(FALSE), not null
 #  name                :string           not null
 #  slug                :string
@@ -28,13 +29,22 @@ class Workspace < ApplicationRecord
   has_many :documents, dependent: :destroy
   has_many :tags, dependent: :destroy
   has_one_attached :logo
-
   has_and_belongs_to_many :users
   belongs_to :owner, class_name: "User", foreign_key: :owner_id
 
+  attribute :remove_logo, :boolean, default: false
+
   validates :code_prefix, presence: true, length: { minimum: 1, maximum: 3 },
             format: { with: /\A[A-Z]+\z/, message: "only upper letters" }
+  validates :color, format: { with: /\A#\h{6}\z/ }
+
   before_validation :generate_code_prefix
+  before_save :defaults
+  after_save :purge_logo, if: :remove_logo
+
+  def defaults
+    self.color ||= "#F59E0B"
+  end
 
   def queued_releases
     releases.where(status: Release::QUEUED).reorder(:position)
@@ -85,4 +95,8 @@ class Workspace < ApplicationRecord
     end
   end
 
+  def purge_logo
+    logo.purge_later
+    self.remove_logo = false
+  end
 end

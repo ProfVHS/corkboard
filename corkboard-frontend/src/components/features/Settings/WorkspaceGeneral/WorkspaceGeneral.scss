@@ -31,16 +31,13 @@
   }
 
   .workspace-avatar {
-    min-width: 40px;
-    min-height: 40px;
-    width: 60px;
-    height: 60px;
-
+    width: 7rem;
+    height: 7rem;
     background-color: #F59E0B;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 1.5rem;
+    font-size: 3rem;
     font-weight: bold;
     border-radius: 0.5rem;
   }

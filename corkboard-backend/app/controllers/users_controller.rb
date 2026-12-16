@@ -20,6 +20,8 @@ class UsersController < ApplicationController
   end
 
   def update
+    @user.avatar.purge if params[:remove_avatar].present?
+
     if @user.update(user_params)
       render "users/show"
     else
@@ -33,7 +35,7 @@ class UsersController < ApplicationController
 
   private
 
-  ALLOWED_PARAMS = [:username, :password, :password_confirmation, :last_workspace_id, :avatar]
+  ALLOWED_PARAMS = [:username, :password, :password_confirmation, :last_workspace_id, :avatar, :color, :remove_avatar]
 
   def user_params
     params.permit(ALLOWED_PARAMS)

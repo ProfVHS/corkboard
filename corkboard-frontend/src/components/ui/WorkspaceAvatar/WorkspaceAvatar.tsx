@@ -5,13 +5,13 @@ import classNames from "classnames";
 type WorkspaceAvatarProps = {
     workspace: WorkspaceType;
     onClick?: () => void;
-    className?: string
+    className?: string;
 };
 export const WorkspaceAvatar = ({ workspace, onClick, className }: WorkspaceAvatarProps) => {
     const usernameFirstLetter = workspace.name[0].toUpperCase();
 
     return (
-        <div onClick={onClick} className={classNames("workspace-avatar", className, { clickable: onClick })}>
+        <div onClick={onClick} className={classNames("workspace-avatar", className, { clickable: onClick })} style={{ backgroundColor: workspace.color }}>
             {workspace.logo_url ? <img src={workspace.logo_url} alt={workspace.name} /> : usernameFirstLetter}
         </div>
     );
