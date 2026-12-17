@@ -4,7 +4,6 @@ import { useAuth } from "@/context/auth/useAuth.ts";
 import Loading from "@/ui/Loading/Loading.tsx";
 import Switch from "@/ui/Switch/Switch.tsx";
 import usersApi from "@/api/users.ts";
-import sessionApi from "@/api/session.ts";
 import { Button } from "@/ui/Button/Button.tsx";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +18,7 @@ import { CropImageModal } from "@/features/CropModal/CropModal.tsx";
 import { api } from "@/api/api.ts";
 import { AvatarUpload } from "@/features/AvatarUpload/AvatarUpload.tsx";
 import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
+import { useLogout } from "@/query/useSession.ts";
 
 const UserProfile = () => {
     const { user, loading, setUser } = useAuth();
@@ -29,6 +29,7 @@ const UserProfile = () => {
     const resetWorkspaceStore = useWorkspaceStore((state) => state.reset);
     const [username, setUsername] = useState<string>(user ? user.username : "");
     const [avatar, setAvatar] = useState<string | null>(null);
+    const { mutate: logout } = useLogout();
 
     const handleChangeUsername = (value: string) => {
         if (!user || user.username === value) return;
@@ -57,11 +58,13 @@ const UserProfile = () => {
     };
 
     const handleLogout = () => {
-        sessionApi.logout((response) => {
-            localStorage.setItem("token", "");
-            navigate("/");
-            resetWorkspaceStore();
-            toast.success(response.message);
+        logout(undefined, {
+            onSuccess: (response) => {
+                localStorage.setItem("token", "");
+                navigate("/");
+                resetWorkspaceStore();
+                toast.success(response.message);
+            },
         });
     };
 

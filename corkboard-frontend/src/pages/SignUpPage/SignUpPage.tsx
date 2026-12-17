@@ -7,7 +7,7 @@ import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import { useToast } from "@/hooks/useToast.ts";
-import sessionApi from "@/api/session.ts";
+import { useSignup } from "@/query/useSession.ts";
 
 const schema = yup
     .object({
@@ -32,11 +32,14 @@ export const SignUpPage = () => {
     });
     const toast = useToast();
     const navigate = useNavigate();
+    const { mutate: signup, isPending } = useSignup();
 
     const onSubmit = (data: FormData) => {
-        sessionApi.signup(data, (response) => {
-            navigate("/");
-            toast.success(response.message);
+        signup(data, {
+            onSuccess: (response) => {
+                navigate("/");
+                toast.success(response.message);
+            },
         });
     };
 
@@ -59,7 +62,7 @@ export const SignUpPage = () => {
                         isInvaild={!!errors.confirmPassword}
                         register={register("confirmPassword")}
                     />
-                    <Button color="primary" type="submit">
+                    <Button color="primary" type="submit" disabled={isPending}>
                         Sign up
                     </Button>
                 </form>

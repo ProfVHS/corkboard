@@ -2,24 +2,17 @@ import { api } from "@/api";
 import type { LoginResponse, MessageResponse, SignupResponse } from "@/types/ResponsesType.ts";
 
 const sessionApi = {
-    login: (data: { username: string; password: string }, onSuccess: (response: LoginResponse) => void, onError?: (error: unknown) => void) => {
-        api.post("/login", { user: data })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    login: async (data: { username: string; password: string }) => {
+        const { data: response } = await api.post<LoginResponse>("/login", { user: data });
+        return response;
     },
-    signup: (
-        data: { username: string; password: string; confirmPassword: string },
-        onSuccess: (response: SignupResponse) => void,
-        onError?: (error: unknown) => void,
-    ) => {
-        api.post(`/signup`, { user: data })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    signup: async (data: { username: string; password: string; confirmPassword: string }) => {
+        const { data: response } = await api.post<SignupResponse>("/signup", { user: data });
+        return response;
     },
-    logout: (onSuccess: (response: MessageResponse) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/logout`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    logout: async () => {
+        const { data } = await api.delete<MessageResponse>("/logout");
+        return data;
     },
 };
 

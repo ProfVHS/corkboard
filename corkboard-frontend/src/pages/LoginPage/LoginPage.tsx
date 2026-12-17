@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import { useAuth } from "@/context/auth/useAuth.ts";
 import { useToast } from "@/hooks/useToast.ts";
-import sessionApi from "@/api/session.ts";
+import { useLogin } from "@/query/useSession.ts";
 
 type Inputs = {
     username: string;
@@ -18,19 +18,22 @@ export const LoginPage = () => {
     const { setToken } = useAuth();
     const navigate = useNavigate();
     const toast = useToast();
+    const { mutate: login, isPending } = useLogin();
 
     const onSubmit: SubmitHandler<Inputs> = (data) => {
-        sessionApi.login(data, (response) => {
-            localStorage.setItem("token", response.token);
-            setToken(response.token);
+        login(data, {
+            onSuccess: (response) => {
+                localStorage.setItem("token", response.token);
+                setToken(response.token);
 
-            if (response.user.role === "superadmin") {
-                navigate(`/superadmin`);
-            } else {
-                navigate(`/workspaces/${response.workspace_id}/current_release`);
-            }
+                if (response.user.role === "superadmin") {
+                    navigate(`/superadmin`);
+                } else {
+                    navigate(`/workspaces/${response.workspace_id}/current_release`);
+                }
 
-            toast.success(response.message);
+                toast.success(response.message);
+            },
         });
     };
 
@@ -57,7 +60,7 @@ export const LoginPage = () => {
                             required: "You have to enter a password!",
                         })}
                     />
-                    <Button color="primary" type="submit">
+                    <Button color="primary" type="submit" disabled={isPending}>
                         Login
                     </Button>
                 </form>
