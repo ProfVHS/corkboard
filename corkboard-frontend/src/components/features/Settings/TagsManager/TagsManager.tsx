@@ -8,23 +8,18 @@ import { reverseColor } from "@/global/utils.ts";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import CreateTagModal from "@/ui/Popovers/TagsPopover/CreateTagModal.tsx";
 import Loading from "@/ui/Loading/Loading.tsx";
-import tagsApi from "@/api/tags.ts";
-import { useTags, useTagsCache } from "@/query/useTags.ts";
+import { useDeleteTag, useTags } from "@/query/useTags.ts";
 
 const TagsManager = () => {
     const [tagToDelete, setTagToDelete] = useState<TagType | null>(null);
     const [tagToEdit, setTagToEdit] = useState<TagType | null>(null);
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const { data: tags = [], isLoading } = useTags(workspaceId);
-    const { removeTag } = useTagsCache(workspaceId);
+    const { mutate: deleteTag } = useDeleteTag(workspaceId);
 
     const handleDeleteTag = () => {
         if (!tagToDelete) return;
-
-        tagsApi.delete(tagToDelete.id, () => {
-            removeTag(tagToDelete.id);
-            setTagToDelete(null);
-        });
+        deleteTag(tagToDelete.id, { onSuccess: () => setTagToDelete(null) });
     };
 
     if (isLoading) {

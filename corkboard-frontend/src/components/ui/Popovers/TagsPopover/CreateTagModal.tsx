@@ -5,8 +5,7 @@ import { LabeledInput } from "@/ui/LabeledInput/LabeledInput.tsx";
 import { type SubmitHandler, useForm } from "react-hook-form";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import type { TagType } from "@/types/TagType.ts";
-import tagsApi from "@/api/tags.ts";
-import { useTagsCache } from "@/query/useTags.ts";
+import { useCreateTag, useUpdateTag } from "@/query/useTags.ts";
 
 interface CreateTagModalProps {
     tag?: TagType;
@@ -22,19 +21,14 @@ type Inputs = {
 const CreateTagModal = ({ tag, onSave, onClose }: CreateTagModalProps) => {
     const { register, handleSubmit } = useForm<Inputs>();
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
-    const { addTag, updateTag } = useTagsCache(workspaceId);
+    const { mutate: createTag } = useCreateTag(workspaceId);
+    const { mutate: updateTag } = useUpdateTag(workspaceId);
 
     const onSubmit: SubmitHandler<Inputs> = (data) => {
         if (tag?.id) {
-            tagsApi.update(tag.id, { name: data.name, color: data.color }, (response) => {
-                updateTag(tag.id, response);
-                onSave();
-            });
+            updateTag({ id: tag.id, data: { name: data.name, color: data.color } }, { onSuccess: () => onSave() });
         } else {
-            tagsApi.create({ name: data.name, color: data.color, workspace_id: workspaceId! }, (response) => {
-                addTag(response);
-                onSave();
-            });
+            createTag({ name: data.name, color: data.color }, { onSuccess: () => onSave() });
         }
     };
 

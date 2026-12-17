@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TagType } from "@/types/TagType.ts";
 import { tagKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
@@ -46,3 +46,40 @@ export const useTaskTags = (tagIds: string[]) => {
         ),
     );
 };
+
+export const useCreateTag = (workspaceId?: string) => {
+    const cache = useTagsCache(workspaceId);
+
+    return useMutation({
+        mutationFn: (data: Partial<TagType>) => tagsApi.create({ ...data, workspace_id: workspaceId! }),
+        onSuccess: (tag) => cache.addTag(tag),
+    });
+};
+
+export const useUpdateTag = (workspaceId?: string) => {
+    const cache = useTagsCache(workspaceId);
+
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: Partial<TagType> }) => tagsApi.update(id, data),
+        onSuccess: (tag) => cache.updateTag(tag.id, tag),
+    });
+};
+
+export const useDeleteTag = (workspaceId?: string) => {
+    const cache = useTagsCache(workspaceId);
+
+    return useMutation({
+        mutationFn: (tagId: string) => tagsApi.delete(tagId),
+        onSuccess: (_, tagId) => cache.removeTag(tagId),
+    });
+};
+
+export const useAssignTag = () =>
+    useMutation({
+        mutationFn: ({ taskId, tagId }: { taskId: string; tagId: string }) => tagsApi.assign(taskId, tagId),
+    });
+
+export const useUnassignTag = () =>
+    useMutation({
+        mutationFn: ({ taskId, tagId }: { taskId: string; tagId: string }) => tagsApi.unassign(taskId, tagId),
+    });

@@ -6,29 +6,24 @@ const tagsApi = {
         const { data } = await api.get<TagType[]>(`/tags`, { params: { workspace_id: workspaceId } });
         return data;
     },
-    create: (data: Partial<TagType> & { workspace_id: string }, onSuccess: (response: TagType) => void, onError?: (error: unknown) => void) => {
-        api.post(`/tags`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    create: async (payload: Partial<TagType> & { workspace_id: string }) => {
+        const { data } = await api.post<TagType>(`/tags`, payload);
+        return data;
     },
-    update: (tagId: string, data: Partial<TagType>, onSuccess: (response: TagType) => void, onError?: (error: unknown) => void) => {
-        api.put(`/tags/${tagId}`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    update: async (tagId: string, payload: Partial<TagType>) => {
+        const { data } = await api.put<TagType>(`/tags/${tagId}`, payload);
+        return data;
     },
-    delete: (tagId: string, onSuccess: () => void, onError?: (error: unknown) => void) => {
-        api.delete(`/tags/${tagId}`).then(onSuccess).catch(onError);
+    delete: async (tagId: string) => {
+        await api.delete(`/tags/${tagId}`);
     },
-    assign: (taskId: string, tagId: string, onSuccess: (response: TagType) => void, onError?: (error: unknown) => void) => {
-        api.post(`/tasks/${taskId}/tags/${tagId}/assign`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    assign: async (taskId: string, tagId: string) => {
+        const { data } = await api.post<TagType>(`/tasks/${taskId}/tags/${tagId}/assign`);
+        return data;
     },
-    unassign: (taskId: string, tagId: string, onSuccess: (response: TagType) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/tasks/${taskId}/tags/${tagId}/unassign`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    unassign: async (taskId: string, tagId: string) => {
+        const { data } = await api.delete<TagType>(`/tasks/${taskId}/tags/${tagId}/unassign`);
+        return data;
     },
 };
-
 export default tagsApi;

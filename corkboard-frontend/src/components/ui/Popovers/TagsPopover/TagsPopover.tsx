@@ -5,10 +5,9 @@ import { Icon } from "@/ui/Icons/Icon.tsx";
 import { reverseColor } from "@/global/utils.ts";
 import { useState } from "react";
 import type { TagType } from "@/types/TagType.ts";
-import tagsApi from "@/api/tags.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
-import { useTags } from "@/query/useTags.ts";
-import { useTask, useTaskCache } from "@/query/useTasks.ts";
+import { useAssignTag, useTags, useUnassignTag } from "@/query/useTags.ts";
+import { useTask } from "@/query/useTasks.ts";
 
 interface TagsPopoverProps {
     taskId: string;
@@ -22,22 +21,19 @@ const TagsPopover = ({ taskId }: TagsPopoverProps) => {
 
     const { task } = useTask(taskId);
     const { data: allTags = [] } = useTags(workspaceId);
-    const { updateTask } = useTaskCache();
+    const { mutate: assignTag } = useAssignTag();
+    const { mutate: unassignTag } = useUnassignTag();
 
     const tagIds = task?.tags ?? [];
     const taskTags = allTags.filter((t) => tagIds.includes(t.id));
     const availableTags = allTags.filter((t) => !tagIds.includes(t.id));
 
     const handleAddTagToTask = (tagId: string) => {
-        tagsApi.assign(taskId, tagId, () => {
-            updateTask(taskId, { tags: [...tagIds, tagId] });
-        });
+        assignTag({ tagId, taskId });
     };
 
     const handleRemoveTagFromTask = (tagId: string) => {
-        tagsApi.unassign(taskId, tagId, () => {
-            updateTask(taskId, { tags: tagIds.filter((id) => id !== tagId) });
-        });
+        unassignTag({ tagId, taskId });
     };
 
     const renderTaskTag = (tag: TagType) => (
