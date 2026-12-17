@@ -4,14 +4,13 @@ import DocumentPage from "./DocumentPage.tsx";
 import { useNavigate, useParams } from "react-router-dom";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import Loading from "@/ui/Loading/Loading.tsx";
-import { useDocuments, useDocumentsCache } from "@/query/useDocuments.ts";
+import { useDocuments } from "@/query/useDocuments.ts";
 import { useEffect } from "react";
 
 export const Documents = () => {
     const { documentId, workspaceId: workspaceIdParam } = useParams();
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const { data: documents, isLoading } = useDocuments(workspaceId);
-    const { updateDocument } = useDocumentsCache(workspaceId);
     const navigate = useNavigate();
 
     const currentDocument = documents?.find((d) => d.id === documentId);
@@ -33,7 +32,7 @@ export const Documents = () => {
             {documents.length === 0 ? (
                 <div className="page-status">Create new document</div>
             ) : currentDocument ? (
-                <DocumentPage key={currentDocument.id} document={currentDocument} onUpdate={(response) => updateDocument(response.id, response)} />
+                <DocumentPage key={currentDocument.id} document={currentDocument} />
             ) : null}
         </div>
     );

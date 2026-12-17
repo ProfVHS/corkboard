@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import type { DocumentType } from "@/types/DocumentType.ts";
 import { documentKeys } from "@/query/queryKeys.ts";
 import documentsApi from "@/api/documents.ts";
@@ -31,4 +31,31 @@ export const useDocumentsCache = (workspaceId?: string) => {
             refetch: () => queryClient.invalidateQueries({ queryKey: key }),
         };
     }, [queryClient, workspaceId]);
+};
+
+export const useCreateDocument = (workspaceId?: string) => {
+    const cache = useDocumentsCache(workspaceId);
+
+    return useMutation({
+        mutationFn: () => documentsApi.create(workspaceId!),
+        onSuccess: (document) => cache.addDocument(document),
+    });
+};
+
+export const useUpdateDocument = (workspaceId?: string) => {
+    const cache = useDocumentsCache(workspaceId);
+
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: Partial<DocumentType> }) => documentsApi.update(id, data),
+        onSuccess: (document) => cache.updateDocument(document.id, document),
+    });
+};
+
+export const useDeleteDocument = (workspaceId?: string) => {
+    const cache = useDocumentsCache(workspaceId);
+
+    return useMutation({
+        mutationFn: (documentId: string) => documentsApi.delete(documentId),
+        onSuccess: (_, documentId) => cache.removeDocument(documentId),
+    });
 };

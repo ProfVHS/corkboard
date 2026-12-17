@@ -6,25 +6,21 @@ const documentsApi = {
         const { data } = await api.get<DocumentType[]>(`/documents`, { params: { workspace_id: workspaceId } });
         return data;
     },
-    get: (taskId: string, onSuccess: (response: DocumentType) => void, onError?: (error: unknown) => void) => {
-        api.get("/documents", { params: { task_id: taskId } })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    get: async (taskId: string) => {
+        const { data } = await api.get<DocumentType>(`/documents`, { params: { task_id: taskId } });
+        return data;
     },
-    create: (workspaceId: string, onSuccess: (response: DocumentType) => void, onError?: (error: unknown) => void) => {
-        api.post(`/documents`, { workspace_id: workspaceId })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    create: async (workspaceId: string) => {
+        const { data } = await api.post<DocumentType>(`/documents`, { workspace_id: workspaceId });
+        return data;
     },
-    update: (documentId: string, data: Partial<DocumentType>, onSuccess: (response: DocumentType) => void, onError?: (error: unknown) => void) => {
-        api.put(`/documents/${documentId}`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    update: async (documentId: string, payload: Partial<DocumentType>) => {
+        const { data } = await api.put<DocumentType>(`/documents/${documentId}`, payload);
+        return data;
     },
-    delete: (documentId: string, onSuccess: (response: DocumentType) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/documents/${documentId}`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    delete: async (documentId: string) => {
+        const { data } = await api.delete<DocumentType>(`/documents/${documentId}`);
+        return data;
     },
 };
 

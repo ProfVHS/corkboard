@@ -7,25 +7,25 @@ import { useAuth } from "@/context/auth/useAuth.ts";
 import { useEffect, useState } from "react";
 import Loading from "@/ui/Loading/Loading.tsx";
 import classNames from "classnames";
-import documentsApi from "@/api/documents.ts";
+import { useUpdateDocument } from "@/query/useDocuments.ts";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 
 interface DocumentPageProps {
     document: DocumentType;
-    onUpdate: (response: DocumentType) => void;
 }
 
-const DocumentPage = ({ document, onUpdate }: DocumentPageProps) => {
+const DocumentPage = ({ document }: DocumentPageProps) => {
+    const { user, token } = useAuth();
+    const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const [documentName, setDocumentName] = useState("");
     const [isDocumentReady, setIsDocumentReady] = useState<boolean>(false);
-    const { user, token } = useAuth();
+    const { mutate: updateDocument } = useUpdateDocument(workspaceId);
 
     const handleUpdateDocumentName = (value: string) => {
         const trimmed = value.trim();
 
         if (trimmed && trimmed !== document.name) {
-            documentsApi.update(document.id, { name: value }, (response) => {
-                onUpdate(response);
-            });
+            updateDocument({ id: document.id, data: { name: trimmed } }, { onError: () => setDocumentName(document.name) });
         } else {
             setDocumentName(document.name);
         }
