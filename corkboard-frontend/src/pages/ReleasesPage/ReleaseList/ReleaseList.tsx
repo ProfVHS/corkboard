@@ -5,23 +5,23 @@ import { useEffect, useRef, useState } from "react";
 import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { ClassNames } from "@/global/utils.ts";
 import { motion, LayoutGroup } from "framer-motion";
-import releasesApi from "@/api/releases.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { useMoveRelease } from "@/query/useReleases.ts";
 
 type ReleaseListProps = {
     releases: ReleaseType[];
-    onMove: (releases: ReleaseType[]) => void;
     onEdit: (release: ReleaseType) => void;
     onDelete: (release: ReleaseType) => void;
-    columnId: string;
+    columnId: "NOT_QUEUED" | "QUEUED" | "COMPLETED";
     readOnly?: boolean;
 };
 
-const ReleaseList = ({ columnId, releases, onMove, onEdit, onDelete, readOnly }: ReleaseListProps) => {
+const ReleaseList = ({ columnId, releases, onEdit, onDelete, readOnly }: ReleaseListProps) => {
     const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
     const ref = useRef<HTMLDivElement>(null);
     const releaseIds = releases.map((release) => release.id);
     const workspace = useWorkspaceStore((state) => state.workspace);
+    const { mutate: moveRelease } = useMoveRelease(workspace?.id);
 
     useEffect(() => {
         if (!ref.current || readOnly) return;
@@ -71,9 +71,7 @@ const ReleaseList = ({ columnId, releases, onMove, onEdit, onDelete, readOnly }:
                     }
                 });
 
-                releasesApi.move(releaseId, { workspace_id: workspace?.id, status: columnId, position: index }, (response) => {
-                    onMove(response);
-                });
+                moveRelease({ id: releaseId, data: { workspace_id: workspace!.id, status: columnId, position: index } });
             },
         });
     });

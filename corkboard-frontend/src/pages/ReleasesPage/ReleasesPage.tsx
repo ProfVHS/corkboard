@@ -10,8 +10,7 @@ import Loading from "@/ui/Loading/Loading.tsx";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import CreateModal from "@/ui/Modals/CreateModal.tsx";
 import { EditReleaseModal } from "./EditReleaseModal.tsx";
-import releasesApi from "@/api/releases.ts";
-import { useReleases, useReleasesCache } from "@/query/useReleases.ts";
+import { useCreateRelease, useDeleteRelease, useReleases, useUpdateRelease } from "@/query/useReleases.ts";
 import classNames from "classnames";
 import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
 
@@ -22,32 +21,24 @@ export const ReleasesPage = () => {
     const [releaseToEdit, setReleaseToEdit] = useState<ReleaseType | null>(null);
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const { data: releases, isLoading } = useReleases(workspaceId);
-    const { setReleases, addRelease, updateRelease } = useReleasesCache(workspaceId);
+    const { mutate: createRelease } = useCreateRelease(workspaceId);
+    const { mutate: deleteRelease } = useDeleteRelease(workspaceId);
+    const { mutate: updateRelease } = useUpdateRelease(workspaceId);
 
     const handleSave = (data: { name: string }) => {
         if (!workspaceId) return;
 
-        releasesApi.create({ name: data.name, workspace_id: workspaceId, status: "NOT_QUEUED" }, (response) => {
-            addRelease(response);
-            setShowCreateReleaseModal(false);
-        });
+        createRelease({ name: data.name, workspace_id: workspaceId, status: "NOT_QUEUED" }, { onSuccess: () => setShowCreateReleaseModal(false) });
     };
 
     const handleDelete = () => {
         if (!releaseToDelete) return;
 
-        releasesApi.delete(releaseToDelete.id, (response) => {
-            setReleases(response);
-            setReleaseToDelete(null);
-        });
+        deleteRelease(releaseToDelete.id, { onSuccess: () => setReleaseToDelete(null) });
     };
 
     const handleEdit = (releaseId: string, name: string) => {
-        releasesApi.update(releaseId, { name }, (response) => {
-            console.log(response);
-            updateRelease(response);
-            setReleaseToEdit(null);
-        });
+        updateRelease({ id: releaseId, data: { name } }, { onSuccess: () => setReleaseToEdit(null) });
     };
 
     if (isLoading) return <Loading overlay={true} />;
@@ -76,7 +67,6 @@ export const ReleasesPage = () => {
                 <ReleaseList
                     columnId={showCompletedReleases ? "COMPLETED" : "NOT_QUEUED"}
                     releases={releases!.filter((r) => r.status === (showCompletedReleases ? "COMPLETED" : "NOT_QUEUED"))}
-                    onMove={setReleases}
                     onEdit={setReleaseToEdit}
                     onDelete={setReleaseToDelete}
                     readOnly={showCompletedReleases}
@@ -88,7 +78,6 @@ export const ReleasesPage = () => {
                 <ReleaseList
                     columnId="QUEUED"
                     releases={releases!.filter((r) => r.status === "QUEUED")}
-                    onMove={setReleases}
                     onEdit={setReleaseToEdit}
                     onDelete={setReleaseToDelete}
                 />

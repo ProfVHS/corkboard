@@ -6,16 +6,15 @@ import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { Page } from "@/layout/Page/Page.tsx";
 import Loading from "@/ui/Loading/Loading.tsx";
 import CreateModal from "@/ui/Modals/CreateModal.tsx";
-import releasesApi from "@/api/releases.ts";
 import workspacesApi from "@/api/workspaces.ts";
 import CompleteReleaseModal, { type NotAcceptedTasksAction } from "@/pages/CurrentReleasePage/CompleteReleaseModal.tsx";
-import { useCurrentRelease, useReleases, useReleasesCache } from "@/query/useReleases.ts";
+import { useCreateRelease, useCurrentRelease, useReleases } from "@/query/useReleases.ts";
 
 export const CurrentReleasePage = () => {
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const { data: currentRelease, isLoading } = useCurrentRelease(workspaceId!);
     const { data: releases } = useReleases(workspaceId);
-    const { addRelease, setReleases } = useReleasesCache(workspaceId);
+    const { mutate: createRelease } = useCreateRelease(workspaceId);
 
     const [showCreateReleaseModal, setShowCreateReleaseModal] = useState(false);
     const [showCompleteReleaseModal, setShowCompleteReleaseModal] = useState(false);
@@ -23,17 +22,20 @@ export const CurrentReleasePage = () => {
     const handleCreateRelease = (data: { name: string }) => {
         if (!workspaceId) return;
 
-        releasesApi.create({ name: data.name, workspace_id: workspaceId, status: "QUEUED" }, (response) => {
-            addRelease(response);
-            setShowCreateReleaseModal(false);
-        });
+        createRelease(
+            { name: data.name, workspace_id: workspaceId, status: "QUEUED" },
+            {
+                onSuccess: () => {
+                    setShowCreateReleaseModal(false);
+                },
+            },
+        );
     };
 
     const handleCompleteRelease = (tasksAction: NotAcceptedTasksAction) => {
         if (!workspaceId || !tasksAction) return;
 
-        workspacesApi.completeRelease(workspaceId, tasksAction, (response) => {
-            setReleases(response);
+        workspacesApi.completeRelease(workspaceId, tasksAction, () => {
             setShowCompleteReleaseModal(false);
         });
     };

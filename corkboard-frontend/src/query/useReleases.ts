@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
 import { releaseKeys } from "./queryKeys.ts";
 import releasesApi from "@/api/releases.ts";
@@ -46,4 +46,40 @@ export const useReleasesCache = (workspaceId?: string) => {
             refetch: () => queryClient.invalidateQueries({ queryKey: key }),
         };
     }, [queryClient, workspaceId]);
+};
+
+export const useCreateRelease = (workspaceId?: string) => {
+    const cache = useReleasesCache(workspaceId);
+
+    return useMutation({
+        mutationFn: (data: Partial<ReleaseType> & { workspace_id: string }) => releasesApi.create({ ...data, workspace_id: workspaceId! }),
+        onSuccess: (release) => cache.addRelease(release),
+    });
+};
+
+export const useUpdateRelease = (workspaceId?: string) => {
+    const cache = useReleasesCache(workspaceId);
+
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: Partial<ReleaseType> }) => releasesApi.update(id, data),
+        onSuccess: (release) => cache.updateRelease(release),
+    });
+};
+
+export const useDeleteRelease = (workspaceId?: string) => {
+    const cache = useReleasesCache(workspaceId);
+
+    return useMutation({
+        mutationFn: (releaseId: string) => releasesApi.delete(releaseId),
+        onSuccess: (releases) => cache.setReleases(releases),
+    });
+};
+
+export const useMoveRelease = (workspaceId?: string) => {
+    const cache = useReleasesCache(workspaceId);
+
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: Partial<ReleaseType> & { workspace_id: string } }) => releasesApi.move(id, data),
+        onSuccess: (releases) => cache.setReleases(releases),
+    });
 };

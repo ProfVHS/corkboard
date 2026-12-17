@@ -7,30 +7,25 @@ const releasesApi = {
         const { data } = await api.get<ReleaseType[]>(`/releases`, { params: { workspace_id: workspaceId } });
         return data;
     },
-    create: (data: Partial<ReleaseType> & { workspace_id: string }, onSuccess: (response: ReleaseType) => void, onError?: (error: unknown) => void) => {
-        api.post(`/releases`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    create: async (payload: Partial<ReleaseType> & { workspace_id: string }) => {
+        const { data } = await api.post<ReleaseType>(`/releases`, payload);
+        return data;
     },
-    update: (releaseId: string, data: Partial<ReleaseType>, onSuccess: (response: ReleaseType) => void, onError?: (error: unknown) => void) => {
-        api.put(`/releases/${releaseId}`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    update: async (releaseId: string, payload: Partial<ReleaseType>) => {
+        const { data } = await api.put<ReleaseType>(`/releases/${releaseId}`, payload);
+        return data;
     },
-    delete: (releaseId: string, onSuccess: (response: ReleaseType[]) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/releases/${releaseId}`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    delete: async (releaseId: string) => {
+        const { data } = await api.delete<ReleaseType[]>(`/releases/${releaseId}`);
+        return data;
     },
-    getBoard: (releaseId: string, onSuccess: (response: BoardResponse[]) => void, onError?: (error: unknown) => void) => {
-        api.get(`/releases/${releaseId}/board`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getBoard: async (releaseId: string) => {
+        const { data } = await api.get<BoardResponse[]>(`/releases/${releaseId}/board`);
+        return data;
     },
-    move: (releaseId: string, data: any, onSuccess: (response: ReleaseType[]) => void, onError?: (error: unknown) => void) => {
-        api.put(`/releases/${releaseId}/move`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    move: async (releaseId: string, payload: Partial<ReleaseType> & { workspace_id: string }) => {
+        const { data } = await api.put<ReleaseType[]>(`/releases/${releaseId}/move`, payload);
+        return data;
     },
 };
 
