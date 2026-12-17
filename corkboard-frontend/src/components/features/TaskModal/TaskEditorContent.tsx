@@ -8,6 +8,8 @@ import { useEffect, useState } from "react";
 import tasksApi from "@/api/tasks.ts";
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
 import { useTaskCache } from "@/query/useTasks.ts";
+import { useTaskStore } from "@/store/taskStore.ts";
+import BlockedModal from "@/features/TaskModal/BlockedModal.tsx";
 
 interface TaskEditorContentProps {
     task: TaskType;
@@ -21,6 +23,7 @@ export const TaskEditorContent = ({ task, className }: TaskEditorContentProps) =
     const [draftName, setDraftName] = useState<string | null>(null);
     const taskName = draftName ?? task?.name ?? "";
     const { updateTask } = useTaskCache();
+    const showBlocked = useTaskStore((state) => state.showBlocked);
 
     const handleNameBlur = (value: string) => {
         const trimmed = value.trim();
@@ -71,6 +74,8 @@ export const TaskEditorContent = ({ task, className }: TaskEditorContentProps) =
 
                 <CollaborativeEditor documentId={documentId} user={user} authToken={token} onReadyChange={setIsDocumentReady} />
             </div>
+
+            {showBlocked && <BlockedModal task={task} />}
         </>
     );
 };
