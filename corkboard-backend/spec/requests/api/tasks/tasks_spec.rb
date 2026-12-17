@@ -97,6 +97,16 @@ describe "Tasks", type: :request do
       expect(response.body).to match_json_snapshot("move_status_task_user1_workspace")
     end
 
+    it "move" do
+      # user moved blocking task to other than accepted
+      put "/tasks/#{user1_workspace_task.id}/move", params: { status: "review_pending" }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("move_blocking_task_to_other_user1_workspace")
+
+      # user moved blocking task to accepted
+      put "/tasks/#{user1_workspace_task.id}/move", params: { status: "accepted" }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("move_blocking_task_to_accepted_user1_workspace")
+    end
+
     it "delete" do
       # user can delete task
       delete "/tasks/#{user1_workspace_task.id}", headers: auth_headers(user1)
