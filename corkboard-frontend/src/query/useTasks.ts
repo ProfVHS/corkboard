@@ -1,20 +1,19 @@
 import { useMemo } from "react";
 import { queryOptions, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { TaskStatus, TaskType } from "@/types/ReleaseBoardTypes.ts";
+import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
 import { taskKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCurrentRelease } from "@/query/useReleases.ts";
 import tasksApi from "@/api/tasks.ts";
 import workspacesApi from "@/api/workspaces.ts";
 import type { TaskStateResponse } from "@/types/ResponsesType.ts";
+import { BOARD_COLUMNS, STALE_TIME } from "@/global/utils.ts";
 
 type QueryOpts = { refetchOnMount?: boolean | "always"; staleTime?: number };
 
-const STALE_TIME = 5 * 60 * 1000;
-const COLUMN_ORDER: TaskStatus[] = ["adjustments", "todo", "in_progress", "review_pending", "testing", "accepted"];
 const bySort = (a: TaskType, b: TaskType) => a.position - b.position;
 
-const selectColumns = (tasks: TaskType[]) => COLUMN_ORDER.map((id) => ({ id, tasks: tasks.filter((t) => t.status === id).sort(bySort) }));
+const selectColumns = (tasks: TaskType[]) => BOARD_COLUMNS.map((id) => ({ id, tasks: tasks.filter((t) => t.status === id).sort(bySort) }));
 const selectSorted = (tasks: TaskType[]) => [...tasks].sort(bySort);
 
 const boardQuery = (releaseId?: string) =>

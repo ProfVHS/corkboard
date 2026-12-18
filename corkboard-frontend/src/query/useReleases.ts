@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
 import { releaseKeys } from "./queryKeys.ts";
 import releasesApi from "@/api/releases.ts";
+import { STALE_TIME } from "@/global/utils.ts";
 
 const selectAll = (d: ReleaseType[]) => d;
 const selectCurrent = (d: ReleaseType[]) => d.find((r) => r.current) ?? null;
@@ -16,7 +17,7 @@ const useReleasesQuery = <T>(workspaceId: string | undefined, select: (d: Releas
         queryKey: releaseKeys.list(workspaceId),
         queryFn: () => releasesApi.getAll(workspaceId!),
         enabled: !!workspaceId,
-        staleTime: 5 * 60 * 1000,
+        staleTime: STALE_TIME,
         select,
     });
 };

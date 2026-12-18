@@ -3,13 +3,14 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import type { DocumentType } from "@/types/DocumentType.ts";
 import { documentKeys } from "@/query/queryKeys.ts";
 import documentsApi from "@/api/documents.ts";
+import { STALE_TIME } from "@/global/utils.ts";
 
 export const useDocuments = <T = DocumentType[]>(workspaceId?: string, select?: (d: DocumentType[]) => T) => {
     return useQuery({
         queryKey: documentKeys.list(workspaceId),
         queryFn: () => documentsApi.getAll(workspaceId!),
         enabled: !!workspaceId,
-        staleTime: 5 * 60 * 1000,
+        staleTime: STALE_TIME,
         select,
     });
 };

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User } from "@/context/auth/types.ts";
 import { workspaceKeys } from "./queryKeys.ts";
 import workspacesApi from "@/api/workspaces.ts";
+import { STALE_TIME } from "@/global/utils.ts";
 
 export type CollaboratorsResponse = {
     collaborators: User[];
@@ -18,7 +19,7 @@ const useCollaboratorsQuery = <T>(workspaceId: string | undefined, select: (data
         queryKey: workspaceKeys.collaborators(workspaceId),
         queryFn: () => workspacesApi.getCollaborators(workspaceId!),
         enabled: !!workspaceId,
-        staleTime: 5 * 60 * 1000,
+        staleTime: STALE_TIME,
         select,
     });
 };

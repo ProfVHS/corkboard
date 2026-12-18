@@ -3,12 +3,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { WorkspaceInvitationType } from "@/types/WorkspaceType.ts";
 import { invitationKeys } from "./queryKeys.ts";
 import workspacesApi from "@/api/workspaces.ts";
+import { STALE_TIME } from "@/global/utils.ts";
 
 export const useMyInvitations = () => {
     return useQuery({
         queryKey: invitationKeys.mine(),
         queryFn: () => workspacesApi.getInvitation(),
-        staleTime: 5 * 60 * 1000,
+        staleTime: STALE_TIME,
     });
 };
 

@@ -4,13 +4,14 @@ import type { TagType } from "@/types/TagType.ts";
 import { tagKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import tagsApi from "@/api/tags.ts";
+import { STALE_TIME } from "@/global/utils.ts";
 
 export const useTags = <T = TagType[]>(workspaceId?: string, select?: (d: TagType[]) => T) => {
     return useQuery({
         queryKey: tagKeys.list(workspaceId),
         queryFn: () => tagsApi.getAll(workspaceId!),
         enabled: !!workspaceId,
-        staleTime: 5 * 60 * 1000,
+        staleTime: STALE_TIME,
         select,
     });
 };
