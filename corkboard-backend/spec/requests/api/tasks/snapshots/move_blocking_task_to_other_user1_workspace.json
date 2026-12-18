@@ -1,0 +1,85 @@
+{
+  "board_tasks": [
+    {
+      "id": "ANY",
+      "name": "User1 Task One",
+      "code_name": "UW-01",
+      "status": "review_pending",
+      "priority": null,
+      "position": 0,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [
+        "ANY",
+        "ANY"
+      ],
+      "blocked_by": [],
+      "users": [
+        {
+          "id": "ANY",
+          "username": "User1",
+          "color": "#111111",
+          "avatar_url": null
+        }
+      ]
+    },
+    {
+      "id": "ANY",
+      "name": "User1 Task Two",
+      "code_name": "UW-02",
+      "status": "in_progress",
+      "priority": "medium",
+      "position": 1,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [
+        "ANY"
+      ],
+      "blocked_by": [],
+      "users": [
+        {
+          "id": "ANY",
+          "username": "User1",
+          "color": "#111111",
+          "avatar_url": null
+        }
+      ]
+    },
+    {
+      "id": "ANY",
+      "name": "User1 Blocked Task",
+      "code_name": "UW-07",
+      "status": "accepted",
+      "priority": null,
+      "position": 1,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [],
+      "blocked_by": [
+        {
+          "id": "ANY",
+          "code_name": "UW-01",
+          "code_number": 1,
+          "created_at": "ANY",
+          "name": "User1 Task One",
+          "position": 0,
+          "priority": null,
+          "release_id": "ANY",
+          "status": "review_pending",
+          "updated_at": "ANY",
+          "workspace_id": "ANY",
+          "start_date": null,
+          "due_date": null
+        }
+      ],
+      "users": []
+    }
+  ],
+  "release_id": "ANY"
+}

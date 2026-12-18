@@ -26,7 +26,7 @@ RSpec.shared_context 'task_seed' do
                  users: [], position: 2, status: "backlog")
   end
   let!(:user1_workspace_blocked_task) do
-    Task.create!(name: "User1 Blocked Task", workspace: user1_workspace, release: nil,
+    Task.create!(name: "User1 Blocked Task", workspace: user1_workspace, release: user1_workspace_release,
                  users: [], blocked_by: [user1_workspace_task], position: 1, status: "accepted")
   end
 

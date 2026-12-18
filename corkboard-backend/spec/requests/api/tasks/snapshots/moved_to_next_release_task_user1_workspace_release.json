@@ -23,6 +23,37 @@
           "avatar_url": null
         }
       ]
+    },
+    {
+      "id": "ANY",
+      "name": "User1 Blocked Task",
+      "code_name": "UW-07",
+      "status": "accepted",
+      "priority": null,
+      "position": 1,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [],
+      "blocked_by": [
+        {
+          "id": "ANY",
+          "code_name": "UW-01",
+          "code_number": 1,
+          "created_at": "ANY",
+          "name": "Update Name",
+          "position": 0,
+          "priority": "high",
+          "release_id": "ANY",
+          "status": "todo",
+          "updated_at": "ANY",
+          "workspace_id": "ANY",
+          "start_date": "2022-10-08",
+          "due_date": "2022-10-18"
+        }
+      ],
+      "users": []
     }
   ],
   "release_id": "ANY"

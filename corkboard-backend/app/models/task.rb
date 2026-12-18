@@ -49,6 +49,7 @@ class Task < ApplicationRecord
 
   before_validation :generate_code_name, on: :create
   before_save :clear_release_id_for_backlog
+  after_save :release_blocked_tasks, if: -> { saved_change_to_status? && accepted? }
 
   enum :status, {
     backlog: "backlog",
@@ -123,5 +124,10 @@ class Task < ApplicationRecord
 
     self.code_name = "#{prefix}-#{new_number.to_s.rjust(2, '0')}"
     self.code_number = new_number
+  end
+
+  def release_blocked_tasks
+    @unblocked_task_ids = inverse_blocked_tasks.pluck(:task_id)
+    inverse_blocked_tasks.destroy_all
   end
 end

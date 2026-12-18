@@ -1,0 +1,69 @@
+{
+  "board_tasks": [
+    {
+      "id": "ANY",
+      "name": "User1 Task Two",
+      "code_name": "UW-02",
+      "status": "in_progress",
+      "priority": "medium",
+      "position": 1,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [
+        "ANY"
+      ],
+      "blocked_by": [],
+      "users": [
+        {
+          "id": "ANY",
+          "username": "User1",
+          "color": "#111111",
+          "avatar_url": null
+        }
+      ]
+    },
+    {
+      "id": "ANY",
+      "name": "User1 Blocked Task",
+      "code_name": "UW-07",
+      "status": "accepted",
+      "priority": null,
+      "position": 1,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [],
+      "blocked_by": [],
+      "users": []
+    },
+    {
+      "id": "ANY",
+      "name": "User1 Task One",
+      "code_name": "UW-01",
+      "status": "accepted",
+      "priority": null,
+      "position": 2,
+      "start_date": null,
+      "due_date": null,
+      "release_id": "ANY",
+      "workspace_id": "ANY",
+      "tags": [
+        "ANY",
+        "ANY"
+      ],
+      "blocked_by": [],
+      "users": [
+        {
+          "id": "ANY",
+          "username": "User1",
+          "color": "#111111",
+          "avatar_url": null
+        }
+      ]
+    }
+  ],
+  "release_id": "ANY"
+}
