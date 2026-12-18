@@ -1,4 +1,4 @@
-.navbar-item {
+.item {
   display: flex;
   justify-content: start;
   align-items: center;
@@ -15,21 +15,20 @@
   &:hover {
     background: rgba(255, 255, 255, 0.05);
   }
+}
 
-  &__label {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.active {
+  color: #fff;
+}
 
-    font-size: 12px;
-  }
+.label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
-  &__icon {
-    width: 20px;
-  }
+  font-size: 12px;
+}
 
-  &--active{
-    color: #fff;
-  }
-
+.icon {
+  width: 20px;
 }
