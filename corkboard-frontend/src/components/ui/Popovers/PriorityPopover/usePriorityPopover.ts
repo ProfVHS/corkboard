@@ -1,5 +1,4 @@
-import tasksApi from "@/api/tasks.ts";
-import { useTaskCache } from "@/query/useTasks.ts";
+import { useUpdateTask } from "@/query/useTasks.ts";
 
 interface usePriorityPopoverProps {
     taskId: string;
@@ -7,12 +6,10 @@ interface usePriorityPopoverProps {
 }
 
 const usePriorityPopover = ({ taskId, taskPriority }: usePriorityPopoverProps) => {
-    const { updateTask } = useTaskCache();
+    const { mutate: updateTask } = useUpdateTask();
 
     const handleUpdateTaskStatus = (priority: string) => {
-        tasksApi.update(taskId, { priority: taskPriority === priority ? null : priority }, (response) => {
-            updateTask(taskId, response);
-        });
+        updateTask({ id: taskId, data: { priority: taskPriority === priority ? null : priority } });
     };
 
     return { handleUpdateTaskStatus };

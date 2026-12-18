@@ -4,9 +4,8 @@ import { upperCase } from "lodash";
 import Popover from "@/ui/Popover/Popover.tsx";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCurrentRelease } from "@/query/useReleases.ts";
-import tasksApi from "@/api/tasks.ts";
 import type { TaskStatus } from "@/types/ReleaseBoardTypes.ts";
-import { useTaskCache } from "@/query/useTasks.ts";
+import { useMoveTask } from "@/query/useTasks.ts";
 
 interface TaskStatusPopoverProps {
     taskId: string;
@@ -25,15 +24,12 @@ const statuses = [
 const TaskStatusPopover = ({ taskId, taskStatus }: TaskStatusPopoverProps) => {
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
     const { data: release } = useCurrentRelease(workspaceId);
-    const { setBoardTasks, setBacklogTasks } = useTaskCache();
+    const { mutate: moveTask } = useMoveTask();
 
     const handleUpdateTaskStatus = (value: string) => {
         if (taskStatus === value) return;
 
-        tasksApi.move(taskId, { status: value as TaskStatus, release_id: value === "backlog" ? null : release!.id }, (response) => {
-            if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
-            if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
-        });
+        moveTask({ id: taskId, data: { status: value as TaskStatus, release_id: value === "backlog" ? null : release!.id } });
     };
 
     return (

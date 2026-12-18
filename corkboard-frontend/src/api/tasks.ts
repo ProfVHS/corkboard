@@ -8,60 +8,45 @@ const tasksApi = {
         const { data } = await api.get<TaskType[]>(`/tasks`, { params: { release_id: releaseId } });
         return data;
     },
-    create: (data: Partial<TaskType>, onSuccess: (response: TaskType) => void, onError?: (error: unknown) => void) => {
-        api.post(`/tasks`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    create: async (payload: Partial<TaskType>) => {
+        const { data } = await api.post<TaskType>(`/tasks`, payload);
+        return data;
     },
-    update: (
-        taskId: string,
-        data: Partial<TaskType & { user_id: string | null }>,
-        onSuccess: (response: TaskType) => void,
-        onError?: (error: unknown) => void,
-    ) => {
-        api.put(`/tasks/${taskId}`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    update: async (taskId: string, payload: Partial<TaskType & { user_id: string | null }>) => {
+        const { data } = await api.put<TaskType>(`/tasks/${taskId}`, payload);
+        return data;
     },
-    delete: (taskId: string, onSuccess: (response: TaskStateResponse) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/tasks/${taskId}`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    delete: async (taskId: string) => {
+        const { data } = await api.delete<TaskStateResponse>(`/tasks/${taskId}`);
+        return data;
     },
-    move: (taskId: string, data: Partial<TaskType>, onSuccess: (response: TaskStateResponse) => void, onError?: (error: unknown) => void) => {
-        api.put(`/tasks/${taskId}/move`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    move: async (taskId: string, payload: Partial<TaskType>) => {
+        const { data } = await api.put<TaskStateResponse>(`/tasks/${taskId}/move`, payload);
+        return data;
     },
-    moveToNextRelease: (taskId: string, open_release_id: string, onSuccess: (response: TaskStateResponse) => void, onError?: (error: unknown) => void) => {
-        api.put(`/tasks/${taskId}/move_to_next_release`, { open_release_id })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    moveToNextRelease: async (taskId: string, openReleaseId: string) => {
+        const { data } = await api.put<TaskStateResponse>(`/tasks/${taskId}/move_to_next_release`, { open_release_id: openReleaseId });
+        return data;
     },
-    getDocument: (taskId: string, onSuccess: (response: DocumentType) => void, onError?: (error: unknown) => void) => {
-        api.get(`/tasks/${taskId}/document`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getDocument: async (taskId: string) => {
+        const { data } = await api.get<DocumentType>(`/tasks/${taskId}/document`);
+        return data;
     },
-    block: (taskId: string, blocked_by_ids: string[], onSuccess: (response: TaskType) => void, onError?: (error: unknown) => void) => {
-        api.put(`/tasks/${taskId}/block`, { blocked_by_ids })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    block: async (taskId: string, blockedByIds: string[]) => {
+        const { data } = await api.put<TaskType>(`/tasks/${taskId}/block`, { blocked_by_ids: blockedByIds });
+        return data;
     },
-    unblock: (taskId: string, blocked_by_ids: string[], onSuccess: (response: TaskType) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/tasks/${taskId}/unblock`, { params: { blocked_by_ids } })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    unblock: async (taskId: string, blockedByIds: string[]) => {
+        const { data } = await api.delete<TaskType>(`/tasks/${taskId}/unblock`, { params: { blocked_by_ids: blockedByIds } });
+        return data;
     },
-    assign: (taskId: string, user_id: string, onSuccess: (response: TaskType) => void, onError?: (error: unknown) => void) => {
-        api.post(`/tasks/${taskId}/assign`, { user_id })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    assign: async (taskId: string, userId: string) => {
+        const { data } = await api.post<TaskType>(`/tasks/${taskId}/assign`, { user_id: userId });
+        return data;
     },
-    unassign: (taskId: string, user_id: string, onSuccess: (response: TaskType) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/tasks/${taskId}/unassign`, { params: { user_id } })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    unassign: async (taskId: string, userId: string) => {
+        const { data } = await api.delete<TaskType>(`/tasks/${taskId}/unassign`, { params: { user_id: userId } });
+        return data;
     },
 };
 

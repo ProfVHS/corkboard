@@ -1,11 +1,12 @@
 import { useMemo } from "react";
-import { queryOptions, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TaskStatus, TaskType } from "@/types/ReleaseBoardTypes.ts";
 import { taskKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCurrentRelease } from "@/query/useReleases.ts";
 import tasksApi from "@/api/tasks.ts";
 import workspacesApi from "@/api/workspaces.ts";
+import type { TaskStateResponse } from "@/types/ResponsesType.ts";
 
 type QueryOpts = { refetchOnMount?: boolean | "always"; staleTime?: number };
 
@@ -152,5 +153,102 @@ export const useAllTasks = () => {
             for (const r of results) r.data?.forEach((t) => map.set(t.id, t)); // deduplikacja po id
             return { tasks: [...map.values()], isLoading: results.some((r) => r.isLoading) };
         },
+    });
+};
+
+export const useTaskDocument = (taskId?: string) =>
+    useQuery({
+        queryKey: taskKeys.document(taskId),
+        queryFn: () => tasksApi.getDocument(taskId!),
+        enabled: !!taskId,
+    });
+
+export const useCreateTask = () => {
+    const cache = useTaskCache();
+
+    return useMutation({
+        mutationFn: (data: Partial<TaskType>) => tasksApi.create(data),
+        onSuccess: (task) => cache.addTask(task),
+    });
+};
+
+export const useUpdateTask = () => {
+    const cache = useTaskCache();
+
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: Partial<TaskType & { user_id: string | null }> }) => tasksApi.update(id, data),
+        onSuccess: (task) => cache.updateTask(task.id, task),
+    });
+};
+
+export const useBlockTask = () => {
+    const cache = useTaskCache();
+
+    return useMutation({
+        mutationFn: ({ id, blockedByIds }: { id: string; blockedByIds: string[] }) => tasksApi.block(id, blockedByIds),
+        onSuccess: (task) => cache.updateTask(task.id, task),
+    });
+};
+
+export const useUnblockTask = () => {
+    const cache = useTaskCache();
+
+    return useMutation({
+        mutationFn: ({ id, blockedByIds }: { id: string; blockedByIds: string[] }) => tasksApi.unblock(id, blockedByIds),
+        onSuccess: (task) => cache.updateTask(task.id, task),
+    });
+};
+
+export const useAssignUser = () => {
+    const cache = useTaskCache();
+
+    return useMutation({
+        mutationFn: ({ taskId, userId }: { taskId: string; userId: string }) => tasksApi.assign(taskId, userId),
+        onSuccess: (task) => cache.updateTask(task.id, task),
+    });
+};
+
+export const useUnassignUser = () => {
+    const cache = useTaskCache();
+
+    return useMutation({
+        mutationFn: ({ taskId, userId }: { taskId: string; userId: string }) => tasksApi.unassign(taskId, userId),
+        onSuccess: (task) => cache.updateTask(task.id, task),
+    });
+};
+
+const useApplyTaskState = () => {
+    const cache = useTaskCache();
+
+    return (response: TaskStateResponse) => {
+        if (response.board_tasks) cache.setBoardTasks(response.board_tasks, response.release_id);
+        if (response.backlog_tasks) cache.setBacklogTasks(response.backlog_tasks);
+    };
+};
+
+export const useDeleteTask = () => {
+    const applyState = useApplyTaskState();
+
+    return useMutation({
+        mutationFn: (taskId: string) => tasksApi.delete(taskId),
+        onSuccess: applyState,
+    });
+};
+
+export const useMoveTask = () => {
+    const applyState = useApplyTaskState();
+
+    return useMutation({
+        mutationFn: ({ id, data }: { id: string; data: Partial<TaskType> }) => tasksApi.move(id, data),
+        onSuccess: applyState,
+    });
+};
+
+export const useMoveTaskToNextRelease = () => {
+    const applyState = useApplyTaskState();
+
+    return useMutation({
+        mutationFn: ({ id, openReleaseId }: { id: string; openReleaseId: string }) => tasksApi.moveToNextRelease(id, openReleaseId),
+        onSuccess: applyState,
     });
 };

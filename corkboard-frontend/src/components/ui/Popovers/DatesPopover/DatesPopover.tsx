@@ -7,9 +7,8 @@ import { Input } from "@/ui/Input/Input.tsx";
 import { DayPicker, type DateRange } from "react-day-picker";
 import { useMemo, useState } from "react";
 import { format, isSameYear, isSameDay, parse, isValid, startOfDay, differenceInCalendarDays } from "date-fns";
-import tasksApi from "@/api/tasks.ts";
 import { Button } from "@/ui/Button/Button.tsx";
-import { useTaskCache } from "@/query/useTasks.ts";
+import { useUpdateTask } from "@/query/useTasks.ts";
 
 const formatDate = (date?: Date | null): string => {
     if (!date) return "";
@@ -55,15 +54,12 @@ const DatesPopover = ({ taskId, taskStartDate, taskDueDate }: DatesPopoverProps)
     const [draft, setDraft] = useState<{ key: Field; text: string } | null>(null);
     const [month, setMonth] = useState<Date>(toDate(taskStartDate) ?? new Date());
     const [activeField, setActiveField] = useState<Field | null>(null);
-    const { updateTask } = useTaskCache();
+    const { mutate: updateTask } = useUpdateTask();
 
     const applyRange = (next: DateRange | undefined) => {
         const changes = { start_date: toApi(next?.from), due_date: toApi(next?.to) };
-
         setDraft(null);
-        tasksApi.update(taskId, changes, (response) => {
-            updateTask(taskId, response);
-        });
+        updateTask({ id: taskId, data: changes });
     };
 
     const handleDayClick = (day: Date) => {

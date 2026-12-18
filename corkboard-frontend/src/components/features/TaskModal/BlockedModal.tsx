@@ -4,7 +4,7 @@ import { Button } from "@/ui/Button/Button.tsx";
 import { useTaskStore } from "@/store/taskStore.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
-import tasksApi from "@/api/tasks.ts";
+import { useBlockTask, useUnblockTask } from "@/query/useTasks.ts";
 
 interface BlockedModalProps {
     task: TaskType;
@@ -15,17 +15,15 @@ const BlockedModal = ({ task }: BlockedModalProps) => {
     const setTaskId = useTaskStore((state) => state.setTaskId);
     const setShowBlocked = useTaskStore((state) => state.setShowBlocked);
     const workspace = useWorkspaceStore((state) => state.workspace);
+    const { mutate: unblockTask } = useUnblockTask();
+    const { mutate: blockTask } = useBlockTask();
 
     const handleUnblock = (blocker: TaskType) => {
-        tasksApi.unblock(task.id, [blocker.id], () => {});
+        unblockTask({ id: task.id, blockedByIds: [blocker.id] });
     };
 
     const handleUnblockAll = () => {
-        tasksApi.unblock(
-            task.id,
-            task.blocked_by.flatMap((b) => b.id),
-            () => {},
-        );
+        blockTask({ id: task.id, blockedByIds: task.blocked_by.flatMap((b) => b.id) });
     };
 
     return (

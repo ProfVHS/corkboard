@@ -39,3 +39,5 @@ export const reverseColor = (color: string) => {
 };
 
 export const BOARD_COLUMNS: TaskStatus[] = ["todo", "in_progress", "review_pending", "testing", "adjustments", "accepted"];
+
+export const STALE_TIME = 5 * 60 * 1000;

@@ -13,6 +13,7 @@ export const releaseKeys = {
 export const taskKeys = {
     board: (releaseId?: string) => ["releases", releaseId, "tasks"] as const,
     backlog: (workspaceId?: string) => ["workspaces", workspaceId, "backlog"] as const,
+    document: (taskId?: string) => ["tasks", taskId, "document"] as const,
 };
 
 export const tagKeys = {

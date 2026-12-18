@@ -5,8 +5,7 @@ import type { User } from "@/context/auth/types.ts";
 import Popover from "@/ui/Popover/Popover.tsx";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCollaborators } from "@/query/useCollaborators.ts";
-import { useTaskCache } from "@/query/useTasks.ts";
-import tasksApi from "@/api/tasks.ts";
+import { useAssignUser, useUnassignUser } from "@/query/useTasks.ts";
 
 interface UserSelectProps {
     taskId: string;
@@ -18,18 +17,15 @@ const UserPopover = ({ taskId, taskUsers, variant = "task" }: UserSelectProps) =
     const workspace = useWorkspaceStore((state) => state.workspace);
     const { data: users = [] } = useCollaborators(workspace?.id);
     const assignedIds = new Set(taskUsers.map((u) => u.id));
-    const { updateTask } = useTaskCache();
+    const { mutate: assignTask } = useAssignUser();
+    const { mutate: unassignTask } = useUnassignUser();
 
     const handleAssignUserToTask = (user: User) => {
-        tasksApi.assign(taskId, user.id, (response) => {
-            updateTask(taskId, response);
-        });
+        assignTask({ taskId, userId: user.id });
     };
 
     const handleUnassignUserFromTask = (user: User) => {
-        tasksApi.unassign(taskId, user.id, (response) => {
-            updateTask(taskId, response);
-        });
+        unassignTask({ taskId, userId: user.id });
     };
 
     const handleToggleUser = (user: User) => {

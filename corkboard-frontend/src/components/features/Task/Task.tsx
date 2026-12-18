@@ -10,7 +10,6 @@ import { Icon } from "@/ui/Icons/Icon.tsx";
 import UserPopover from "@/ui/Popovers/UserPopover/UserPopover.tsx";
 import { useAuth } from "@/context/auth/useAuth.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
-import tasksApi from "@/api/tasks.ts";
 import { useCurrentRelease, useNextRelease } from "@/query/useReleases.ts";
 import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
 import { useTaskTags } from "@/query/useTags.ts";
@@ -20,7 +19,7 @@ import TagList from "@/features/Task/TagList.tsx";
 import Modal from "@/ui/Modal/Modal.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
 import DependencySelect from "@/features/Task/Select.tsx";
-import { useTaskCache } from "@/query/useTasks.ts";
+import { useBlockTask, useDeleteTask, useMoveTask, useMoveTaskToNextRelease, useUnblockTask, useUpdateTask } from "@/query/useTasks.ts";
 
 type TaskProps = {
     task: TaskType;
@@ -47,12 +46,17 @@ export const Task = memo(({ task }: TaskProps) => {
     const setTaskId = useTaskStore((state) => state.setTaskId);
 
     const workspace = useWorkspaceStore((state) => state.workspace);
+    const activeReleaseId = useWorkspaceStore((state) => state.activeReleaseId);
+    const [dependencyIds, setDependencyIds] = useState<string[]>([]);
     const { data: currentRelease } = useCurrentRelease(workspace?.id);
     const { data: nextRelease } = useNextRelease(workspace?.id);
     const { data: tags = [] } = useTaskTags(task.tags);
-    const { updateTask, setBoardTasks, setBacklogTasks } = useTaskCache();
-    const [dependencyIds, setDependencyIds] = useState<string[]>([]);
-    const activeReleaseId = useWorkspaceStore((state) => state.activeReleaseId);
+    const { mutate: updateTask } = useUpdateTask();
+    const { mutate: blockTask } = useBlockTask();
+    const { mutate: unblockTask } = useUnblockTask();
+    const { mutate: moveTask } = useMoveTask();
+    const { mutate: moveTaskToNextRelease } = useMoveTaskToNextRelease();
+    const { mutate: deleteTask } = useDeleteTask();
 
     commitRef.current = () => {
         const name = (getValues("name") ?? "").trim();
@@ -63,10 +67,7 @@ export const Task = memo(({ task }: TaskProps) => {
             return;
         }
 
-        tasksApi.update(taskId, { name }, (response) => {
-            setIsEditing(false);
-            updateTask(taskId, response);
-        });
+        updateTask({ id: taskId, data: { name } }, { onSuccess: () => setIsEditing(false) });
     };
 
     const handleBlockTask = () => {
@@ -80,14 +81,17 @@ export const Task = memo(({ task }: TaskProps) => {
             return;
         }
 
-        let pending = (toAdd.length > 0 ? 1 : 0) + (toRemove.length > 0 ? 1 : 0);
-        const done = () => {
-            pending -= 1;
-            if (pending === 0) setShowBlockModal(false);
-        };
+        // let pending = (toAdd.length > 0 ? 1 : 0) + (toRemove.length > 0 ? 1 : 0);
+        // const done = () => {
+        //     pending -= 1;
+        //     if (pending === 0) setShowBlockModal(false);
+        // };
 
-        if (toAdd.length > 0) tasksApi.block(taskId, toAdd, done);
-        if (toRemove.length > 0) tasksApi.unblock(taskId, toRemove, done);
+        // if (toAdd.length > 0) tasksApi.block(taskId, toAdd, done);
+        // if (toRemove.length > 0) tasksApi.unblock(taskId, toRemove, done);
+
+        if (toAdd.length > 0) blockTask({ id: taskId, blockedByIds: toAdd }, { onSuccess: () => setShowBlockModal(false) });
+        if (toRemove.length > 0) unblockTask({ id: taskId, blockedByIds: toRemove }, { onSuccess: () => setShowBlockModal(false) });
     };
 
     useEffect(() => {
@@ -152,32 +156,20 @@ export const Task = memo(({ task }: TaskProps) => {
                         type: "button",
                         label: "Move To Current Release",
                         icon: "boxArrowUp",
-                        onClick: () =>
-                            tasksApi.move(taskId, { status: "todo", release_id: currentRelease.id }, (response) => {
-                                if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
-                                if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
-                            }),
+                        onClick: () => moveTask({ id: task.id, data: { status: "todo", release_id: currentRelease.id } }),
                     },
                 nextRelease &&
                     (activeReleaseId !== nextRelease.id || task.status === "backlog") && {
                         type: "button",
                         label: "Move To Next Release",
                         icon: "boxArrowUp",
-                        onClick: () =>
-                            tasksApi.moveToNextRelease(taskId, activeReleaseId!, (response) => {
-                                if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
-                                if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
-                            }),
+                        onClick: () => moveTaskToNextRelease({ id: task.id, openReleaseId: activeReleaseId! }),
                     },
                 task.status !== "backlog" && {
                     type: "button",
                     label: "Move To Backlog",
                     icon: "boxArrowDown",
-                    onClick: () =>
-                        tasksApi.move(taskId, { status: "backlog", release_id: null }, (response) => {
-                            if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
-                            if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
-                        }),
+                    onClick: () => moveTask({ id: task.id, data: { status: "backlog", release_id: null } }),
                 },
                 { type: "hr" },
                 {
@@ -185,14 +177,23 @@ export const Task = memo(({ task }: TaskProps) => {
                     label: "Delete",
                     color: "red",
                     icon: "trash",
-                    onClick: () =>
-                        tasksApi.delete(taskId, (response) => {
-                            if (response.board_tasks) setBoardTasks(response.board_tasks);
-                            if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
-                        }),
+                    onClick: () => deleteTask(task.id),
                 },
             ].filter(Boolean) as ContextMenuItem[],
-        [task.blocked_by, task.status, currentRelease, nextRelease, setTaskId, taskId, setIsOpen, setBoardTasks, setBacklogTasks, activeReleaseId],
+        [
+            task.blocked_by,
+            task.status,
+            task.id,
+            currentRelease,
+            nextRelease,
+            activeReleaseId,
+            setTaskId,
+            taskId,
+            setIsOpen,
+            moveTask,
+            moveTaskToNextRelease,
+            deleteTask,
+        ],
     );
 
     return (

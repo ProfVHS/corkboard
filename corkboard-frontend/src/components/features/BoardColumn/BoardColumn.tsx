@@ -6,10 +6,9 @@ import { type Dispatch, Fragment, memo, type SetStateAction, useEffect, useRef, 
 import { TaskForm } from "../TaskForm/TaskForm.tsx";
 import { Task } from "../Task/Task.tsx";
 import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
-import tasksApi from "@/api/tasks.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import type { TaskStatus, TaskType } from "@/types/ReleaseBoardTypes.ts";
-import { useTaskCache } from "@/query/useTasks.ts";
+import { useCreateTask, useMoveTask, useTaskCache } from "@/query/useTasks.ts";
 
 type BoardColumnProps = {
     columnId: TaskStatus;
@@ -28,15 +27,15 @@ export const BoardColumn = memo(({ columnId, releaseId, tasks, isCreateTaskOpen,
     const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
 
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
-    const { addTask, refetch, setBoardTasks, setBacklogTasks } = useTaskCache();
+    const { refetch } = useTaskCache();
+    const { mutate: createTask } = useCreateTask();
+    const { mutate: moveTask } = useMoveTask();
 
     const handleTaskAdd = (name: string) => {
         const trimmedName = name.trim();
 
         if (trimmedName && workspaceId) {
-            tasksApi.create({ name: trimmedName, workspace_id: workspaceId, release_id: releaseId, status: columnId as TaskStatus }, (response) => {
-                addTask(response);
-            });
+            createTask({ name: trimmedName, workspace_id: workspaceId, release_id: releaseId, status: columnId as TaskStatus });
         }
 
         setIsCreateTaskOpen(false);
@@ -83,10 +82,7 @@ export const BoardColumn = memo(({ columnId, releaseId, tasks, isCreateTaskOpen,
                 const diffColumn = fromStatus !== columnId;
                 const payload = diffColumn ? { status: columnId, position: index, release_id: releaseId } : { position: index };
 
-                tasksApi.move(taskId, payload, (response) => {
-                    if (response.board_tasks) setBoardTasks(response.board_tasks, response.release_id);
-                    if (response.backlog_tasks) setBacklogTasks(response.backlog_tasks);
-                });
+                moveTask({ id: taskId, data: payload });
             },
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
