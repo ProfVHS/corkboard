@@ -3,7 +3,6 @@ import SettingsSection from "@/features/Settings/SettingsSection.tsx";
 import { useAuth } from "@/context/auth/useAuth.ts";
 import Loading from "@/ui/Loading/Loading.tsx";
 import Switch from "@/ui/Switch/Switch.tsx";
-import usersApi from "@/api/users.ts";
 import { Button } from "@/ui/Button/Button.tsx";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +18,7 @@ import { api } from "@/api/api.ts";
 import { AvatarUpload } from "@/features/AvatarUpload/AvatarUpload.tsx";
 import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
 import { useLogout } from "@/query/useSession.ts";
+import { useDeleteUser, useUpdatePreferences, useUpdateUser } from "@/query/useUsers.ts";
 
 const UserProfile = () => {
     const { user, loading, setUser } = useAuth();
@@ -30,31 +30,26 @@ const UserProfile = () => {
     const [username, setUsername] = useState<string>(user ? user.username : "");
     const [avatar, setAvatar] = useState<string | null>(null);
     const { mutate: logout } = useLogout();
+    const { mutate: updateUser } = useUpdateUser();
+    const { mutate: updatePreferences } = useUpdatePreferences();
+    const { mutate: deleteUser } = useDeleteUser();
 
     const handleChangeUsername = (value: string) => {
         if (!user || user.username === value) return;
 
-        usersApi.update(user.id, { username: value }, (response) => {
-            setUser(response);
-        });
+        updateUser({ id: user.id, data: { username: value } });
     };
 
     const handleChangeTaskDisplay = (value: TaskDisplayType) => {
-        usersApi.updatePreferences({ task_display: value }, (response) => {
-            setUser(response);
-        });
+        updatePreferences({ task_display: value });
     };
 
     const handleChangeShowBoardTags = (value: boolean) => {
-        usersApi.updatePreferences({ show_board_tags: value }, (response) => {
-            setUser(response);
-        });
+        updatePreferences({ show_board_tags: value });
     };
 
     const handleChangeSpellcheck = (value: boolean) => {
-        usersApi.updatePreferences({ spellcheck: value }, (response) => {
-            setUser(response);
-        });
+        updatePreferences({ spellcheck: value });
     };
 
     const handleLogout = () => {
@@ -71,11 +66,13 @@ const UserProfile = () => {
     const handleDelete = () => {
         if (!user) return;
 
-        usersApi.delete(user.id, (response) => {
-            localStorage.setItem("token", "");
-            navigate("/");
-            resetWorkspaceStore();
-            toast.success(response.message);
+        deleteUser(user.id, {
+            onSuccess: (response) => {
+                localStorage.setItem("token", "");
+                navigate("/");
+                resetWorkspaceStore();
+                toast.success(response.message);
+            },
         });
     };
 
@@ -106,17 +103,13 @@ const UserProfile = () => {
     const handleAvatarClear = () => {
         if (!user) return;
 
-        usersApi.update(user.id, { remove_avatar: true }, (response) => {
-            setUser(response);
-        });
+        updateUser({ id: user.id, data: { remove_avatar: true } });
     };
 
     const handleAvatarColorChange = (color: string) => {
         if (!user || user.color === color) return;
 
-        usersApi.update(user.id, { color: color }, (response) => {
-            setUser(response);
-        });
+        updateUser({ id: user.id, data: { color: color } });
     };
 
     return (

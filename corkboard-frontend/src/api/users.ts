@@ -3,40 +3,32 @@ import type { UserPreferences, UserSettings } from "@/context/auth/types.ts";
 import type { MeResponse, MessageResponse } from "@/types/ResponsesType.ts";
 
 const usersApi = {
-    getAll: (onSuccess: (response: UserSettings[]) => void, onError?: (error: unknown) => void) => {
-        api.get(`/users`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getAll: async () => {
+        const { data } = await api.get<UserSettings[]>(`/users`);
+        return data;
     },
-    get: (userId: string, onSuccess: (response: UserSettings) => void, onError?: (error: unknown) => void) => {
-        api.get(`/users/${userId}`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    get: async (userId: string) => {
+        const { data } = await api.get<UserSettings>(`/users/${userId}`);
+        return data;
     },
-    update: (
+    update: async (
         userId: string,
-        data: { username?: string; password?: string; password_confirmation?: string; last_workspace_id?: string; color?: string; remove_avatar?: boolean },
-        onSuccess: (response: UserSettings) => void,
-        onError?: (error: unknown) => void,
+        payload: { username?: string; password?: string; password_confirmation?: string; last_workspace_id?: string; color?: string; remove_avatar?: boolean },
     ) => {
-        api.put(`/users/${userId}`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+        const { data } = await api.put<UserSettings>(`/users/${userId}`, payload);
+        return data;
     },
-    delete: (userId: string, onSuccess: (response: MessageResponse) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/users/${userId}`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    delete: async (userId: string) => {
+        const { data } = await api.delete<MessageResponse>(`/users/${userId}`);
+        return data;
     },
-    me: (onSuccess: (response: MeResponse) => void, onError?: (error: unknown) => void) => {
-        api.get(`/users/me`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    me: async () => {
+        const { data } = await api.get<MeResponse>(`/users/me`);
+        return data;
     },
-    updatePreferences: (data: Partial<UserPreferences>, onSuccess: (response: UserSettings) => void, onError?: (error: unknown) => void) => {
-        api.put(`/user_preferences`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    updatePreferences: async (payload: Partial<UserPreferences>) => {
+        const { data } = await api.put<UserSettings>(`/user_preferences`, payload);
+        return data;
     },
 };
 

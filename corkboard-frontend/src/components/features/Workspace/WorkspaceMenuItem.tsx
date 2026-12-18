@@ -4,8 +4,8 @@ import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useWorkspaceMenuStore } from "@/store/workspaceMenuStore.ts";
 import usersApi from "@/api/users.ts";
 import { useAuth } from "@/context/auth/useAuth.ts";
-import type { WorkspaceType } from "../../../types/WorkspaceType.ts";
-import { WorkspaceAvatar } from "../../ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
+import type { WorkspaceType } from "@/types/WorkspaceType.ts";
+import { WorkspaceAvatar } from "@/ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
 
 type WorkspaceMenuItemProps = {
     workspace: WorkspaceType;
@@ -23,7 +23,7 @@ export const WorkspaceMenuItem = ({ workspace }: WorkspaceMenuItemProps) => {
         if (!user) return;
 
         localStorage.setItem("workspace_id", id.toString());
-        usersApi.update(user.id, { last_workspace_id: id }, () => {})
+        usersApi.update(user.id, { last_workspace_id: id });
         setWorkspace(workspace);
         setMenuOpen(false);
         navigate(`/workspaces/${id}/current_release`);

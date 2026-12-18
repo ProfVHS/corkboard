@@ -2,6 +2,12 @@ export const workspaceKeys = {
     collaborators: (workspaceId?: string) => ["workspaces", workspaceId, "collaborators"] as const,
 };
 
+export const userKeys = {
+    list: () => ["users", "list"] as const,
+    detail: (userId?: string) => ["users", "detail", userId] as const,
+    me: () => ["users", "me"] as const,
+};
+
 export const invitationKeys = {
     mine: () => ["invitations", "mine"] as const,
 };
