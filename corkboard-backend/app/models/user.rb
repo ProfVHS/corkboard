@@ -55,7 +55,7 @@ class User < ApplicationRecord
   after_create :create_workspace
   after_create :create_preference
 
-  before_save :defaults
+  before_validation :defaults
 
   attribute :remove_avatar, :boolean, default: false
   after_save :purge_avatar, if: :remove_avatar

@@ -20,9 +20,12 @@ const SuperAdminUsers = () => {
     const { mutate: getUsers } = useGetUsers();
 
     const handleUserDelete = () => {
-        deleteUser(user!.id, {
+        if (!user) return;
+
+        deleteUser(user.id, {
             onSuccess: (response) => {
                 setUser(null);
+                setUsers((prev) => prev.filter((u) => u.id !== user.id));
                 toast.success(response.message);
             },
         });
