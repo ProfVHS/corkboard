@@ -12,44 +12,33 @@ import type {
 } from "@/types/ResponsesType.ts";
 
 const workspacesApi = {
-    getAll: (onSuccess: (response: WorkspaceType[]) => void, onError?: (error: unknown) => void) => {
-        api.get(`/workspaces`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getAll: async () => {
+        const { data } = await api.get<WorkspaceType[]>(`/workspaces`);
+        return data;
     },
-    create: (data: Partial<WorkspaceType>, onSuccess: (response: WorkspaceType) => void, onError?: (error: unknown) => void) => {
-        api.post(`/workspaces`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    get: async (workspaceId: string) => {
+        const { data } = await api.get<WorkspaceType>(`/workspaces/${workspaceId}`);
+        return data;
     },
-    get: (workspaceId: string, onSuccess: (response: WorkspaceType) => void, onError?: (error: unknown) => void) => {
-        api.get(`/workspaces/${workspaceId}`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    create: async (payload: Partial<WorkspaceType>) => {
+        const { data } = await api.post<WorkspaceType>(`/workspaces`, payload);
+        return data;
     },
-    update: (
-        workspaceId: string,
-        data: Partial<WorkspaceType> & { remove_logo?: boolean },
-        onSuccess: (response: WorkspaceType) => void,
-        onError?: (error: unknown) => void,
-    ) => {
-        api.put(`/workspaces/${workspaceId}`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    update: async (workspaceId: string, payload: Partial<WorkspaceType> & { remove_logo?: boolean }) => {
+        const { data } = await api.put<WorkspaceType>(`/workspaces/${workspaceId}`, payload);
+        return data;
     },
-    delete: (workspaceId: string, onSuccess: (response: MessageResponse) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/workspaces/${workspaceId}`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    delete: async (workspaceId: string) => {
+        const { data } = await api.delete<MessageResponse>(`/workspaces/${workspaceId}`);
+        return data;
     },
     getCollaborators: async (workspaceId: string) => {
         const { data } = await api.get<CollaboratorsResponse>(`/workspaces/${workspaceId}/collaborators`);
         return data;
     },
-    inviteUser: (workspaceId: string, data: { username: string }, onSuccess: (response: InviteUserResponse) => void, onError?: (error: unknown) => void) => {
-        api.post(`/workspaces/${workspaceId}/invite_user`, data)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    inviteUser: async (workspaceId: string, payload: { username: string }) => {
+        const { data } = await api.post<InviteUserResponse>(`/workspaces/${workspaceId}/invite_user`, payload);
+        return data;
     },
     getInvitation: async () => {
         const { data } = await api.get<WorkspaceInvitationType[]>(`/workspaces/invitation`);
@@ -59,55 +48,33 @@ const workspacesApi = {
         const { data } = await api.get<TaskType[]>(`/workspaces/${workspaceId}/backlog`);
         return data;
     },
-    acceptInvitation: (workspaceId: string, onSuccess: (response: AcceptUserInvitationResponse) => void, onError?: (error: unknown) => void) => {
-        api.post(`/workspaces/${workspaceId}/accept_invitation`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    acceptInvitation: async (workspaceId: string) => {
+        const { data } = await api.post<AcceptUserInvitationResponse>(`/workspaces/${workspaceId}/accept_invitation`);
+        return data;
     },
-    declineInvitation: (workspaceId: string, data: { name: string }, onSuccess: (response: MessageResponse) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/workspaces/${workspaceId}/decline_invitation`, { data })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    declineInvitation: async (workspaceId: string, payload: { name: string }) => {
+        const { data } = await api.delete<MessageResponse>(`/workspaces/${workspaceId}/decline_invitation`, { data: payload });
+        return data;
     },
-    cancelInvitation: (
-        workspaceId: string,
-        data: { invited_user_id: string },
-        onSuccess: (response: MessageResponse) => void,
-        onError?: (error: unknown) => void,
-    ) => {
-        api.delete(`/workspaces/${workspaceId}/cancel_invitation`, { data })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    cancelInvitation: async (workspaceId: string, payload: { invited_user_id: string }) => {
+        const { data } = await api.delete<MessageResponse>(`/workspaces/${workspaceId}/cancel_invitation`, { data: payload });
+        return data;
     },
-    deleteUser: (
-        workspaceId: string,
-        data: { user_id: string; username: string },
-        onSuccess: (response: MessageResponse) => void,
-        onError?: (error: unknown) => void,
-    ) => {
-        api.delete(`/workspaces/${workspaceId}/delete_user`, { data })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    deleteUser: async (workspaceId: string, payload: { user_id: string; username: string }) => {
+        const { data } = await api.delete<MessageResponse>(`/workspaces/${workspaceId}/delete_user`, { data: payload });
+        return data;
     },
-    leave: (workspaceId: string, onSuccess: (response: LeaveWorkspaceResponse) => void, onError?: (error: unknown) => void) => {
-        api.delete(`/workspaces/${workspaceId}/leave`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    leave: async (workspaceId: string) => {
+        const { data } = await api.delete<LeaveWorkspaceResponse>(`/workspaces/${workspaceId}/leave`);
+        return data;
     },
-    getCurrentRelease: (workspaceId: string, onSuccess: (response: ReleaseType | null) => void, onError?: (error: unknown) => void) => {
-        api.get(`/workspaces/${workspaceId}/current_release`)
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    getCurrentRelease: async (workspaceId: string) => {
+        const { data } = await api.get<ReleaseType | null>(`/workspaces/${workspaceId}/current_release`);
+        return data;
     },
-    completeRelease: (
-        workspaceId: string,
-        tasks_action: NotAcceptedTasksAction,
-        onSuccess: (response: ReleaseType[]) => void,
-        onError?: (error: unknown) => void,
-    ) => {
-        api.post(`/workspaces/${workspaceId}/complete_release`, { tasks_action })
-            .then((response) => onSuccess(response.data))
-            .catch(onError);
+    completeRelease: async (workspaceId: string, tasksAction: NotAcceptedTasksAction) => {
+        const { data } = await api.post<ReleaseType[]>(`/workspaces/${workspaceId}/complete_release`, { tasks_action: tasksAction });
+        return data;
     },
 };
 

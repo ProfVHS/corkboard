@@ -11,18 +11,18 @@ import { useWorkspaceMenuStore } from "@/store/workspaceMenuStore.ts";
 import { UserNotifications } from "../UserNotifications/UserNotifications.tsx";
 import ProfilePopover from "@/ui/Popovers/ProfilePopover/ProfilePopover.tsx";
 import CreateModal from "@/ui/Modals/CreateModal.tsx";
-import workspacesApi from "@/api/workspaces.ts";
 
 export const Navbar = () => {
     const { user } = useAuth();
-    const [workspaces, setWorkspaces] = useState<WorkspaceType[]>([]);
     const [showWorkspaceForm, setShowWorkspaceForm] = useState<boolean>(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const workspaceRef = useRef<HTMLDivElement>(null);
     const profileRef = useRef<HTMLDivElement>(null);
     const userModalRef = useRef<HTMLDivElement>(null);
     const workspace = useWorkspaceStore((state) => state.workspace);
-    const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
+    const workspaces = useWorkspaceStore((state) => state.workspaces);
+    const fetchWorkspaces = useWorkspaceStore((state) => state.fetchWorkspaces);
+    const createWorkspace = useWorkspaceStore((state) => state.createWorkspace);
     const isMenuOpen = useWorkspaceMenuStore((store) => store.isOpen);
     const setMenuOpen = useWorkspaceMenuStore((store) => store.setOpen);
     const isActiveDocumentLink = location.pathname.startsWith(`/workspaces/${workspace?.id}/documents/`);
@@ -34,9 +34,8 @@ export const Navbar = () => {
         setShowWorkspaceForm(true);
     };
 
-    const handleCreateWorkspace = (data: { name: string }) => {
-        workspacesApi.create({ name: data.name }, (response) => {
-            workspaces.push(response);
+    const handleCreateWorkspace = async (data: { name: string }) => {
+        await createWorkspace({ name: data.name }, () => {
             setShowWorkspaceForm(false);
         });
     };
@@ -66,18 +65,8 @@ export const Navbar = () => {
     useEffect(() => {
         if (user?.role === "superadmin") return;
 
-        workspacesApi.getAll((response) => {
-            const storageId = localStorage.getItem("workspace_id");
-            setWorkspaces(response);
-
-            if (!storageId) {
-                localStorage.setItem("workspace_id", response[0].id.toString());
-                setWorkspace(response[0]);
-            } else {
-                setWorkspace(response.find((w: WorkspaceType) => w.id.toString() == storageId) ?? response[0]);
-            }
-        });
-    }, [setWorkspace]);
+        fetchWorkspaces();
+    }, [fetchWorkspaces, user?.role]);
 
     return (
         <div className="navbar">

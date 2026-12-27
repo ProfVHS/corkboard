@@ -6,12 +6,12 @@ import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { Page } from "@/layout/Page/Page.tsx";
 import Loading from "@/ui/Loading/Loading.tsx";
 import CreateModal from "@/ui/Modals/CreateModal.tsx";
-import workspacesApi from "@/api/workspaces.ts";
 import CompleteReleaseModal, { type NotAcceptedTasksAction } from "@/pages/CurrentReleasePage/CompleteReleaseModal.tsx";
 import { useCreateRelease, useCurrentRelease, useReleases } from "@/query/useReleases.ts";
 
 export const CurrentReleasePage = () => {
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
+    const completeRelease = useWorkspaceStore((state) => state.completeRelease);
     const { data: currentRelease, isLoading } = useCurrentRelease(workspaceId!);
     const { data: releases } = useReleases(workspaceId);
     const { mutate: createRelease } = useCreateRelease(workspaceId);
@@ -32,10 +32,10 @@ export const CurrentReleasePage = () => {
         );
     };
 
-    const handleCompleteRelease = (tasksAction: NotAcceptedTasksAction) => {
+    const handleCompleteRelease = async (tasksAction: NotAcceptedTasksAction) => {
         if (!workspaceId || !tasksAction) return;
 
-        workspacesApi.completeRelease(workspaceId, tasksAction, () => {
+        await completeRelease(workspaceId, tasksAction, () => {
             setShowCompleteReleaseModal(false);
         });
     };

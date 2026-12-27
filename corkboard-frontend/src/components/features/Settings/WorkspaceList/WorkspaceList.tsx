@@ -1,18 +1,18 @@
 import "./WorkspaceList.scss";
 import { useEffect, useState } from "react";
-import type { WorkspaceType } from "@/types/WorkspaceType.ts";
 import Table from "@/ui/Table/Table.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
 import { useAuth } from "@/context/auth/useAuth.ts";
 import { WorkspaceDisplay } from "@/ui/WorkspaceDisplay/WorkspaceDisplay.tsx";
 import { useNavigate } from "react-router-dom";
 import Loading from "@/ui/Loading/Loading.tsx";
-import workspacesApi from "@/api/workspaces.ts";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 
 export const WorkspaceList = () => {
-    const [workspaces, setWorkspaces] = useState<WorkspaceType[]>([]);
     const { user } = useAuth();
     const [loading, setLoading] = useState<boolean>(true);
+    const workspaces = useWorkspaceStore((state) => state.workspaces);
+    const fetchWorkspaces = useWorkspaceStore((state) => state.fetchWorkspaces);
     const navigate = useNavigate();
 
     const handleOpenWorkspaceSettings = (id: string) => {
@@ -20,11 +20,8 @@ export const WorkspaceList = () => {
     };
 
     useEffect(() => {
-        workspacesApi.getAll((response) => {
-            setWorkspaces(response);
-            setLoading(false);
-        });
-    }, []);
+        fetchWorkspaces();
+    }, [fetchWorkspaces]);
 
     if (loading) return <Loading overlay={true} />;
 

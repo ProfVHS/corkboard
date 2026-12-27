@@ -81,15 +81,6 @@ export const Task = memo(({ task }: TaskProps) => {
             return;
         }
 
-        // let pending = (toAdd.length > 0 ? 1 : 0) + (toRemove.length > 0 ? 1 : 0);
-        // const done = () => {
-        //     pending -= 1;
-        //     if (pending === 0) setShowBlockModal(false);
-        // };
-
-        // if (toAdd.length > 0) tasksApi.block(taskId, toAdd, done);
-        // if (toRemove.length > 0) tasksApi.unblock(taskId, toRemove, done);
-
         if (toAdd.length > 0) blockTask({ id: taskId, blockedByIds: toAdd }, { onSuccess: () => setShowBlockModal(false) });
         if (toRemove.length > 0) unblockTask({ id: taskId, blockedByIds: toRemove }, { onSuccess: () => setShowBlockModal(false) });
     };
