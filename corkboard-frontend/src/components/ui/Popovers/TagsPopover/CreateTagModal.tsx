@@ -26,7 +26,7 @@ const CreateTagModal = ({ tag, onSave, onClose }: CreateTagModalProps) => {
 
     const onSubmit: SubmitHandler<Inputs> = (data) => {
         if (tag?.id) {
-            updateTag({ id: tag.id, data: { name: data.name, color: data.color } }, { onSuccess: () => onSave() });
+            updateTag({ tagId: tag.id, payload: { name: data.name, color: data.color } }, { onSuccess: () => onSave() });
         } else {
             createTag({ name: data.name, color: data.color }, { onSuccess: () => onSave() });
         }

@@ -3,13 +3,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TagType } from "@/types/TagType.ts";
 import { tagKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
-import tagsApi from "@/api/tags.ts";
 import { STALE_TIME } from "@/global/utils.ts";
+import { api } from "@/api";
 
 export const useTags = <T = TagType[]>(workspaceId?: string, select?: (d: TagType[]) => T) => {
     return useQuery({
         queryKey: tagKeys.list(workspaceId),
-        queryFn: () => tagsApi.getAll(workspaceId!),
+        queryFn: async () => {
+            const { data } = await api.get<TagType[]>(`/tags`, { params: { workspace_id: workspaceId } });
+            return data;
+        },
         enabled: !!workspaceId,
         staleTime: STALE_TIME,
         select,
@@ -52,7 +55,10 @@ export const useCreateTag = (workspaceId?: string) => {
     const cache = useTagsCache(workspaceId);
 
     return useMutation({
-        mutationFn: (data: Partial<TagType>) => tagsApi.create({ ...data, workspace_id: workspaceId! }),
+        mutationFn: async (payload: Partial<TagType>) => {
+            const { data } = await api.post<TagType>(`/tags`, { ...payload, workspace_id: workspaceId });
+            return data;
+        },
         onSuccess: (tag) => cache.addTag(tag),
     });
 };
@@ -61,7 +67,10 @@ export const useUpdateTag = (workspaceId?: string) => {
     const cache = useTagsCache(workspaceId);
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: Partial<TagType> }) => tagsApi.update(id, data),
+        mutationFn: async ({ tagId, payload }: { tagId: string; payload: Partial<TagType> }) => {
+            const { data } = await api.put<TagType>(`/tags/${tagId}`, payload);
+            return data;
+        },
         onSuccess: (tag) => cache.updateTag(tag.id, tag),
     });
 };
@@ -70,17 +79,26 @@ export const useDeleteTag = (workspaceId?: string) => {
     const cache = useTagsCache(workspaceId);
 
     return useMutation({
-        mutationFn: (tagId: string) => tagsApi.delete(tagId),
+        mutationFn: async (tagId: string) => {
+            const { data } = await api.delete(`/tags/${tagId}`);
+            return data;
+        },
         onSuccess: (_, tagId) => cache.removeTag(tagId),
     });
 };
 
 export const useAssignTag = () =>
     useMutation({
-        mutationFn: ({ taskId, tagId }: { taskId: string; tagId: string }) => tagsApi.assign(taskId, tagId),
+        mutationFn: async ({ taskId, tagId }: { taskId: string; tagId: string }) => {
+            const { data } = await api.post<TagType>(`/tasks/${taskId}/tags/${tagId}/assign`);
+            return data;
+        },
     });
 
 export const useUnassignTag = () =>
     useMutation({
-        mutationFn: ({ taskId, tagId }: { taskId: string; tagId: string }) => tagsApi.unassign(taskId, tagId),
+        mutationFn: async ({ taskId, tagId }: { taskId: string; tagId: string }) => {
+            const { data } = await api.delete<TagType>(`/tasks/${taskId}/tags/${tagId}/unassign`);
+            return data;
+        },
     });

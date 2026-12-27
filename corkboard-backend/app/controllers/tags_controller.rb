@@ -18,7 +18,7 @@ class TagsController < ApplicationController
   end
 
   def create
-    @tag = Tag.create!(tag_params.to_h)
+    @tag = Tag.create!(tag_params)
 
     WorkspaceBroadcaster.broadcast(@tag.workspace_id, "create_tag", tag: @tag.as_broadcast)
     render :show
