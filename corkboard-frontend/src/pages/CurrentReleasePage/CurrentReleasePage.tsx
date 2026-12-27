@@ -8,13 +8,14 @@ import Loading from "@/ui/Loading/Loading.tsx";
 import CreateModal from "@/ui/Modals/CreateModal.tsx";
 import CompleteReleaseModal, { type NotAcceptedTasksAction } from "@/pages/CurrentReleasePage/CompleteReleaseModal.tsx";
 import { useCreateRelease, useCurrentRelease, useReleases } from "@/query/useReleases.ts";
+import { useCompleteRelease } from "@/query/useWorkspaces.ts";
 
 export const CurrentReleasePage = () => {
     const workspaceId = useWorkspaceStore((state) => state.workspace?.id);
-    const completeRelease = useWorkspaceStore((state) => state.completeRelease);
     const { data: currentRelease, isLoading } = useCurrentRelease(workspaceId!);
     const { data: releases } = useReleases(workspaceId);
     const { mutate: createRelease } = useCreateRelease(workspaceId);
+    const { mutate: completeRelease } = useCompleteRelease();
 
     const [showCreateReleaseModal, setShowCreateReleaseModal] = useState(false);
     const [showCompleteReleaseModal, setShowCompleteReleaseModal] = useState(false);
@@ -35,9 +36,7 @@ export const CurrentReleasePage = () => {
     const handleCompleteRelease = async (tasksAction: NotAcceptedTasksAction) => {
         if (!workspaceId || !tasksAction) return;
 
-        await completeRelease(workspaceId, tasksAction, () => {
-            setShowCompleteReleaseModal(false);
-        });
+        completeRelease({ workspaceId, tasksAction }, { onSuccess: () => setShowCompleteReleaseModal(false) });
     };
 
     const renderOptionsButtons = () => {

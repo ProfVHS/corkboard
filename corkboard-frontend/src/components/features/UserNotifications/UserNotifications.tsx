@@ -2,20 +2,67 @@ import "./UserNotifications.scss";
 import { Button } from "@/ui/Button/Button.tsx";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import type { WorkspaceType } from "@/types/WorkspaceType.ts";
-import useUserNotification from "./useUserNotification.ts";
-import { useMyInvitations } from "@/query/useMyInvitations.ts";
+import { useMyInvitations, useMyInvitationsCache } from "@/query/useMyInvitations.ts";
+import { useEffect, useRef, useState } from "react";
+import { useToast } from "@/hooks/useToast.ts";
+import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { useInvitationAccept, useInvitationDecline } from "@/query/useWorkspaces.ts";
 
 interface UserNotificationsProps {
-    workspaceId: string;
     updateWorkspaces: (workspace: WorkspaceType) => void;
 }
 
-export const UserNotifications = ({ workspaceId, updateWorkspaces }: UserNotificationsProps) => {
+export const UserNotifications = ({ updateWorkspaces }: UserNotificationsProps) => {
     const { data: invitations = [] } = useMyInvitations();
-    const { showNotifications, setShowNotifications, triggerRef, menuRef, acceptInvitation, declineInvitation } = useUserNotification({
-        workspaceId,
-        updateWorkspaces,
-    });
+    const [showNotifications, setShowNotifications] = useState(false);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const toast = useToast();
+    const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
+    const { removeInvitation } = useMyInvitationsCache();
+    const { mutate: acceptInvitation } = useInvitationAccept();
+    const { mutate: declineInvitation } = useInvitationDecline();
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            const target = event.target as Node;
+
+            if (triggerRef.current && !triggerRef.current.contains(target) && menuRef.current && !menuRef.current.contains(target)) {
+                setShowNotifications(false);
+            }
+        };
+
+        if (showNotifications) {
+            document.addEventListener("mousedown", handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, [showNotifications, setShowNotifications]);
+
+    const handleAcceptInvitation = (workspaceId: string) => {
+        acceptInvitation(workspaceId, {
+            onSuccess: (response) => {
+                removeInvitation(workspaceId);
+                toast.success(response.message);
+                updateWorkspaces(response.workspace);
+                setWorkspace(response.workspace);
+            },
+        });
+    };
+
+    const handleDeclineInvitation = (workspaceId: string, invitationName: string) => {
+        declineInvitation(
+            { workspaceId, payload: { name: invitationName } },
+            {
+                onSuccess: (response) => {
+                    removeInvitation(workspaceId);
+                    toast.success(response.message);
+                },
+            },
+        );
+    };
 
     return (
         <div className="user-notifications">
@@ -31,10 +78,14 @@ export const UserNotifications = ({ workspaceId, updateWorkspaces }: UserNotific
                                 {invitation.invited_by} invited you to {invitation.workspace.name}
                             </div>
                             <div className="user-notifications__buttons">
-                                <Button color="outlined" size="small" onClick={() => acceptInvitation(invitation.workspace.id)}>
+                                <Button color="outlined" size="small" onClick={() => handleAcceptInvitation(invitation.workspace.id)}>
                                     Accept
                                 </Button>
-                                <Button color="outlined" size="small" onClick={() => declineInvitation(invitation.workspace.id, invitation.workspace.name)}>
+                                <Button
+                                    color="outlined"
+                                    size="small"
+                                    onClick={() => handleDeclineInvitation(invitation.workspace.id, invitation.workspace.name)}
+                                >
                                     Decline
                                 </Button>
                             </div>

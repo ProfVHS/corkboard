@@ -1,6 +1,6 @@
 import "./WorkspaceGeneral.scss";
 import { Input } from "@/ui/Input/Input.tsx";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Button } from "@/ui/Button/Button.tsx";
 import * as yup from "yup";
 import { useForm, useWatch, Controller } from "react-hook-form";
@@ -9,7 +9,6 @@ import { useAuth } from "@/context/auth/useAuth.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import Loading from "@/ui/Loading/Loading.tsx";
 import Switch from "@/ui/Switch/Switch.tsx";
-import workspacesApi from "@/api/workspaces.ts";
 import { api } from "@/api";
 import { useToast } from "@/hooks/useToast.ts";
 import SettingsSection from "@/features/Settings/SettingsSection.tsx";
@@ -20,6 +19,7 @@ import Tooltip from "@/ui/Tooltip/Tooltip.tsx";
 import { WorkspaceAvatar } from "@/ui/WorkspaceAvatar/WorkspaceAvatar.tsx";
 import { AvatarUpload } from "@/features/AvatarUpload/AvatarUpload.tsx";
 import type { WorkspaceType } from "@/types/WorkspaceType.ts";
+import { useWorkspaceDelete, useWorkspaceUpdate } from "@/query/useWorkspaces.ts";
 
 const schema = yup
     .object({
@@ -46,12 +46,14 @@ type FormData = yup.InferType<typeof schema>;
 const WorkspaceGeneral = () => {
     const { workspaceId } = useParams();
     const { user } = useAuth();
-    const navigate = useNavigate();
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
+    const deleteWorkspaceStore = useWorkspaceStore((state) => state.deleteWorkspace);
     const [showDeleteModal, setSHowDeleteModal] = useState<boolean>(false);
     const workspace = useWorkspaceStore((state) => state.workspace);
     const [logo, setLogo] = useState<{ blob: Blob; url: string } | null>(null);
     const [removeLogo, setRemoveLogo] = useState<boolean>(false);
+    const { mutate: deleteWorkspace } = useWorkspaceDelete();
+    const { mutate: updateWorkspace } = useWorkspaceUpdate();
 
     const {
         register,
@@ -89,9 +91,14 @@ const WorkspaceGeneral = () => {
     };
 
     const handleDeleteWorkspace = async () => {
-        workspacesApi.delete(getValues("id"), (response) => {
-            navigate("/workspaces");
-            toast.success(response.message);
+        const id = getValues("id");
+
+        deleteWorkspace(id, {
+            onSuccess: (response) => {
+                deleteWorkspaceStore(id);
+                toast.success(response.message);
+                setSHowDeleteModal(false);
+            },
         });
     };
 
@@ -133,17 +140,19 @@ const WorkspaceGeneral = () => {
             return;
         }
 
-        workspacesApi.update(
-            id,
+        updateWorkspace(
             {
-                name,
-                color,
-                remove_logo: removeLogo || undefined,
-                code_prefix_enabled: code_prefix_enabled ?? undefined,
-                code_prefix: code_prefix ?? undefined,
-                auto_assign: auto_assign ?? undefined,
+                workspaceId: id,
+                payload: {
+                    name,
+                    color,
+                    remove_logo: removeLogo || undefined,
+                    code_prefix_enabled: code_prefix_enabled ?? undefined,
+                    code_prefix: code_prefix ?? undefined,
+                    auto_assign: auto_assign ?? undefined,
+                },
             },
-            handleSuccess,
+            { onSuccess: () => handleSuccess },
         );
     };
 

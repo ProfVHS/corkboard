@@ -12,7 +12,6 @@ import { useCollaboratorsCache } from "@/query/useCollaborators.ts";
 import { useTagsCache } from "@/query/useTags.ts";
 import { useDocumentsCache } from "@/query/useDocuments.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
-import workspacesApi from "@/api/workspaces.ts";
 
 type WorkspaceEvent =
     | {
@@ -72,6 +71,7 @@ const useWorkspaceSubscription = (workspaceId?: string | null) => {
     const { addTag, updateTag, removeTag } = useTagsCache(workspaceId!);
     const { addDocument, updateDocument, removeDocument } = useDocumentsCache(workspaceId!);
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
+    const deleteWorkspace = useWorkspaceStore((state) => state.deleteWorkspace);
 
     useEffect(() => {
         if (!workspaceId) return;
@@ -142,9 +142,7 @@ const useWorkspaceSubscription = (workspaceId?: string | null) => {
                             setWorkspace(event.workspace);
                             break;
                         case "delete_workspace":
-                            workspacesApi.getAll((response) => {
-                                setWorkspace(response[0]);
-                            });
+                            deleteWorkspace(workspaceId);
                             break;
                         case "create_document":
                             addDocument(event.document);

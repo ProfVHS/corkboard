@@ -11,23 +11,24 @@ import { useWorkspaceMenuStore } from "@/store/workspaceMenuStore.ts";
 import { UserNotifications } from "../UserNotifications/UserNotifications.tsx";
 import ProfilePopover from "@/ui/Popovers/ProfilePopover/ProfilePopover.tsx";
 import CreateModal from "@/ui/Modals/CreateModal.tsx";
+import { useCreateWorkspace, useFetchWorkspaces } from "@/query/useWorkspaces.ts";
 
 export const Navbar = () => {
     const { user } = useAuth();
     const [showWorkspaceForm, setShowWorkspaceForm] = useState<boolean>(false);
+    const [showUserModal, setShowUserModal] = useState<boolean>(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const workspaceRef = useRef<HTMLDivElement>(null);
     const profileRef = useRef<HTMLDivElement>(null);
     const userModalRef = useRef<HTMLDivElement>(null);
     const workspace = useWorkspaceStore((state) => state.workspace);
     const workspaces = useWorkspaceStore((state) => state.workspaces);
-    const fetchWorkspaces = useWorkspaceStore((state) => state.fetchWorkspaces);
-    const createWorkspace = useWorkspaceStore((state) => state.createWorkspace);
     const isMenuOpen = useWorkspaceMenuStore((store) => store.isOpen);
     const setMenuOpen = useWorkspaceMenuStore((store) => store.setOpen);
     const isActiveDocumentLink = location.pathname.startsWith(`/workspaces/${workspace?.id}/documents/`);
     const isActiveBacklogLink = location.pathname.startsWith(`/workspaces/${workspace?.id}/backlog/`);
-    const [showUserModal, setShowUserModal] = useState<boolean>(false);
+    const { mutate: fetchWorkspaces } = useFetchWorkspaces();
+    const { mutate: createWorkspace } = useCreateWorkspace();
 
     const handleWorkspaceCreate = () => {
         setMenuOpen(false);
@@ -35,9 +36,7 @@ export const Navbar = () => {
     };
 
     const handleCreateWorkspace = async (data: { name: string }) => {
-        await createWorkspace({ name: data.name }, () => {
-            setShowWorkspaceForm(false);
-        });
+        createWorkspace({ name: data.name }, { onSuccess: () => setShowWorkspaceForm(false) });
     };
 
     useEffect(() => {
@@ -108,9 +107,7 @@ export const Navbar = () => {
                 <>
                     <div className="user">
                         <ProfilePopover />
-                        {workspace && (
-                            <UserNotifications workspaceId={workspace.id} updateWorkspaces={(workspace: WorkspaceType) => workspaces.push(workspace)} />
-                        )}
+                        {workspace && <UserNotifications updateWorkspaces={(workspace: WorkspaceType) => workspaces.push(workspace)} />}
                     </div>
                 </>
             )}

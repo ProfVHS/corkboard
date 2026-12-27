@@ -5,9 +5,9 @@ import { taskKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCurrentRelease } from "@/query/useReleases.ts";
 import tasksApi from "@/api/tasks.ts";
-import workspacesApi from "@/api/workspaces.ts";
 import type { TaskStateResponse } from "@/types/ResponsesType.ts";
 import { BOARD_COLUMNS, STALE_TIME } from "@/global/utils.ts";
+import { api } from "@/api";
 
 type QueryOpts = { refetchOnMount?: boolean | "always"; staleTime?: number };
 
@@ -27,7 +27,10 @@ const boardQuery = (releaseId?: string) =>
 const backlogQuery = (workspaceId?: string) =>
     queryOptions({
         queryKey: taskKeys.backlog(workspaceId),
-        queryFn: () => workspacesApi.getBacklog(workspaceId!),
+        queryFn: async () => {
+            const { data } = await api.get<TaskType[]>(`/workspaces/${workspaceId}/backlog`);
+            return data;
+        },
         enabled: !!workspaceId,
         staleTime: STALE_TIME,
     });

@@ -12,8 +12,8 @@ import { useAuth } from "@/context/auth/useAuth.ts";
 import { useToast } from "@/hooks/useToast.ts";
 import CreateModal from "@/ui/Modals/CreateModal.tsx";
 import ConfirmationModal from "@/ui/Modals/ConfirmationModal.tsx";
-import workspacesApi from "@/api/workspaces.ts";
 import { useCollaborators, useCollaboratorsCache, useInvitedUsers } from "@/query/useCollaborators.ts";
+import { useUserWorkspaceDelete, useUserWorkspaceInvite, useWorkspaceLeave } from "@/query/useWorkspaces.ts";
 
 const WorkspaceUsers = () => {
     const [showInviteModal, setShowInviteModal] = useState(false);
@@ -21,47 +21,65 @@ const WorkspaceUsers = () => {
     const { user } = useAuth();
     const workspace = useWorkspaceStore((state) => state.workspace);
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
+    const deleteWorkspace = useWorkspaceStore((state) => state.deleteWorkspace);
     const [userToDelete, setUserToDelete] = useState<User | null>(null);
     const [userToLeave, setUserToLeave] = useState<User | null>(null);
     const toast = useToast();
     const { data: users = [], isLoading: isLoadingCollaborators } = useCollaborators(workspace?.id);
     const { data: invitedUsers = [], isLoading: isLoadingInvitedUsers } = useInvitedUsers(workspace?.id);
     const { addInvitedUser, removeCollaborator } = useCollaboratorsCache(workspaceId!);
+    const { mutate: deleteWorkspaceUser } = useUserWorkspaceDelete();
+    const { mutate: leaveWorkspace } = useWorkspaceLeave();
+    const { mutate: inviteUserWorkspace } = useUserWorkspaceInvite();
+
     const navigate = useNavigate();
 
     const handleDeleteWorkspaceUser = () => {
         if (!workspaceId || !userToDelete) return;
 
-        workspacesApi.deleteUser(workspaceId, { user_id: userToDelete.id, username: userToDelete.username }, (response) => {
-            setUserToDelete(null);
-            removeCollaborator(userToDelete.id);
-            toast.success(response.message);
-        });
+        deleteWorkspaceUser(
+            { workspaceId, payload: { user_id: userToDelete.id, username: userToDelete.username } },
+            {
+                onSuccess: (response) => {
+                    setUserToDelete(null);
+                    removeCollaborator(userToDelete.id);
+                    toast.success(response.message);
+                },
+            },
+        );
     };
 
     const handleLeaveWorkspace = () => {
         if (!workspaceId || !userToLeave) return;
 
-        workspacesApi.leave(workspaceId, (response) => {
-            setWorkspace(response.workspace);
-            navigate(`/workspaces//${response.workspace.id}/current_release`);
-            toast.success(response.message);
+        leaveWorkspace(workspaceId, {
+            onSuccess: (response) => {
+                setWorkspace(response.workspace);
+                navigate(`/workspaces/${response.workspace.id}/current_release`);
+                toast.success(response.message);
+                deleteWorkspace(workspaceId);
+            },
         });
     };
 
     const handleInviteUser = (data: { name: string }) => {
         if (!workspaceId) return;
 
-        workspacesApi.inviteUser(workspaceId, { username: data.name.toLowerCase() }, (response) => {
-            if (response.status === "success") {
-                toast.success(response.message);
-                addInvitedUser(response.user);
-                setShowInviteModal(false);
-            } else {
-                toast.warning(response.message);
-                setShowInviteModal(false);
-            }
-        });
+        inviteUserWorkspace(
+            { workspaceId, payload: { username: data.name.toLowerCase() } },
+            {
+                onSuccess: (response) => {
+                    if (response.status === "success") {
+                        toast.success(response.message);
+                        addInvitedUser(response.user);
+                        setShowInviteModal(false);
+                    } else {
+                        toast.warning(response.message);
+                        setShowInviteModal(false);
+                    }
+                },
+            },
+        );
     };
 
     if (isLoadingCollaborators || isLoadingInvitedUsers) return <Loading overlay={true} />;

@@ -1,5 +1,5 @@
 import "./WorkspaceList.scss";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import Table from "@/ui/Table/Table.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
 import { useAuth } from "@/context/auth/useAuth.ts";
@@ -7,12 +7,12 @@ import { WorkspaceDisplay } from "@/ui/WorkspaceDisplay/WorkspaceDisplay.tsx";
 import { useNavigate } from "react-router-dom";
 import Loading from "@/ui/Loading/Loading.tsx";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import { useFetchWorkspaces } from "@/query/useWorkspaces.ts";
 
 export const WorkspaceList = () => {
     const { user } = useAuth();
-    const [loading, setLoading] = useState<boolean>(true);
     const workspaces = useWorkspaceStore((state) => state.workspaces);
-    const fetchWorkspaces = useWorkspaceStore((state) => state.fetchWorkspaces);
+    const { mutate: fetchWorkspaces, isPending: isLoading } = useFetchWorkspaces();
     const navigate = useNavigate();
 
     const handleOpenWorkspaceSettings = (id: string) => {
@@ -23,7 +23,7 @@ export const WorkspaceList = () => {
         fetchWorkspaces();
     }, [fetchWorkspaces]);
 
-    if (loading) return <Loading overlay={true} />;
+    if (isLoading) return <Loading overlay={true} />;
 
     return (
         <div className="workspace-list">

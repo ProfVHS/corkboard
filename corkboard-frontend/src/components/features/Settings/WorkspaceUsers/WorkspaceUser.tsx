@@ -5,8 +5,8 @@ import { ClassNames } from "@/global/utils.ts";
 import { useToast } from "@/hooks/useToast.ts";
 import { useParams } from "react-router-dom";
 import type { User } from "@/context/auth/types.ts";
-import workspacesApi from "@/api/workspaces.ts";
 import { useCollaboratorsCache } from "@/query/useCollaborators.ts";
+import { useInvitationCancel } from "@/query/useWorkspaces.ts";
 
 type WorkspaceUserProps = {
     user: User;
@@ -17,14 +17,20 @@ export const WorkspaceUser = ({ user, isInvited }: WorkspaceUserProps) => {
     const toast = useToast();
     const { workspaceId } = useParams();
     const { removeInvitedUser } = useCollaboratorsCache(workspaceId!);
+    const { mutate: cancelInvitation } = useInvitationCancel();
 
     const handleCancelUserInvite = () => {
         if (!workspaceId) return;
 
-        workspacesApi.cancelInvitation(workspaceId, { invited_user_id: user.id }, (response) => {
-            removeInvitedUser(user.id);
-            toast.success(response.message);
-        });
+        cancelInvitation(
+            { workspaceId, payload: { invited_user_id: user.id } },
+            {
+                onSuccess: (response) => {
+                    removeInvitedUser(user.id);
+                    toast.success(response.message);
+                },
+            },
+        );
     };
 
     return (

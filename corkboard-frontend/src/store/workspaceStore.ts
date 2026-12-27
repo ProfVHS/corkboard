@@ -1,18 +1,16 @@
 import { create } from "zustand";
 import type { WorkspaceType } from "@/types/WorkspaceType.ts";
-import workspacesApi from "@/api/workspaces.ts";
-import type { NotAcceptedTasksAction } from "@/pages/CurrentReleasePage/CompleteReleaseModal.tsx";
 
 interface WorkspaceStore {
     workspace: WorkspaceType | null;
     workspaces: WorkspaceType[];
+    activeReleaseId: string | null;
     setWorkspace: (workspace: WorkspaceType) => void;
     setWorkspaces: (workspaces: WorkspaceType[]) => void;
-    activeReleaseId: string | null;
+    addWorkspace: (workspace: WorkspaceType) => void;
+    updateWorkspace: (updated: WorkspaceType) => void;
+    deleteWorkspace: (id: string) => void;
     setActiveReleaseId: (id: string | null) => void;
-    fetchWorkspaces: () => Promise<void>;
-    createWorkspace: (payload: Partial<WorkspaceType>, onSuccess?: (workspace: WorkspaceType) => void) => Promise<void>;
-    completeRelease: (workspaceId: string, tasksAction: NotAcceptedTasksAction, onSuccess?: () => void) => Promise<void>;
     reset: () => void;
 }
 
@@ -25,41 +23,26 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
         set({ workspace, activeReleaseId: null });
     },
     setWorkspaces: (workspaces) => set({ workspaces }),
+    addWorkspace: (workspace) => {
+        set((state) => ({ workspaces: [...state.workspaces, workspace] }));
+    },
+    updateWorkspace: (updated) =>
+        set((state) => ({
+            workspaces: state.workspaces.map((w) => (w.id === updated.id ? updated : w)),
+            workspace: state.workspace?.id === updated.id ? updated : state.workspace,
+        })),
+    deleteWorkspace: (id) => {
+        const workspaces = get().workspaces.filter((w) => w.id !== id);
+        set({ workspaces });
+
+        if (get().workspace?.id !== id) return;
+
+        if (workspaces[0]) {
+            get().setWorkspace(workspaces[0]);
+        } else {
+            set({ workspace: null, activeReleaseId: null });
+        }
+    },
     setActiveReleaseId: (activeReleaseId) => set({ activeReleaseId }),
-    fetchWorkspaces: async () => {
-        try {
-            const workspaces = await workspacesApi.getAll();
-            set({ workspaces });
-
-            const storageId = localStorage.getItem("workspace_id");
-            const selected = workspaces.find((w) => w.id.toString() === storageId) ?? workspaces[0];
-
-            if (selected) get().setWorkspace(selected);
-        } catch {
-            // error
-        }
-    },
-    createWorkspace: async (payload, onSuccess) => {
-        try {
-            const workspace = await workspacesApi.create(payload);
-            set((state) => ({
-                workspaces: [...state.workspaces, workspace],
-                workspace,
-                activeReleaseId: null,
-            }));
-            onSuccess?.(workspace);
-        } catch {
-            // error
-        }
-    },
-    completeRelease: async (workspaceId, tasksAction, onSuccess) => {
-        try {
-            await workspacesApi.completeRelease(workspaceId, tasksAction);
-            set({ activeReleaseId: null });
-            onSuccess?.();
-        } catch {
-            // error
-        }
-    },
     reset: () => set({ workspace: null }),
 }));
