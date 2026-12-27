@@ -37,7 +37,7 @@ const UserProfile = () => {
     const handleChangeUsername = (value: string) => {
         if (!user || user.username === value) return;
 
-        updateUser({ id: user.id, data: { username: value } });
+        updateUser({ userId: user.id, payload: { username: value } });
     };
 
     const handleChangeTaskDisplay = (value: TaskDisplayType) => {
@@ -103,13 +103,13 @@ const UserProfile = () => {
     const handleAvatarClear = () => {
         if (!user) return;
 
-        updateUser({ id: user.id, data: { remove_avatar: true } });
+        updateUser({ userId: user.id, payload: { remove_avatar: true } });
     };
 
     const handleAvatarColorChange = (color: string) => {
         if (!user || user.color === color) return;
 
-        updateUser({ id: user.id, data: { color: color } });
+        updateUser({ userId: user.id, payload: { color: color } });
     };
 
     return (

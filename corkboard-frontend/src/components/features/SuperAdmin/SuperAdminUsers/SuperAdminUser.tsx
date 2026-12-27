@@ -7,8 +7,7 @@ import Loading from "@/ui/Loading/Loading.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import usersApi from "@/api/users.ts";
-import { useUpdateUser } from "@/query/useUsers.ts";
+import { useGetUser, useUpdateUser } from "@/query/useUsers.ts";
 
 const validationSchema = Yup.object({
     username: Yup.string().trim().required("Username is required"),
@@ -29,7 +28,8 @@ const SuperAdminUser = () => {
     const { id } = useParams();
     const [user, setUser] = useState<UserSettings | null>(null);
     const navigate = useNavigate();
-    const { mutate: updateUser, isPending } = useUpdateUser();
+    const { mutate: updateUser, isPending: isUserUpdating } = useUpdateUser();
+    const { mutate: getUser, isPending: isUserLoading } = useGetUser();
     const formik = useFormik({
         initialValues: {
             username: "",
@@ -57,7 +57,7 @@ const SuperAdminUser = () => {
             }
 
             updateUser(
-                { id: id!, data: { ...payload } },
+                { userId: id!, payload: { ...payload } },
                 {
                     onSuccess: () => {
                         navigate("/superadmin/users");
@@ -69,33 +69,22 @@ const SuperAdminUser = () => {
 
     useEffect(() => {
         if (!id) return;
-        let cancelled = false;
 
-        const loadUser = async () => {
-            try {
-                const response = await usersApi.get(id);
-                if (cancelled) return;
-
-                setUser(response);
-                formik.setValues({
-                    username: response.username,
+        getUser(id, {
+            onSuccess: async (data) => {
+                setUser(data);
+                await formik.setValues({
+                    username: data.username,
                     changePassword: false,
                     password: "",
                     confirmPassword: "",
                 });
-            } catch (e) {
-                console.error(e);
-            }
-        };
+            },
+            onError: console.error,
+        });
+    }, [id, getUser, formik.setValues]);
 
-        loadUser();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [id]);
-
-    if (!user) {
+    if (!user || isUserLoading) {
         return <Loading overlay={true} />;
     }
 
@@ -105,7 +94,7 @@ const SuperAdminUser = () => {
                 <Button className="cancel" color="secondary" onClick={() => navigate("/superadmin/users")}>
                     Cancel
                 </Button>
-                <Button type="submit" className="save" color="primary" disabled={isPending}>
+                <Button type="submit" className="save" color="primary" disabled={isUserUpdating}>
                     Save
                 </Button>
             </div>

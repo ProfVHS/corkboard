@@ -18,7 +18,7 @@ export type UserPreferences = {
 
 export type AuthContextType = {
     user: UserSettings | null;
-    setUser: (user: UserSettings) => void;
+    setUser: (user: UserSettings | null) => void;
     loading: boolean;
     setLoading: (loading: boolean) => void;
     token: string | null;

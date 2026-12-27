@@ -1,71 +1,104 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/context/auth/useAuth.ts";
+import type { UserPreferences, UserSettings } from "@/context/auth/types.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCollaboratorsCache } from "@/query/useCollaborators.ts";
-import { userKeys } from "@/query/queryKeys.ts";
-import { STALE_TIME } from "@/global/utils.ts";
-import usersApi from "@/api/users.ts";
-import type { UserPreferences } from "@/context/auth/types.ts";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@/api";
+import type { MeResponse, MessageResponse } from "@/types/ResponsesType.ts";
+import { workspaceKeys } from "@/query/queryKeys.ts";
 
-export const useUsers = () =>
-    useQuery({
-        queryKey: userKeys.list(),
-        queryFn: usersApi.getAll,
-        staleTime: STALE_TIME,
-    });
+type UpdateUserData = {
+    username?: string;
+    password?: string;
+    password_confirmation?: string;
+    last_workspace_id?: string;
+    color?: string;
+    remove_avatar?: boolean;
+};
 
-export const useUser = (userId?: string) =>
-    useQuery({
-        queryKey: userKeys.detail(userId),
-        queryFn: () => usersApi.get(userId!),
-        enabled: !!userId,
-        staleTime: STALE_TIME,
-    });
-
-export const useMe = (enabled = true) =>
-    useQuery({
-        queryKey: userKeys.me(),
-        queryFn: usersApi.me,
-        enabled,
-        staleTime: STALE_TIME,
-    });
-
-type UpdateUserData = Parameters<typeof usersApi.update>[1];
-
-export const useUpdateUser = () => {
-    const queryClient = useQueryClient();
+export const useUpdateUser = (onCallback?: (response: UserSettings) => void) => {
+    const { user, setUser } = useAuth();
     const workspaceId = useWorkspaceStore((s) => s.workspace?.id);
     const collaborators = useCollaboratorsCache(workspaceId);
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: UpdateUserData }) => usersApi.update(id, data),
-        onSuccess: (user, { id }) => {
-            queryClient.setQueryData(userKeys.detail(id), user);
-            queryClient.invalidateQueries({ queryKey: userKeys.me() });
-            collaborators.updateCollaborator(id, user);
+        mutationFn: async ({ userId, payload }: { userId: string; payload: UpdateUserData }) => {
+            const { data } = await api.put<UserSettings>(`/users/${userId}`, payload);
+            return data;
+        },
+        onSuccess: (response, { userId }) => {
+            if (user?.id === userId) setUser({ ...user, ...response });
+            collaborators.updateCollaborator(userId, response);
+            onCallback?.(response);
         },
     });
 };
 
-export const useUpdatePreferences = () => {
-    const queryClient = useQueryClient();
+export const useUpdatePreferences = (onCallback?: (response: UserSettings) => void) => {
+    const { user, setUser } = useAuth();
 
     return useMutation({
-        mutationFn: (data: Partial<UserPreferences>) => usersApi.updatePreferences(data),
-        onSuccess: (user) => {
-            queryClient.setQueryData(userKeys.detail(user.id), user);
-            queryClient.invalidateQueries({ queryKey: userKeys.me() });
+        mutationFn: async (payload: Partial<UserPreferences>) => {
+            const { data } = await api.put<UserSettings>(`/user_preferences`, payload);
+            return data;
+        },
+        onSuccess: (response) => {
+            if (user) setUser({ ...user, ...response });
+            onCallback?.(response);
         },
     });
 };
 
-export const useDeleteUser = () => {
+export const useDeleteUser = (onCallback?: (response: MessageResponse) => void) => {
     const queryClient = useQueryClient();
+    const { user, setUser } = useAuth();
+    const workspaceId = useWorkspaceStore((s) => s.workspace?.id);
 
     return useMutation({
-        mutationFn: (userId: string) => usersApi.delete(userId),
-        onSuccess: (_, userId) => {
-            queryClient.removeQueries({ queryKey: userKeys.detail(userId) });
-            queryClient.invalidateQueries({ queryKey: userKeys.list() });
+        mutationFn: async (userId: string) => {
+            const { data } = await api.delete<MessageResponse>(`/users/${userId}`);
+            return data;
+        },
+        onSuccess: (response, userId) => {
+            if (user?.id === userId) setUser(null);
+            queryClient.invalidateQueries({ queryKey: workspaceKeys.collaborators(workspaceId) });
+            onCallback?.(response);
+        },
+    });
+};
+
+export const useGetUsers = (onCallback?: (response: UserSettings[]) => void) => {
+    return useMutation({
+        mutationFn: async () => {
+            const { data } = await api.get<UserSettings[]>(`/users`);
+            return data;
+        },
+        onSuccess: (response) => {
+            onCallback?.(response);
+        },
+    });
+};
+
+export const useGetUser = (onCallback?: (response: UserSettings) => void) => {
+    return useMutation({
+        mutationFn: async (userId: string) => {
+            const { data } = await api.get<UserSettings>(`/users/${userId}`);
+            return data;
+        },
+        onSuccess: (response) => {
+            onCallback?.(response);
+        },
+    });
+};
+
+export const useGetMe = (onCallback?: (response: MeResponse) => void) => {
+    return useMutation({
+        mutationFn: async () => {
+            const { data } = await api.get<MeResponse>(`/users/me`);
+            return data;
+        },
+        onSuccess: (response) => {
+            onCallback?.(response);
         },
     });
 };

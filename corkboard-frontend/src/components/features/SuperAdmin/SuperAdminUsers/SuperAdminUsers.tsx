@@ -7,9 +7,8 @@ import Loading from "@/ui/Loading/Loading.tsx";
 import Modal from "@/ui/Modal/Modal.tsx";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/ui/Input/Input.tsx";
-import usersApi from "@/api/users.ts";
 import { useToast } from "@/hooks/useToast.ts";
-import { useDeleteUser } from "@/query/useUsers.ts";
+import { useDeleteUser, useGetUsers } from "@/query/useUsers.ts";
 
 const SuperAdminUsers = () => {
     const [users, setUsers] = useState<UserSettings[]>([]);
@@ -18,6 +17,7 @@ const SuperAdminUsers = () => {
     const navigate = useNavigate();
     const toast = useToast();
     const { mutate: deleteUser } = useDeleteUser();
+    const { mutate: getUsers } = useGetUsers();
 
     const handleUserDelete = () => {
         deleteUser(user!.id, {
@@ -29,18 +29,9 @@ const SuperAdminUsers = () => {
     };
 
     useEffect(() => {
-        let cancelled = false;
-
-        const loadUsers = async () => {
-            const response = await usersApi.getAll();
-            if (!cancelled) setUsers(response);
-        };
-
-        loadUsers();
-
-        return () => {
-            cancelled = true;
-        };
+        getUsers(undefined, {
+            onSuccess: (response) => setUsers(response),
+        });
     }, []);
 
     const filteredUsers = useMemo(() => {
