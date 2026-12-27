@@ -55,7 +55,7 @@ export const useFetchWorkspaces = () => {
     });
 };
 
-export const useCompleteRelease = (onCallback?: (response: ReleaseType[]) => void) => {
+export const useCompleteRelease = () => {
     const setActiveReleaseId = useWorkspaceStore((state) => state.setActiveReleaseId);
     const queryClient = useQueryClient();
 
@@ -64,27 +64,23 @@ export const useCompleteRelease = (onCallback?: (response: ReleaseType[]) => voi
             const { data } = await api.post<ReleaseType[]>(`/workspaces/${workspaceId}/complete_release`, { tasks_action: tasksAction });
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
+        onSuccess: () => {
             setActiveReleaseId(null);
             queryClient.invalidateQueries({ queryKey: ["tasks"] });
         },
     });
 };
 
-export const useUserWorkspaceDelete = (onCallback?: (response: MessageResponse) => void) => {
+export const useUserWorkspaceDelete = () => {
     return useMutation({
         mutationFn: async ({ workspaceId, payload }: { workspaceId: string; payload: { user_id: string; username: string } }) => {
             const { data } = await api.delete<MessageResponse>(`/workspaces/${workspaceId}/delete_user`, { data: payload });
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
-        },
     });
 };
 
-export const useWorkspaceDelete = (onCallback?: (response: MessageResponse) => void) => {
+export const useWorkspaceDelete = () => {
     const removeAndRedirect = useRemoveWorkspaceAndRedirect();
 
     return useMutation({
@@ -92,14 +88,13 @@ export const useWorkspaceDelete = (onCallback?: (response: MessageResponse) => v
             const { data } = await api.delete<MessageResponse>(`/workspaces/${workspaceId}`);
             return data;
         },
-        onSuccess: (response, workspaceId) => {
+        onSuccess: (_, workspaceId) => {
             removeAndRedirect(workspaceId);
-            onCallback?.(response);
         },
     });
 };
 
-export const useWorkspaceUpdate = (onCallback?: (response: WorkspaceType) => void) => {
+export const useWorkspaceUpdate = () => {
     const updateWorkspace = useWorkspaceStore((state) => state.updateWorkspace);
 
     return useMutation({
@@ -109,60 +104,47 @@ export const useWorkspaceUpdate = (onCallback?: (response: WorkspaceType) => voi
         },
         onSuccess: (response) => {
             updateWorkspace(response);
-            onCallback?.(response);
         },
     });
 };
 
-export const useUserWorkspaceInvite = (onCallback?: (response: InviteUserResponse) => void) => {
+export const useUserWorkspaceInvite = () => {
     return useMutation({
         mutationFn: async ({ workspaceId, payload }: { workspaceId: string; payload: { username: string } }) => {
             const { data } = await api.post<InviteUserResponse>(`/workspaces/${workspaceId}/invite_user`, payload);
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
-        },
     });
 };
 
-export const useInvitationAccept = (onCallback?: (response: AcceptUserInvitationResponse) => void) => {
+export const useInvitationAccept = () => {
     return useMutation({
         mutationFn: async (workspaceId: string) => {
             const { data } = await api.post<AcceptUserInvitationResponse>(`/workspaces/${workspaceId}/accept_invitation`);
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
-        },
     });
 };
 
-export const useInvitationDecline = (onCallback?: (response: MessageResponse) => void) => {
+export const useInvitationDecline = () => {
     return useMutation({
         mutationFn: async ({ workspaceId, payload }: { workspaceId: string; payload: { name: string } }) => {
             const { data } = await api.delete<MessageResponse>(`/workspaces/${workspaceId}/decline_invitation`, { data: payload });
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
-        },
     });
 };
 
-export const useInvitationCancel = (onCallback?: (response: MessageResponse) => void) => {
+export const useInvitationCancel = () => {
     return useMutation({
         mutationFn: async ({ workspaceId, payload }: { workspaceId: string; payload: { invited_user_id: string } }) => {
             const { data } = await api.delete<MessageResponse>(`/workspaces/${workspaceId}/cancel_invitation`, { data: payload });
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
-        },
     });
 };
 
-export const useWorkspaceLeave = (onCallback?: (response: LeaveWorkspaceResponse) => void) => {
+export const useWorkspaceLeave = () => {
     const removeAndRedirect = useRemoveWorkspaceAndRedirect();
 
     return useMutation({
@@ -170,9 +152,8 @@ export const useWorkspaceLeave = (onCallback?: (response: LeaveWorkspaceResponse
             const { data } = await api.delete<LeaveWorkspaceResponse>(`/workspaces/${workspaceId}/leave`);
             return data;
         },
-        onSuccess: (response, workspaceId) => {
+        onSuccess: (_, workspaceId) => {
             removeAndRedirect(workspaceId);
-            onCallback?.(response);
         },
     });
 };

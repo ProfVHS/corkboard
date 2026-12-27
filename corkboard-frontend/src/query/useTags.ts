@@ -51,7 +51,7 @@ export const useTaskTags = (tagIds: string[]) => {
     );
 };
 
-export const useCreateTag = (workspaceId?: string, onCallback?: (response: TagType) => void) => {
+export const useCreateTag = (workspaceId?: string) => {
     const cache = useTagsCache(workspaceId);
 
     return useMutation({
@@ -61,12 +61,11 @@ export const useCreateTag = (workspaceId?: string, onCallback?: (response: TagTy
         },
         onSuccess: (response) => {
             cache.addTag(response);
-            onCallback?.(response);
         },
     });
 };
 
-export const useUpdateTag = (workspaceId?: string, onCallback?: (response: TagType) => void) => {
+export const useUpdateTag = (workspaceId?: string) => {
     const cache = useTagsCache(workspaceId);
 
     return useMutation({
@@ -76,12 +75,11 @@ export const useUpdateTag = (workspaceId?: string, onCallback?: (response: TagTy
         },
         onSuccess: (response) => {
             cache.updateTag(response.id, response);
-            onCallback?.(response);
         },
     });
 };
 
-export const useDeleteTag = (workspaceId?: string, onCallback?: () => void) => {
+export const useDeleteTag = (workspaceId?: string) => {
     const cache = useTagsCache(workspaceId);
 
     return useMutation({
@@ -91,29 +89,22 @@ export const useDeleteTag = (workspaceId?: string, onCallback?: () => void) => {
         },
         onSuccess: (_, tagId) => {
             cache.removeTag(tagId);
-            onCallback?.();
         },
     });
 };
 
-export const useAssignTag = (onCallback?: (response: TagType) => void) =>
+export const useAssignTag = () =>
     useMutation({
         mutationFn: async ({ taskId, tagId }: { taskId: string; tagId: string }) => {
             const { data } = await api.post<TagType>(`/tasks/${taskId}/tags/${tagId}/assign`);
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
-        },
     });
 
-export const useUnassignTag = (onCallback?: (response: TagType) => void) =>
+export const useUnassignTag = () =>
     useMutation({
         mutationFn: async ({ taskId, tagId }: { taskId: string; tagId: string }) => {
             const { data } = await api.delete<TagType>(`/tasks/${taskId}/tags/${tagId}/unassign`);
             return data;
-        },
-        onSuccess: (response) => {
-            onCallback?.(response);
         },
     });

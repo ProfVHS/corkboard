@@ -16,7 +16,7 @@ type UpdateUserData = {
     remove_avatar?: boolean;
 };
 
-export const useUpdateUser = (onCallback?: (response: UserSettings) => void) => {
+export const useUpdateUser = () => {
     const { user, setUser } = useAuth();
     const workspaceId = useWorkspaceStore((s) => s.workspace?.id);
     const collaborators = useCollaboratorsCache(workspaceId);
@@ -29,12 +29,11 @@ export const useUpdateUser = (onCallback?: (response: UserSettings) => void) => 
         onSuccess: (response, { userId }) => {
             if (user?.id === userId) setUser({ ...user, ...response });
             collaborators.updateCollaborator(userId, response);
-            onCallback?.(response);
         },
     });
 };
 
-export const useUpdatePreferences = (onCallback?: (response: UserSettings) => void) => {
+export const useUpdatePreferences = () => {
     const { user, setUser } = useAuth();
 
     return useMutation({
@@ -44,12 +43,11 @@ export const useUpdatePreferences = (onCallback?: (response: UserSettings) => vo
         },
         onSuccess: (response) => {
             if (user) setUser({ ...user, ...response });
-            onCallback?.(response);
         },
     });
 };
 
-export const useDeleteUser = (onCallback?: (response: MessageResponse) => void) => {
+export const useDeleteUser = () => {
     const queryClient = useQueryClient();
     const { user, setUser } = useAuth();
     const workspaceId = useWorkspaceStore((s) => s.workspace?.id);
@@ -59,46 +57,36 @@ export const useDeleteUser = (onCallback?: (response: MessageResponse) => void) 
             const { data } = await api.delete<MessageResponse>(`/users/${userId}`);
             return data;
         },
-        onSuccess: (response, userId) => {
+        onSuccess: (_, userId) => {
             if (user?.id === userId) setUser(null);
             queryClient.invalidateQueries({ queryKey: workspaceKeys.collaborators(workspaceId) });
-            onCallback?.(response);
         },
     });
 };
 
-export const useGetUsers = (onCallback?: (response: UserSettings[]) => void) => {
+export const useGetUsers = () => {
     return useMutation({
         mutationFn: async () => {
             const { data } = await api.get<UserSettings[]>(`/users`);
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
-        },
     });
 };
 
-export const useGetUser = (onCallback?: (response: UserSettings) => void) => {
+export const useGetUser = () => {
     return useMutation({
         mutationFn: async (userId: string) => {
             const { data } = await api.get<UserSettings>(`/users/${userId}`);
             return data;
         },
-        onSuccess: (response) => {
-            onCallback?.(response);
-        },
     });
 };
 
-export const useGetMe = (onCallback?: (response: MeResponse) => void) => {
+export const useGetMe = () => {
     return useMutation({
         mutationFn: async () => {
             const { data } = await api.get<MeResponse>(`/users/me`);
             return data;
-        },
-        onSuccess: (response) => {
-            onCallback?.(response);
         },
     });
 };
