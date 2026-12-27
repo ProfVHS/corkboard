@@ -25,7 +25,7 @@ const DocumentPage = ({ document }: DocumentPageProps) => {
         const trimmed = value.trim();
 
         if (trimmed && trimmed !== document.name) {
-            updateDocument({ id: document.id, data: { name: trimmed } }, { onError: () => setDocumentName(document.name) });
+            updateDocument({ documentId: document.id, payload: { name: trimmed } }, { onError: () => setDocumentName(document.name) });
         } else {
             setDocumentName(document.name);
         }

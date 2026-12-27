@@ -2,13 +2,16 @@ import { useMemo } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import type { DocumentType } from "@/types/DocumentType.ts";
 import { documentKeys } from "@/query/queryKeys.ts";
-import documentsApi from "@/api/documents.ts";
 import { STALE_TIME } from "@/global/utils.ts";
+import { api } from "@/api";
 
 export const useDocuments = <T = DocumentType[]>(workspaceId?: string, select?: (d: DocumentType[]) => T) => {
     return useQuery({
         queryKey: documentKeys.list(workspaceId),
-        queryFn: () => documentsApi.getAll(workspaceId!),
+        queryFn: async () => {
+            const { data } = await api.get<DocumentType[]>(`/documents`, { params: { workspace_id: workspaceId } });
+            return data;
+        },
         enabled: !!workspaceId,
         staleTime: STALE_TIME,
         select,
@@ -38,8 +41,11 @@ export const useCreateDocument = (workspaceId?: string) => {
     const cache = useDocumentsCache(workspaceId);
 
     return useMutation({
-        mutationFn: () => documentsApi.create(workspaceId!),
-        onSuccess: (document) => cache.addDocument(document),
+        mutationFn: async () => {
+            const { data } = await api.post<DocumentType>(`/documents`, { workspace_id: workspaceId });
+            return data;
+        },
+        onSuccess: (response) => cache.addDocument(response),
     });
 };
 
@@ -47,8 +53,11 @@ export const useUpdateDocument = (workspaceId?: string) => {
     const cache = useDocumentsCache(workspaceId);
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: Partial<DocumentType> }) => documentsApi.update(id, data),
-        onSuccess: (document) => cache.updateDocument(document.id, document),
+        mutationFn: async ({ documentId, payload }: { documentId: string; payload: Partial<DocumentType> }) => {
+            const { data } = await api.put<DocumentType>(`/documents/${documentId}`, payload);
+            return data;
+        },
+        onSuccess: (response) => cache.updateDocument(response.id, response),
     });
 };
 
@@ -56,7 +65,10 @@ export const useDeleteDocument = (workspaceId?: string) => {
     const cache = useDocumentsCache(workspaceId);
 
     return useMutation({
-        mutationFn: (documentId: string) => documentsApi.delete(documentId),
+        mutationFn: async (documentId: string) => {
+            const { data } = await api.delete<DocumentType>(`/documents/${documentId}`);
+            return data;
+        },
         onSuccess: (_, documentId) => cache.removeDocument(documentId),
     });
 };
