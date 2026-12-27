@@ -226,6 +226,37 @@ class TasksController < ApplicationController
     render "tasks/show"
   end
 
+  def set_review
+    @task = reviewable_task
+
+    unless @task.review_pending?
+      return render json: { error: "Task must be in review" }, status: :unprocessable_entity
+    end
+
+    TaskReview.create!(task: @task) { |r| r.user = current_user }
+
+    if @task.release_id.present?
+      ReleaseBroadcaster.broadcast(@task.release_id, "update_task", task: @task.as_broadcast)
+    else
+      WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_backlog_task", task: @task.as_broadcast)
+    end
+
+    render "tasks/show"
+  end
+
+  def remove_review
+    @task = reviewable_task
+    @task.task_review&.destroy
+
+    if @task.release_id.present?
+      ReleaseBroadcaster.broadcast(@task.release_id, "update_task", task: @task.as_broadcast)
+    else
+      WorkspaceBroadcaster.broadcast(@task.workspace_id, "update_backlog_task", task: @task.as_broadcast)
+    end
+
+    render "tasks/show"
+  end
+
   private
 
   UPDATE_PARAMS = [ :name, :priority, :start_date, :due_date, blocked_by_ids: [] ]
@@ -238,5 +269,9 @@ class TasksController < ApplicationController
 
   def tasks_params
     params.permit(ALLOWED_PARAMS)
+  end
+
+  def reviewable_task
+    Task.where(workspace_id: current_user.workspace_ids).find(params[:id])
   end
 end

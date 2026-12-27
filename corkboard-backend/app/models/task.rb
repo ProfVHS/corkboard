@@ -39,6 +39,8 @@ class Task < ApplicationRecord
   has_many :tasks_users, dependent: :destroy
   has_many :users, through: :tasks_users
   has_one :document, dependent: :destroy
+  has_one :task_review, dependent: :destroy
+  has_one :reviewer, through: :task_review, source: :user
 
   has_many :blocked_tasks, dependent: :destroy
   has_many :blocked_by, through: :blocked_tasks, source: :blocked_by_task
@@ -50,6 +52,7 @@ class Task < ApplicationRecord
   before_validation :generate_code_name, on: :create
   before_save :clear_release_id_for_backlog
   after_save :release_blocked_tasks, if: -> { saved_change_to_status? && accepted? }
+  after_save -> { task_review&.destroy }, if: -> { saved_change_to_status? && !review_pending? }
 
   enum :status, {
     backlog: "backlog",
@@ -70,7 +73,9 @@ class Task < ApplicationRecord
   acts_as_list scope: [:release_id, :status], column: :position, top_of_list: 0
 
   scope :with_broadcast_includes, -> {
-    includes(:tags, :blocked_by, users: { avatar_attachment: :blob })
+    includes(:tags, :blocked_by,
+             users: { avatar_attachment: :blob },
+             reviewer: { avatar_attachment: :blob })
   }
 
   def clear_release_id_for_backlog
@@ -94,7 +99,8 @@ class Task < ApplicationRecord
       workspace_id: workspace_id,
       tags: tag_ids,
       blocked_by: blocked_by,
-      users: users.map { |u| { id: u.id, username: u.username, color: u.color, avatar_url: u.avatar_url } }
+      users: users.map { |u| { id: u.id, username: u.username, color: u.color, avatar_url: u.avatar_url } },
+      reviewer: reviewer && { id: reviewer.id, username: reviewer.username, color: reviewer.color }
     }
   end
 

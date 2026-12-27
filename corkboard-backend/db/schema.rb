@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_123449) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_203911) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -97,6 +97,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_123449) do
     t.uuid "workspace_id", null: false
     t.index ["workspace_id", "name"], name: "index_tags_on_workspace_id_and_name"
     t.index ["workspace_id"], name: "index_tags_on_workspace_id"
+  end
+
+  create_table "task_reviews", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.uuid "task_id", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["task_id"], name: "index_task_reviews_on_task_id", unique: true
+    t.index ["user_id"], name: "index_task_reviews_on_user_id"
   end
 
   create_table "tasks", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -202,6 +211,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_123449) do
   add_foreign_key "documents", "workspaces", on_delete: :cascade
   add_foreign_key "releases", "workspaces", on_delete: :cascade
   add_foreign_key "tags", "workspaces"
+  add_foreign_key "task_reviews", "tasks"
+  add_foreign_key "task_reviews", "users"
   add_foreign_key "tasks", "releases", on_delete: :cascade
   add_foreign_key "tasks", "workspaces", on_delete: :cascade
   add_foreign_key "tasks_tags", "tags"

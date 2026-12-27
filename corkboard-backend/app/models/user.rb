@@ -49,6 +49,7 @@ class User < ApplicationRecord
   has_many :owned_workspaces, class_name: "Workspace", foreign_key: :owner_id, inverse_of: :owner, dependent: :destroy
   has_many :tasks_users, dependent: :destroy
   has_many :tasks, through: :tasks_users
+  has_many :task_reviews, dependent: :destroy
   has_one :user_preference, dependent: :destroy
   belongs_to :last_workspace, class_name: "Workspace", optional: true
 

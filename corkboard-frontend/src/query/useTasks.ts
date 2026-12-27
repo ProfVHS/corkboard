@@ -287,3 +287,27 @@ export const useMoveTaskToNextRelease = () => {
         onSuccess: applyState,
     });
 };
+
+export const useSetReview = () => {
+    const cache = useTaskCache();
+
+    return useMutation({
+        mutationFn: async (taskId: string) => {
+            const { data } = await api.post<TaskType>(`/tasks/${taskId}/set_review`);
+            return data;
+        },
+        onSuccess: (response) => cache.updateTask(response.id, response),
+    });
+};
+
+export const useRemoveReview = () => {
+    const cache = useTaskCache();
+
+    return useMutation({
+        mutationFn: async (taskId: string) => {
+            const { data } = await api.delete<TaskType>(`/tasks/${taskId}/remove_review`);
+            return data;
+        },
+        onSuccess: (response) => cache.updateTask(response.id, response),
+    });
+};

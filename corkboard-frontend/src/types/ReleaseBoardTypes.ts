@@ -16,6 +16,7 @@ export type TaskType = {
     start_date: string | null;
     due_date: string | null;
     blocked_by: TaskType[];
+    reviewer: User | null;
 };
 
 export type Column = {

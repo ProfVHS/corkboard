@@ -37,6 +37,8 @@ Rails.application.routes.draw do
       delete :unblock
       post :assign
       delete :unassign
+      post :set_review
+      delete :remove_review
     end
     resources :tags, only: [] do
       member do

@@ -19,7 +19,16 @@ import TagList from "@/features/Task/TagList.tsx";
 import Modal from "@/ui/Modal/Modal.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
 import DependencySelect from "@/features/Task/Select.tsx";
-import { useBlockTask, useDeleteTask, useMoveTask, useMoveTaskToNextRelease, useUnblockTask, useUpdateTask } from "@/query/useTasks.ts";
+import {
+    useBlockTask,
+    useDeleteTask,
+    useMoveTask,
+    useMoveTaskToNextRelease,
+    useRemoveReview,
+    useSetReview,
+    useUnblockTask,
+    useUpdateTask,
+} from "@/query/useTasks.ts";
 
 type TaskProps = {
     task: TaskType;
@@ -57,6 +66,8 @@ export const Task = memo(({ task }: TaskProps) => {
     const { mutate: moveTask } = useMoveTask();
     const { mutate: moveTaskToNextRelease } = useMoveTaskToNextRelease();
     const { mutate: deleteTask } = useDeleteTask();
+    const { mutate: setReview } = useSetReview();
+    const { mutate: removeReview } = useRemoveReview();
 
     commitRef.current = () => {
         const name = (getValues("name") ?? "").trim();
@@ -124,7 +135,7 @@ export const Task = memo(({ task }: TaskProps) => {
             [
                 { type: "button", label: "Rename", icon: "edit", onClick: () => setIsEditing(true) },
                 { type: "hr" },
-                {
+                task.blocked_by?.length == 0 && {
                     type: "button",
                     label: "Block",
                     icon: "lock",
@@ -142,6 +153,20 @@ export const Task = memo(({ task }: TaskProps) => {
                         setIsOpen(true);
                     },
                 },
+                task.status === "review_pending" &&
+                    !task.reviewer && {
+                        type: "button",
+                        label: "Set reviewer",
+                        icon: "unlock",
+                        onClick: () => setReview(task.id),
+                    },
+                task.status === "review_pending" &&
+                    task.reviewer && {
+                        type: "button",
+                        label: "Remove reviewer",
+                        icon: "unlock",
+                        onClick: () => removeReview(task.id),
+                    },
                 task.status === "backlog" &&
                     currentRelease && {
                         type: "button",
@@ -175,6 +200,7 @@ export const Task = memo(({ task }: TaskProps) => {
             task.blocked_by,
             task.status,
             task.id,
+            task.reviewer,
             currentRelease,
             nextRelease,
             activeReleaseId,
