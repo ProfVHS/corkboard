@@ -38,7 +38,7 @@ export const ReleasesPage = () => {
     };
 
     const handleEdit = (releaseId: string, name: string) => {
-        updateRelease({ id: releaseId, data: { name } }, { onSuccess: () => setReleaseToEdit(null) });
+        updateRelease({ releaseId: releaseId, payload: { name } }, { onSuccess: () => setReleaseToEdit(null) });
     };
 
     if (isLoading) return <Loading overlay={true} />;

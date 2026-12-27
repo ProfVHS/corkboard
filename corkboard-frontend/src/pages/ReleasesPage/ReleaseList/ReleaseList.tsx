@@ -71,7 +71,7 @@ const ReleaseList = ({ columnId, releases, onEdit, onDelete, readOnly }: Release
                     }
                 });
 
-                moveRelease({ id: releaseId, data: { workspace_id: workspace!.id, status: columnId, position: index } });
+                moveRelease({ releaseId: releaseId, payload: { workspace_id: workspace!.id, status: columnId, position: index } });
             },
         });
     });

@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReleaseType } from "@/types/ReleaseType.ts";
 import { releaseKeys } from "./queryKeys.ts";
-import releasesApi from "@/api/releases.ts";
 import { STALE_TIME } from "@/global/utils.ts";
+import { api } from "@/api";
 
 const selectAll = (d: ReleaseType[]) => d;
 const selectCurrent = (d: ReleaseType[]) => d.find((r) => r.current) ?? null;
@@ -15,7 +15,10 @@ const selectCompleted = (d: ReleaseType[]) => d.filter((r) => r.status === "COMP
 const useReleasesQuery = <T>(workspaceId: string | undefined, select: (d: ReleaseType[]) => T) => {
     return useQuery({
         queryKey: releaseKeys.list(workspaceId),
-        queryFn: () => releasesApi.getAll(workspaceId!),
+        queryFn: async () => {
+            const { data } = await api.get<ReleaseType[]>(`/releases`, { params: { workspace_id: workspaceId } });
+            return data;
+        },
         enabled: !!workspaceId,
         staleTime: STALE_TIME,
         select,
@@ -53,7 +56,10 @@ export const useCreateRelease = (workspaceId?: string) => {
     const cache = useReleasesCache(workspaceId);
 
     return useMutation({
-        mutationFn: (data: Partial<ReleaseType> & { workspace_id: string }) => releasesApi.create({ ...data, workspace_id: workspaceId! }),
+        mutationFn: async (payload: Partial<ReleaseType> & { workspace_id: string }) => {
+            const { data } = await api.post<ReleaseType>(`/releases`, payload);
+            return data;
+        },
         onSuccess: (release) => cache.addRelease(release),
     });
 };
@@ -62,7 +68,10 @@ export const useUpdateRelease = (workspaceId?: string) => {
     const cache = useReleasesCache(workspaceId);
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: Partial<ReleaseType> }) => releasesApi.update(id, data),
+        mutationFn: async ({ releaseId, payload }: { releaseId: string; payload: Partial<ReleaseType> }) => {
+            const { data } = await api.put<ReleaseType>(`/releases/${releaseId}`, payload);
+            return data;
+        },
         onSuccess: (release) => cache.updateRelease(release),
     });
 };
@@ -71,7 +80,10 @@ export const useDeleteRelease = (workspaceId?: string) => {
     const cache = useReleasesCache(workspaceId);
 
     return useMutation({
-        mutationFn: (releaseId: string) => releasesApi.delete(releaseId),
+        mutationFn: async (releaseId: string) => {
+            const { data } = await api.delete<ReleaseType[]>(`/releases/${releaseId}`);
+            return data;
+        },
         onSuccess: (releases) => cache.setReleases(releases),
     });
 };
@@ -80,7 +92,10 @@ export const useMoveRelease = (workspaceId?: string) => {
     const cache = useReleasesCache(workspaceId);
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: Partial<ReleaseType> & { workspace_id: string } }) => releasesApi.move(id, data),
+        mutationFn: async ({ releaseId, payload }: { releaseId: string; payload: Partial<ReleaseType> & { workspace_id: string } }) => {
+            const { data } = await api.put<ReleaseType[]>(`/releases/${releaseId}/move`, payload);
+            return data;
+        },
         onSuccess: (releases) => cache.setReleases(releases),
     });
 };
