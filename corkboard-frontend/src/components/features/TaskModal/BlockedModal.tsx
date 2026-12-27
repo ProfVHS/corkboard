@@ -19,11 +19,11 @@ const BlockedModal = ({ task }: BlockedModalProps) => {
     const { mutate: blockTask } = useBlockTask();
 
     const handleUnblock = (blocker: TaskType) => {
-        unblockTask({ id: task.id, blockedByIds: [blocker.id] });
+        unblockTask({ taskId: task.id, blockedByIds: [blocker.id] });
     };
 
     const handleUnblockAll = () => {
-        blockTask({ id: task.id, blockedByIds: task.blocked_by.flatMap((b) => b.id) });
+        blockTask({ taskId: task.id, blockedByIds: task.blocked_by.flatMap((b) => b.id) });
     };
 
     return (

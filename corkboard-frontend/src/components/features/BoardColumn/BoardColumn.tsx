@@ -82,7 +82,7 @@ export const BoardColumn = memo(({ columnId, releaseId, tasks, isCreateTaskOpen,
                 const diffColumn = fromStatus !== columnId;
                 const payload = diffColumn ? { status: columnId, position: index, release_id: releaseId } : { position: index };
 
-                moveTask({ id: taskId, data: payload });
+                moveTask({ taskId: taskId, payload: payload });
             },
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps

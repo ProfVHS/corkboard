@@ -9,7 +9,7 @@ const usePriorityPopover = ({ taskId, taskPriority }: usePriorityPopoverProps) =
     const { mutate: updateTask } = useUpdateTask();
 
     const handleUpdateTaskStatus = (priority: string) => {
-        updateTask({ id: taskId, data: { priority: taskPriority === priority ? null : priority } });
+        updateTask({ taskId: taskId, payload: { priority: taskPriority === priority ? null : priority } });
     };
 
     return { handleUpdateTaskStatus };

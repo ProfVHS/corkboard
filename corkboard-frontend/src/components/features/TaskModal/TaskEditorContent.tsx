@@ -31,7 +31,7 @@ export const TaskEditorContent = ({ task, className }: TaskEditorContentProps) =
         if (!trimmed || !task || task.name === trimmed) return;
 
         if (task && task.name !== trimmed) {
-            updateTask({ id: task.id, data: { name: trimmed } });
+            updateTask({ taskId: task.id, payload: { name: trimmed } });
         }
     };
 

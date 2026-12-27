@@ -59,7 +59,7 @@ const DatesPopover = ({ taskId, taskStartDate, taskDueDate }: DatesPopoverProps)
     const applyRange = (next: DateRange | undefined) => {
         const changes = { start_date: toApi(next?.from), due_date: toApi(next?.to) };
         setDraft(null);
-        updateTask({ id: taskId, data: changes });
+        updateTask({ taskId: taskId, payload: changes });
     };
 
     const handleDayClick = (day: Date) => {

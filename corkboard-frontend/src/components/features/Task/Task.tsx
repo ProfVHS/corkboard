@@ -67,7 +67,7 @@ export const Task = memo(({ task }: TaskProps) => {
             return;
         }
 
-        updateTask({ id: taskId, data: { name } }, { onSuccess: () => setIsEditing(false) });
+        updateTask({ taskId: taskId, payload: { name } }, { onSuccess: () => setIsEditing(false) });
     };
 
     const handleBlockTask = () => {
@@ -81,8 +81,8 @@ export const Task = memo(({ task }: TaskProps) => {
             return;
         }
 
-        if (toAdd.length > 0) blockTask({ id: taskId, blockedByIds: toAdd }, { onSuccess: () => setShowBlockModal(false) });
-        if (toRemove.length > 0) unblockTask({ id: taskId, blockedByIds: toRemove }, { onSuccess: () => setShowBlockModal(false) });
+        if (toAdd.length > 0) blockTask({ taskId: taskId, blockedByIds: toAdd }, { onSuccess: () => setShowBlockModal(false) });
+        if (toRemove.length > 0) unblockTask({ taskId: taskId, blockedByIds: toRemove }, { onSuccess: () => setShowBlockModal(false) });
     };
 
     useEffect(() => {
@@ -147,20 +147,20 @@ export const Task = memo(({ task }: TaskProps) => {
                         type: "button",
                         label: "Move To Current Release",
                         icon: "boxArrowUp",
-                        onClick: () => moveTask({ id: task.id, data: { status: "todo", release_id: currentRelease.id } }),
+                        onClick: () => moveTask({ taskId: task.id, payload: { status: "todo", release_id: currentRelease.id } }),
                     },
                 nextRelease &&
                     (activeReleaseId !== nextRelease.id || task.status === "backlog") && {
                         type: "button",
                         label: "Move To Next Release",
                         icon: "boxArrowUp",
-                        onClick: () => moveTaskToNextRelease({ id: task.id, openReleaseId: activeReleaseId! }),
+                        onClick: () => moveTaskToNextRelease({ taskId: task.id, openReleaseId: activeReleaseId! }),
                     },
                 task.status !== "backlog" && {
                     type: "button",
                     label: "Move To Backlog",
                     icon: "boxArrowDown",
-                    onClick: () => moveTask({ id: task.id, data: { status: "backlog", release_id: null } }),
+                    onClick: () => moveTask({ taskId: task.id, payload: { status: "backlog", release_id: null } }),
                 },
                 { type: "hr" },
                 {

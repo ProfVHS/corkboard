@@ -29,7 +29,7 @@ const TaskStatusPopover = ({ taskId, taskStatus }: TaskStatusPopoverProps) => {
     const handleUpdateTaskStatus = (value: string) => {
         if (taskStatus === value) return;
 
-        moveTask({ id: taskId, data: { status: value as TaskStatus, release_id: value === "backlog" ? null : release!.id } });
+        moveTask({ taskId: taskId, payload: { status: value as TaskStatus, release_id: value === "backlog" ? null : release!.id } });
     };
 
     return (

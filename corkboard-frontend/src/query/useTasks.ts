@@ -4,10 +4,10 @@ import type { TaskType } from "@/types/ReleaseBoardTypes.ts";
 import { taskKeys } from "@/query/queryKeys.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
 import { useCurrentRelease } from "@/query/useReleases.ts";
-import tasksApi from "@/api/tasks.ts";
 import type { TaskStateResponse } from "@/types/ResponsesType.ts";
 import { BOARD_COLUMNS, STALE_TIME } from "@/global/utils.ts";
 import { api } from "@/api";
+import type { DocumentType } from "@/types/DocumentType.ts";
 
 type QueryOpts = { refetchOnMount?: boolean | "always"; staleTime?: number };
 
@@ -19,7 +19,10 @@ const selectSorted = (tasks: TaskType[]) => [...tasks].sort(bySort);
 const boardQuery = (releaseId?: string) =>
     queryOptions({
         queryKey: taskKeys.board(releaseId),
-        queryFn: async () => tasksApi.getAll(releaseId!),
+        queryFn: async () => {
+            const { data } = await api.get<TaskType[]>(`/tasks`, { params: { release_id: releaseId } });
+            return data;
+        },
         enabled: !!releaseId,
         staleTime: STALE_TIME,
     });
@@ -161,7 +164,10 @@ export const useAllTasks = () => {
 export const useTaskDocument = (taskId?: string) =>
     useQuery({
         queryKey: taskKeys.document(taskId),
-        queryFn: () => tasksApi.getDocument(taskId!),
+        queryFn: async () => {
+            const { data } = await api.get<DocumentType>(`/tasks/${taskId}/document`);
+            return data;
+        },
         enabled: !!taskId,
     });
 
@@ -169,7 +175,10 @@ export const useCreateTask = () => {
     const cache = useTaskCache();
 
     return useMutation({
-        mutationFn: (data: Partial<TaskType>) => tasksApi.create(data),
+        mutationFn: async (payload: Partial<TaskType>) => {
+            const { data } = await api.post<TaskType>(`/tasks`, payload);
+            return data;
+        },
         onSuccess: (task) => cache.addTask(task),
     });
 };
@@ -178,7 +187,10 @@ export const useUpdateTask = () => {
     const cache = useTaskCache();
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: Partial<TaskType & { user_id: string | null }> }) => tasksApi.update(id, data),
+        mutationFn: async ({ taskId, payload }: { taskId: string; payload: Partial<TaskType & { user_id: string | null }> }) => {
+            const { data } = await api.put<TaskType>(`/tasks/${taskId}`, payload);
+            return data;
+        },
         onSuccess: (task) => cache.updateTask(task.id, task),
     });
 };
@@ -187,7 +199,10 @@ export const useBlockTask = () => {
     const cache = useTaskCache();
 
     return useMutation({
-        mutationFn: ({ id, blockedByIds }: { id: string; blockedByIds: string[] }) => tasksApi.block(id, blockedByIds),
+        mutationFn: async ({ taskId, blockedByIds }: { taskId: string; blockedByIds: string[] }) => {
+            const { data } = await api.put<TaskType>(`/tasks/${taskId}/block`, { blocked_by_ids: blockedByIds });
+            return data;
+        },
         onSuccess: (task) => cache.updateTask(task.id, task),
     });
 };
@@ -196,7 +211,10 @@ export const useUnblockTask = () => {
     const cache = useTaskCache();
 
     return useMutation({
-        mutationFn: ({ id, blockedByIds }: { id: string; blockedByIds: string[] }) => tasksApi.unblock(id, blockedByIds),
+        mutationFn: async ({ taskId, blockedByIds }: { taskId: string; blockedByIds: string[] }) => {
+            const { data } = await api.delete<TaskType>(`/tasks/${taskId}/unblock`, { params: { blocked_by_ids: blockedByIds } });
+            return data;
+        },
         onSuccess: (task) => cache.updateTask(task.id, task),
     });
 };
@@ -205,7 +223,10 @@ export const useAssignUser = () => {
     const cache = useTaskCache();
 
     return useMutation({
-        mutationFn: ({ taskId, userId }: { taskId: string; userId: string }) => tasksApi.assign(taskId, userId),
+        mutationFn: async ({ taskId, userId }: { taskId: string; userId: string }) => {
+            const { data } = await api.post<TaskType>(`/tasks/${taskId}/assign`, { user_id: userId });
+            return data;
+        },
         onSuccess: (task) => cache.updateTask(task.id, task),
     });
 };
@@ -214,7 +235,10 @@ export const useUnassignUser = () => {
     const cache = useTaskCache();
 
     return useMutation({
-        mutationFn: ({ taskId, userId }: { taskId: string; userId: string }) => tasksApi.unassign(taskId, userId),
+        mutationFn: async ({ taskId, userId }: { taskId: string; userId: string }) => {
+            const { data } = await api.delete<TaskType>(`/tasks/${taskId}/unassign`, { params: { user_id: userId } });
+            return data;
+        },
         onSuccess: (task) => cache.updateTask(task.id, task),
     });
 };
@@ -232,7 +256,10 @@ export const useDeleteTask = () => {
     const applyState = useApplyTaskState();
 
     return useMutation({
-        mutationFn: (taskId: string) => tasksApi.delete(taskId),
+        mutationFn: async (taskId: string) => {
+            const { data } = await api.delete<TaskStateResponse>(`/tasks/${taskId}`);
+            return data;
+        },
         onSuccess: applyState,
     });
 };
@@ -241,7 +268,10 @@ export const useMoveTask = () => {
     const applyState = useApplyTaskState();
 
     return useMutation({
-        mutationFn: ({ id, data }: { id: string; data: Partial<TaskType> }) => tasksApi.move(id, data),
+        mutationFn: async ({ taskId, payload }: { taskId: string; payload: Partial<TaskType> }) => {
+            const { data } = await api.put<TaskStateResponse>(`/tasks/${taskId}/move`, payload);
+            return data;
+        },
         onSuccess: applyState,
     });
 };
@@ -250,7 +280,10 @@ export const useMoveTaskToNextRelease = () => {
     const applyState = useApplyTaskState();
 
     return useMutation({
-        mutationFn: ({ id, openReleaseId }: { id: string; openReleaseId: string }) => tasksApi.moveToNextRelease(id, openReleaseId),
+        mutationFn: async ({ taskId, openReleaseId }: { taskId: string; openReleaseId: string }) => {
+            const { data } = await api.put<TaskStateResponse>(`/tasks/${taskId}/move_to_next_release`, { open_release_id: openReleaseId });
+            return data;
+        },
         onSuccess: applyState,
     });
 };
