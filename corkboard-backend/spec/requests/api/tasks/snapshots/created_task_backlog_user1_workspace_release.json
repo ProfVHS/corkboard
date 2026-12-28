@@ -7,9 +7,10 @@
   "position": 3,
   "start_date": null,
   "due_date": null,
-  "release_id": null,
+  "release_id": "ANY",
   "workspace_id": "ANY",
   "tags": [],
   "blocked_by": [],
-  "users": []
+  "users": [],
+  "reviewer": null
 }

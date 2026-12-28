@@ -22,7 +22,8 @@
           "color": "#111111",
           "avatar_url": null
         }
-      ]
+      ],
+      "reviewer": null
     },
     {
       "id": "ANY",
@@ -53,7 +54,8 @@
           "due_date": "2022-10-18"
         }
       ],
-      "users": []
+      "users": [],
+      "reviewer": null
     }
   ],
   "release_id": "ANY"

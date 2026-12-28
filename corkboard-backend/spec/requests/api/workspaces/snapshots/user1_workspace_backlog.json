@@ -12,7 +12,8 @@
     "workspace_id": "ANY",
     "tags": [],
     "blocked_by": [],
-    "users": []
+    "users": [],
+    "reviewer": null
   },
   {
     "id": "ANY",
@@ -27,6 +28,7 @@
     "workspace_id": "ANY",
     "tags": [],
     "blocked_by": [],
-    "users": []
+    "users": [],
+    "reviewer": null
   }
 ]

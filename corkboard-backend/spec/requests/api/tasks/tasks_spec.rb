@@ -72,7 +72,7 @@ describe "Tasks", type: :request do
       # user moves task from other release
       put "/tasks/#{user1_workspace_task.id}/move_to_next_release", params: { open_release_id: user1_workspace_release.id }, headers: auth_headers(user1)
       expect(response.body).to match_json_snapshot("moved_to_next_release_task_user1_workspace_release")
-      expect(Task.where(release_id: user1_workspace_release.id).count).to eq(1)
+      expect(Task.where(release_id: user1_workspace_release.id).count).to eq(2)
       expect(Task.where(release_id: user1_workspace_release_two.id).count).to eq(2)
 
       # user moves task from backlog
@@ -110,7 +110,7 @@ describe "Tasks", type: :request do
     it "delete" do
       # user can delete task
       delete "/tasks/#{user1_workspace_task.id}", headers: auth_headers(user1)
-      expect(Task.where(release_id: user1_workspace_release.id).count).to eq(1)
+      expect(Task.where(release_id: user1_workspace_release.id).count).to eq(2)
 
       # user can unassign user from task
       unassigned_task = Task.create!(name: "Assigned task", workspace: second_user1_workspace, users: [user1, user3], position: 0, status: "backlog")

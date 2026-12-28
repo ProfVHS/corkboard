@@ -13,7 +13,8 @@
       "workspace_id": "ANY",
       "tags": [],
       "blocked_by": [],
-      "users": []
+      "users": [],
+      "reviewer": null
     }
   ],
   "board_tasks": [
@@ -30,7 +31,8 @@
       "workspace_id": "ANY",
       "tags": [],
       "blocked_by": [],
-      "users": []
+      "users": [],
+      "reviewer": null
     },
     {
       "id": "ANY",
@@ -55,7 +57,8 @@
           "color": "#111111",
           "avatar_url": null
         }
-      ]
+      ],
+      "reviewer": null
     },
     {
       "id": "ANY",
@@ -70,7 +73,8 @@
       "workspace_id": "ANY",
       "tags": [],
       "blocked_by": [],
-      "users": []
+      "users": [],
+      "reviewer": null
     },
     {
       "id": "ANY",
@@ -85,7 +89,8 @@
       "workspace_id": "ANY",
       "tags": [],
       "blocked_by": [],
-      "users": []
+      "users": [],
+      "reviewer": null
     }
   ],
   "release_id": "ANY"

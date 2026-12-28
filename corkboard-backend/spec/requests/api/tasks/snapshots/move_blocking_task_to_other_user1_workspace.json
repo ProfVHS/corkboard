@@ -23,7 +23,8 @@
           "color": "#111111",
           "avatar_url": null
         }
-      ]
+      ],
+      "reviewer": null
     },
     {
       "id": "ANY",
@@ -47,7 +48,8 @@
           "color": "#111111",
           "avatar_url": null
         }
-      ]
+      ],
+      "reviewer": null
     },
     {
       "id": "ANY",
@@ -78,7 +80,8 @@
           "due_date": null
         }
       ],
-      "users": []
+      "users": [],
+      "reviewer": null
     }
   ],
   "release_id": "ANY"

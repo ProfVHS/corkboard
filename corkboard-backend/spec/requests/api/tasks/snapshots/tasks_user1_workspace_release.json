@@ -22,7 +22,8 @@
         "color": "#111111",
         "avatar_url": null
       }
-    ]
+    ],
+    "reviewer": null
   },
   {
     "id": "ANY",
@@ -46,7 +47,8 @@
         "color": "#111111",
         "avatar_url": null
       }
-    ]
+    ],
+    "reviewer": null
   },
   {
     "id": "ANY",
@@ -77,6 +79,7 @@
         "workspace_id": "ANY"
       }
     ],
-    "users": []
+    "users": [],
+    "reviewer": null
   }
 ]
