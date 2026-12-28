@@ -100,7 +100,7 @@ class Task < ApplicationRecord
       tags: tag_ids,
       blocked_by: blocked_by,
       users: users.map { |u| { id: u.id, username: u.username, color: u.color, avatar_url: u.avatar_url } },
-      reviewer: reviewer && { id: reviewer.id, username: reviewer.username, color: reviewer.color }
+      reviewer: reviewer && { id: reviewer.id, username: reviewer.username, color: reviewer.color, avatar_url: reviewer.avatar_url }
     }
   end
 

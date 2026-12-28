@@ -29,6 +29,7 @@ import {
     useUnblockTask,
     useUpdateTask,
 } from "@/query/useTasks.ts";
+import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
 
 type TaskProps = {
     task: TaskType;
@@ -254,7 +255,16 @@ export const Task = memo(({ task }: TaskProps) => {
                     )}
                 </div>
 
-                {workspace?.code_prefix_enabled && <div className="code-prefix">{task.code_name}</div>}
+                {(workspace?.code_prefix_enabled || task.reviewer) && (
+                    <div className="code-prefix">
+                        {task.reviewer && (
+                            <span className="review-avatar" style={{ color: task.reviewer?.color }}>
+                                <UserAvatar user={task.reviewer} />
+                            </span>
+                        )}
+                        {workspace?.code_prefix_enabled && task.code_name}
+                    </div>
+                )}
 
                 {user?.preferences.show_board_tags && <TagList tags={tags} />}
             </div>

@@ -87,8 +87,33 @@
     position: absolute;
     bottom: 7px;
     right: 10px;
-
     color: #5a5a5a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .review-avatar {
+      position: relative;
+      display: flex;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 0.2rem;
+        box-shadow: 0 0 5px 2px currentColor;
+        animation: review-breath 2.4s ease-in-out infinite;
+        will-change: opacity, transform;
+      }
+    }
+
+    .user-avatar {
+      position: relative;
+      width: 18px;
+      height: 18px;
+      animation: review-fade 2.4s ease-in-out infinite;
+      will-change: opacity;
+    }
   }
 
   .tags {
@@ -137,4 +162,20 @@
     gap: 20px;
     padding: 20px;
   }
+}
+
+@keyframes review-breath {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes review-fade {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
 }
