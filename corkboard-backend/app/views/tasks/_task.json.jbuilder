@@ -9,3 +9,11 @@ end
 json.users task.users do |user|
   json.extract! user, :id, :username, :color, :avatar_url
 end
+
+if task.reviewer
+  json.reviewer do
+    json.extract! task.reviewer, :id, :username, :color, :avatar_url
+  end
+else
+  json.reviewer nil
+end

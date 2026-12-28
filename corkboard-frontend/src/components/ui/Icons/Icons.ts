@@ -34,6 +34,8 @@ import show from "./svgs/show.svg?react";
 import magnifyingGlass from "./svgs/magnigying-glass.svg?react";
 import caret from "./svgs/caret.svg?react";
 import caretDouble from "./svgs/caret-double.svg?react";
+import userCheck from "./svgs/user-check.svg?react";
+import userX from "./svgs/user-x.svg?react";
 
 import bold from "./svgs/bold.svg?react";
 import italic from "./svgs/italic.svg?react";
@@ -107,4 +109,6 @@ export const icons = {
     magnifyingGlass,
     caret,
     caretDouble,
+    userCheck,
+    userX,
 };

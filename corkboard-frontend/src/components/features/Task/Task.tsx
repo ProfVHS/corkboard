@@ -158,14 +158,14 @@ export const Task = memo(({ task }: TaskProps) => {
                     !task.reviewer && {
                         type: "button",
                         label: "Set reviewer",
-                        icon: "unlock",
+                        icon: "userCheck",
                         onClick: () => setReview(task.id),
                     },
                 task.status === "review_pending" &&
                     task.reviewer && {
                         type: "button",
                         label: "Remove reviewer",
-                        icon: "unlock",
+                        icon: "userX",
                         onClick: () => removeReview(task.id),
                     },
                 task.status === "backlog" &&
