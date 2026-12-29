@@ -10,7 +10,8 @@
     "preferences": {
       "task_display": "modal",
       "show_board_tags": true,
-      "spellcheck": false
+      "spellcheck": false,
+      "hide_avatars": "none"
     }
   },
   "workspace": {

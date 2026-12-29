@@ -1,5 +1,6 @@
 {
   "task_display": "sidebar",
   "show_board_tags": false,
-  "spellcheck": true
+  "spellcheck": true,
+  "hide_avatars": "all"
 }
