@@ -3,5 +3,12 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
+
+    .customColorInput {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 0.2rem;
+      cursor: pointer;
+    }
   }
 }

@@ -46,6 +46,7 @@ const CreateTagModal = ({ tag, onSave, onClose }: CreateTagModalProps) => {
                 />
                 <input
                     type="color"
+                    className="customColorInput"
                     defaultValue={tag?.color || "#ffffff"}
                     {...register("color", {
                         required: "You have to select a color!",
