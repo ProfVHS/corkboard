@@ -38,6 +38,6 @@ export const reverseColor = (color: string) => {
     return yiq >= 128 ? "#000000" : "#ffffff";
 };
 
-export const BOARD_COLUMNS: TaskStatus[] = ["todo", "in_progress", "review_pending", "testing", "adjustments", "accepted"];
+export const BOARD_COLUMNS: TaskStatus[] = ["adjustments", "todo", "in_progress", "review_pending", "testing", "accepted"];
 
 export const STALE_TIME = 5 * 60 * 1000;

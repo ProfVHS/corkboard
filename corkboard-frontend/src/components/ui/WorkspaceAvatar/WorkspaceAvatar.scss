@@ -1,11 +1,9 @@
-@use '../../../global/colors' as colors;
+@use '@/global/colors' as colors;
 
 .workspace-avatar {
   display: flex;
   justify-content: center;
   align-items: center;
-
-  background-color: colors.$orange;
 
   min-height: 1.75rem;
   min-width: 1.75rem;
@@ -16,6 +14,10 @@
 
   font-size: 1rem;
   text-align: center;
+
+  .letter {
+    opacity: 0.5;
+  }
 
   img {
     width: 100%;
