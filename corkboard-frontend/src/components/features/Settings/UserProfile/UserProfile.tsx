@@ -197,9 +197,9 @@ const UserProfile = () => {
                     <Switch defaultChecked={user?.preferences.spellcheck} onChange={handleChangeSpellcheck} />
                 </SettingsSection.Content>
 
-                <SettingsSection.Info description="Hide" />
-                <SettingsSection.Content>
-                    <Select options={HIDE_OPTIONS} value={user?.preferences.hide_avatars ?? "none"} onChange={handleChangeHideElements} />
+                <SettingsSection.Info description="Choose which avatars to hide" />
+                <SettingsSection.Content className="hide-avatars">
+                    <Select options={HIDE_OPTIONS} value={user?.preferences.hide_avatars ?? "none"} onChange={handleChangeHideElements} clearable={false} />
                 </SettingsSection.Content>
             </SettingsSection>
 

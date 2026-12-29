@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
-import "./MultiSelectSearch.scss";
+import "./Select.scss";
 import { Icon } from "@/ui/Icons/Icon.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
 
@@ -10,6 +10,8 @@ export type Option = {
 
 type BaseProps = {
     multiple: boolean;
+    searchable?: boolean;
+    clearable?: boolean;
     options: Option[];
     value: string[];
     onChange: (value: string[]) => void;
@@ -19,14 +21,16 @@ type BaseProps = {
     disabled?: boolean;
 };
 
-const SearchSelectBase = ({
+const SelectBase = ({
     multiple,
+    searchable = false,
+    clearable = true,
     options,
     value,
     onChange,
-    placeholder = "Search...",
+    placeholder,
     maxVisible = 10,
-    emptyText = "No tasks found",
+    emptyText = "No options found",
     disabled = false,
 }: BaseProps) => {
     const [query, setQuery] = useState("");
@@ -36,16 +40,17 @@ const SearchSelectBase = ({
     const rootRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const listId = useId();
+    const emptyPlaceholder = placeholder ?? (searchable ? "Search..." : "Select...");
 
     const selected = useMemo(() => value.map((v) => options.find((o) => o.value === v)).filter((o): o is Option => Boolean(o)), [value, options]);
 
     const visible = useMemo(() => {
-        const q = query.trim().toLowerCase();
+        const q = searchable ? query.trim().toLowerCase() : "";
         return options
             .filter((o) => !multiple || !value.includes(o.value))
             .filter((o) => !q || o.label.toLowerCase().includes(q))
             .slice(0, maxVisible);
-    }, [multiple, options, value, query, maxVisible]);
+    }, [multiple, searchable, options, value, query, maxVisible]);
 
     useEffect(() => {
         const onDown = (e: MouseEvent) => {
@@ -95,74 +100,68 @@ const SearchSelectBase = ({
                 break;
             case "Enter":
                 e.preventDefault();
-                if (open && visible[activeIndex]) add(visible[activeIndex]);
+                if (!open) setOpen(true);
+                else if (visible[activeIndex]) add(visible[activeIndex]);
                 break;
             case "Escape":
             case "Tab":
                 close();
                 break;
             case "Backspace":
-                if (!query && value.length) remove(value[value.length - 1]);
+                if (clearable && !query && value.length) remove(value[value.length - 1]);
                 break;
         }
     };
 
     return (
-        <div className="multi-select-search" ref={rootRef}>
+        <div className="select" ref={rootRef}>
             <div
-                className={`control ${open ? "open" : ""} ${disabled ? "disabled" : ""}`}
+                className={`control ${open ? "open" : ""} ${disabled ? "disabled" : ""} ${searchable ? "" : "not-searchable"}`}
                 onClick={() => {
                     if (disabled) return;
                     inputRef.current?.focus();
-                    setOpen(true);
+                    setOpen((prev) => searchable || !prev);
                 }}
             >
-                <Icon icon="magnifyingGlass" />
+                {searchable && <Icon icon="magnifyingGlass" />}
 
-                {multiple &&
+                {(multiple || !query) &&
                     selected.map((opt) => (
                         <span className="chip" key={opt.value}>
                             {opt.label}
-                            <Button
-                                variant="icon"
-                                icon="close"
-                                disabled={disabled}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    remove(opt.value);
-                                }}
-                            />
+                            {clearable && (
+                                <Button
+                                    variant="icon"
+                                    icon="close"
+                                    disabled={disabled}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        remove(opt.value);
+                                    }}
+                                />
+                            )}
                         </span>
                     ))}
 
                 <input
                     ref={inputRef}
-                    className={`input ${!multiple && selected.length ? "has-value" : ""}`}
-                    value={query}
+                    className="input"
+                    value={searchable ? query : ""}
+                    readOnly={!searchable}
                     disabled={disabled}
-                    placeholder={multiple ? (selected.length ? "" : placeholder) : (selected[0]?.label ?? placeholder)}
+                    placeholder={selected.length ? "" : emptyPlaceholder}
                     onChange={(e) => {
                         setQuery(e.target.value);
                         setOpen(true);
                     }}
-                    onFocus={() => setOpen(true)}
+                    onFocus={() => {
+                        if (searchable) setOpen(true);
+                    }}
                     onKeyDown={onKeyDown}
                     role="combobox"
                     aria-expanded={open && !disabled}
                     aria-controls={listId}
                 />
-
-                {!multiple && selected[0] && (
-                    <Button
-                        variant="icon"
-                        icon="close"
-                        disabled={disabled}
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            remove(selected[0].value);
-                        }}
-                    />
-                )}
             </div>
 
             {open && !disabled && (
@@ -190,7 +189,7 @@ const SearchSelectBase = ({
     );
 };
 
-type CommonProps = Omit<ComponentProps<typeof SearchSelectBase>, "multiple" | "value" | "onChange">;
+type CommonProps = Omit<ComponentProps<typeof SelectBase>, "multiple" | "value" | "onChange">;
 
 type MultiSelectProps = CommonProps & {
     value: string[];
@@ -202,10 +201,10 @@ type SelectProps = CommonProps & {
     onChange: (value: string | null) => void;
 };
 
-export const MultiSelect = (props: MultiSelectProps) => <SearchSelectBase {...props} multiple />;
+export const MultiSelect = (props: MultiSelectProps) => <SelectBase {...props} multiple />;
 
 export const Select = ({ value, onChange, ...props }: SelectProps) => {
     const values = useMemo(() => (value === null ? [] : [value]), [value]);
 
-    return <SearchSelectBase {...props} multiple={false} value={values} onChange={(v) => onChange(v[0] ?? null)} />;
+    return <SelectBase {...props} multiple={false} value={values} onChange={(v) => onChange(v[0] ?? null)} />;
 };

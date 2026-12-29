@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useAllTasks } from "@/query/useTasks.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
-import MultiSelectSearch, { type Option } from "@/ui/Select/MultiSelectSearch.tsx";
+import { MultiSelect, type Option } from "@/ui/Select/Select.tsx";
 
 type DependencySelectProps = {
     taskId: string;
@@ -31,10 +31,11 @@ const DependencySelect = ({ taskId, value, onChange }: DependencySelectProps) =>
     );
 
     return (
-        <MultiSelectSearch
+        <MultiSelect
             options={options}
             value={value}
             onChange={onChange}
+            searchable={true}
             disabled={isLoading}
             maxVisible={5}
             placeholder={isLoading ? "Loading..." : "Search tasks..."}

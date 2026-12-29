@@ -18,7 +18,7 @@ import classNames from "classnames";
 import TagList from "@/features/Task/TagList.tsx";
 import Modal from "@/ui/Modal/Modal.tsx";
 import { Button } from "@/ui/Button/Button.tsx";
-import DependencySelect from "@/features/Task/Select.tsx";
+import DependencySelect from "@/features/Task/DependecySelect.tsx";
 import {
     useBlockTask,
     useDeleteTask,
@@ -136,7 +136,7 @@ export const Task = memo(({ task }: TaskProps) => {
             [
                 { type: "button", label: "Rename", icon: "edit", onClick: () => setIsEditing(true) },
                 { type: "hr" },
-                task.blocked_by?.length == 0 && {
+                {
                     type: "button",
                     label: "Block",
                     icon: "lock",
