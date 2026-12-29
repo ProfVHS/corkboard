@@ -90,6 +90,11 @@ $chip-hover: #424242;
         color: $muted;
       }
     }
+
+    .input.has-value::placeholder {
+      color: inherit;
+      opacity: 1;
+    }
   }
 
   .list {

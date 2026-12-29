@@ -1,5 +1,6 @@
 import classNames from "classnames";
 import type { TaskStatus } from "@/types/ReleaseBoardTypes.ts";
+import type { HideAvatars } from "@/context/auth/types.ts";
 
 type Modifier = string | false | null | undefined;
 type ConditionalModifiers = Record<string, boolean | undefined | null>;
@@ -41,3 +42,10 @@ export const reverseColor = (color: string) => {
 export const BOARD_COLUMNS: TaskStatus[] = ["adjustments", "todo", "in_progress", "review_pending", "testing", "accepted"];
 
 export const STALE_TIME = 5 * 60 * 1000;
+
+export const HIDE_OPTIONS: { value: HideAvatars; label: string }[] = [
+    { value: "none", label: "None" },
+    { value: "all", label: "Workspaces + users" },
+    { value: "workspaces", label: "Workspaces" },
+    { value: "users", label: "Users" },
+];

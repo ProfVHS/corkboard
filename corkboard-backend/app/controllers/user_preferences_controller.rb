@@ -14,7 +14,7 @@ class UserPreferencesController < ApplicationController
 
   private
 
-  ALLOWED_PARAMS = [:task_display, :show_board_tags, :spellcheck]
+  ALLOWED_PARAMS = [:task_display, :show_board_tags, :spellcheck, :hide_avatars]
 
   def user_preference_params
     params.permit(ALLOWED_PARAMS)

@@ -10,10 +10,13 @@ export type UserSettings = User & {
     role: "user" | "superadmin";
 };
 
+export type HideAvatars = "none" | "all" | "workspaces" | "users";
+
 export type UserPreferences = {
     task_display: "modal" | "sidebar";
     show_board_tags: boolean;
     spellcheck: boolean;
+    hide_avatars: HideAvatars;
 };
 
 export type AuthContextType = {

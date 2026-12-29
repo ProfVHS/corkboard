@@ -3,6 +3,7 @@
 # Table name: user_preferences
 #
 #  id              :uuid             not null, primary key
+#  hide_avatars    :enum             default("none"), not null
 #  show_board_tags :boolean          default(TRUE), not null
 #  spellcheck      :boolean          default(FALSE), not null
 #  task_display    :string           default(NULL), not null
@@ -22,6 +23,7 @@ class UserPreference < ApplicationRecord
   belongs_to :user
 
   enum :task_display, { modal: "modal", sidebar: "sidebar" }
+  enum :hide_avatars, { none: "none", all: "all", workspaces: "workspaces", users: "users" }, prefix: :hide
 
   validates :task_display, presence: true
 end

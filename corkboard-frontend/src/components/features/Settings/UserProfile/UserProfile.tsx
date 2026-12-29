@@ -19,6 +19,9 @@ import { AvatarUpload } from "@/features/AvatarUpload/AvatarUpload.tsx";
 import { UserAvatar } from "@/ui/UserAvatar/UserAvatar.tsx";
 import { useLogout } from "@/query/useSession.ts";
 import { useDeleteUser, useUpdatePreferences, useUpdateUser } from "@/query/useUsers.ts";
+import { Select } from "@/ui/Select/Select.tsx";
+import type { HideAvatars } from "@/context/auth/types.ts";
+import { HIDE_OPTIONS } from "@/global/utils.ts";
 
 const UserProfile = () => {
     const { user, loading, setUser } = useAuth();
@@ -50,6 +53,10 @@ const UserProfile = () => {
 
     const handleChangeSpellcheck = (value: boolean) => {
         updatePreferences({ spellcheck: value });
+    };
+
+    const handleChangeHideElements = (value: string | null) => {
+        updatePreferences({ hide_avatars: (value ?? "none") as HideAvatars });
     };
 
     const handleLogout = () => {
@@ -188,6 +195,11 @@ const UserProfile = () => {
                 <SettingsSection.Info description="Enable documents and inputs spellcheck" />
                 <SettingsSection.Content>
                     <Switch defaultChecked={user?.preferences.spellcheck} onChange={handleChangeSpellcheck} />
+                </SettingsSection.Content>
+
+                <SettingsSection.Info description="Hide" />
+                <SettingsSection.Content>
+                    <Select options={HIDE_OPTIONS} value={user?.preferences.hide_avatars ?? "none"} onChange={handleChangeHideElements} />
                 </SettingsSection.Content>
             </SettingsSection>
 
