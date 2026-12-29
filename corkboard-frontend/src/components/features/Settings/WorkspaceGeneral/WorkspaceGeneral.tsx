@@ -156,7 +156,7 @@ const WorkspaceGeneral = () => {
         );
     };
 
-    if (isLoading && !workspace) return <Loading overlay={true} />;
+    if (isLoading || !workspace) return <Loading overlay={true} />;
 
     return (
         <div className="workspace-general">
