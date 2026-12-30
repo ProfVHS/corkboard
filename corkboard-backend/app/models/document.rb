@@ -9,12 +9,18 @@
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  owner_id     :uuid             not null
+#  parent_id    :uuid
 #  task_id      :uuid
 #  workspace_id :uuid             not null
+#
+# Indexes
+#
+#  index_documents_on_parent_id  (parent_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (owner_id => users.id) ON DELETE => cascade
+#  fk_rails_...  (parent_id => documents.id)
 #  fk_rails_...  (task_id => tasks.id) ON DELETE => nullify
 #  fk_rails_...  (workspace_id => workspaces.id) ON DELETE => cascade
 #
