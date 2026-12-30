@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_215328) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_222428) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -65,11 +65,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_215328) do
     t.string "name", null: false
     t.uuid "owner_id", null: false
     t.uuid "parent_id"
+    t.integer "position", default: 0, null: false
     t.uuid "task_id"
     t.datetime "updated_at", null: false
     t.uuid "workspace_id", null: false
     t.binary "yjs_state"
     t.index ["parent_id"], name: "index_documents_on_parent_id"
+    t.index ["workspace_id", "parent_id", "position"], name: "index_documents_on_workspace_id_and_parent_id_and_position"
   end
 
   create_table "friendly_id_slugs", force: :cascade do |t|
@@ -213,7 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_215328) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "blocked_tasks", "tasks"
   add_foreign_key "blocked_tasks", "tasks", column: "blocked_by_task_id"
-  add_foreign_key "documents", "documents", column: "parent_id"
+  add_foreign_key "documents", "documents", column: "parent_id", on_delete: :nullify
   add_foreign_key "documents", "tasks", on_delete: :nullify
   add_foreign_key "documents", "users", column: "owner_id", on_delete: :cascade
   add_foreign_key "documents", "workspaces", on_delete: :cascade

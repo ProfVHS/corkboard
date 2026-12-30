@@ -4,5 +4,7 @@ export type DocumentType = {
     id: string;
     name: string;
     owner: User;
+    parent_id: string | null;
+    position: number;
     updated_at: string;
 };

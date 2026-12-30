@@ -82,6 +82,7 @@ Rails.application.routes.draw do
     member do
       get :ydoc
       put :ydoc, action: :update_ydoc
+      put :move
     end
   end
 
