@@ -56,6 +56,14 @@ class Document < ApplicationRecord
     }
   end
 
+  def self.state_for(workspace_id)
+    not_task_documents
+      .where(workspace_id: workspace_id)
+      .includes(owner: { avatar_attachment: :blob })
+      .ordered
+      .map(&:as_broadcast)
+  end
+
   private
 
   def parent_must_be_valid

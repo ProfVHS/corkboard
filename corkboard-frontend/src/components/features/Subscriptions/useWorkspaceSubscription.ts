@@ -59,9 +59,14 @@ type WorkspaceEvent =
           actor_id: string;
       }
     | {
-          type: "create_document" | "update_document" | "delete_document";
+          type: "create_document" | "update_document";
           actor_id: string;
           document: DocumentType;
+      }
+    | {
+          type: "delete_document" | "move_document";
+          actor_id: string;
+          documents: DocumentType[];
       };
 
 const useWorkspaceSubscription = (workspaceId?: string | null) => {
@@ -69,7 +74,7 @@ const useWorkspaceSubscription = (workspaceId?: string | null) => {
     const { addRelease, updateRelease, setReleases } = useReleasesCache(workspaceId!);
     const { addTask, updateTask, setBacklogTasks } = useTaskCache();
     const { addTag, updateTag, removeTag } = useTagsCache(workspaceId!);
-    const { addDocument, updateDocument, removeDocument } = useDocumentsCache(workspaceId!);
+    const { addDocument, updateDocument, setDocuments } = useDocumentsCache(workspaceId!);
     const setWorkspace = useWorkspaceStore((state) => state.setWorkspace);
     const deleteWorkspace = useWorkspaceStore((state) => state.deleteWorkspace);
 
@@ -151,7 +156,8 @@ const useWorkspaceSubscription = (workspaceId?: string | null) => {
                             updateDocument(event.document.id, event.document);
                             break;
                         case "delete_document":
-                            removeDocument(event.document.id);
+                        case "move_document":
+                            setDocuments(event.documents);
                             break;
                         default:
                             console.error(event);

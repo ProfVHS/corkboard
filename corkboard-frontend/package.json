@@ -11,8 +11,8 @@
     "start": "serve -s dist"
   },
   "dependencies": {
-    "@atlaskit/pragmatic-drag-and-drop": "^1.7.9",
-    "@atlaskit/pragmatic-drag-and-drop-hitbox": "^1.1.0",
+    "@atlaskit/pragmatic-drag-and-drop": "^1.8.1",
+    "@atlaskit/pragmatic-drag-and-drop-hitbox": "^1.2.0",
     "@hocuspocus/provider": "^4.1.0",
     "@hocuspocus/provider-react": "^4.1.0",
     "@hookform/resolvers": "^5.2.2",

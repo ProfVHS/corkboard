@@ -42,9 +42,11 @@ class DocumentsController < ApplicationController
   end
 
   def destroy
-    WorkspaceBroadcaster.broadcast(@document.workspace_id, "delete_document", document: @document.as_broadcast)
+    workspace_id = @document.workspace_id
     @document.destroy!
-    render :show
+    @documents = Document.not_task_documents.where(workspace_id: @document.workspace_id).ordered
+    WorkspaceBroadcaster.broadcast(workspace_id, "delete_document", documents: Document.state_for(workspace_id))
+    render :index
   end
 
   def ydoc
@@ -75,36 +77,31 @@ class DocumentsController < ApplicationController
   def move
     @document = Document.not_task_documents.find(params[:id])
     authorize! :update, @document
-
-    changed = []
+    workspace_id = @document.workspace_id
 
     Document.transaction do
-      # blokada, żeby dwa przeniesienia naraz nie zrobiły pętli
-      Workspace.lock.find(@document.workspace_id)
+      Workspace.lock.find(workspace_id)
       @document.reload
-      @document.update!(parent_id: params[:parent_id].presence)
 
-      siblings = Document.not_task_documents
-                         .where(workspace_id: @document.workspace_id, parent_id: @document.parent_id)
-                         .where.not(id: @document.id)
-                         .ordered.to_a
+      scope = Document.not_task_documents.where(workspace_id: workspace_id)
+      target = scope.find(params[:target_id])
+      inside = params[:placement] == "make-child"
+      parent_id = inside ? target.id : target.parent_id
+      siblings = scope.where(parent_id: parent_id).where.not(id: @document.id).ordered.to_a
 
-      index = params[:position].to_i.clamp(0, siblings.size)
-      siblings.insert(index, @document)
-
-      siblings.each_with_index do |doc, i|
-        next if doc.position == i && doc != @document
-
-        doc.update_columns(position: i)
-        changed << doc
+      index = siblings.size
+      if !inside && (found = siblings.index(target))
+        index = params[:placement] == "reorder-above" ? found : found + 1
       end
+
+      @document.update!(parent_id: parent_id)
+      siblings.insert(index, @document)
+      siblings.each_with_index { |doc, i| doc.update_columns(position: i) if doc.position != i }
     end
 
-    changed.each do |doc|
-      WorkspaceBroadcaster.broadcast(doc.workspace_id, "update_document", document: doc.as_broadcast)
-    end
-
-    render :show
+    @documents = Document.not_task_documents.where(workspace_id: @document.workspace_id).ordered
+    WorkspaceBroadcaster.broadcast(workspace_id, "move_document", documents: Document.state_for(workspace_id))
+    render :index
   end
 
   private
