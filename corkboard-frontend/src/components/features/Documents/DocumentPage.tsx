@@ -9,6 +9,7 @@ import Loading from "@/ui/Loading/Loading.tsx";
 import classNames from "classnames";
 import { useUpdateDocument } from "@/query/useDocuments.ts";
 import { useWorkspaceStore } from "@/store/workspaceStore.ts";
+import SubDocuments from "@/features/Documents/SubDocuments.tsx";
 
 interface DocumentPageProps {
     document: DocumentType;
@@ -62,6 +63,8 @@ const DocumentPage = ({ document }: DocumentPageProps) => {
                         })}
                     </span>
                 </div>
+
+                <SubDocuments documentId={document.id} />
 
                 {user && token && <CollaborativeEditor documentId={document.id} user={user} authToken={token} onReadyChange={setIsDocumentReady} />}
             </div>

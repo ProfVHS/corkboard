@@ -1,0 +1,51 @@
+.sub-documents {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 0.75rem;
+
+  .title {
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.4);
+
+    span {
+      margin-left: 0.3rem;
+    }
+  }
+
+  .sub-document {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.4rem;
+    text-decoration: none;
+    color: rgba(255, 255, 255, 0.8);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .icon {
+      width: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 1.5rem;
+    }
+
+    .date {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.35);
+    }
+  }
+}
