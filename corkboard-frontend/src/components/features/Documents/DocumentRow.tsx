@@ -1,34 +1,38 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import { motion } from "framer-motion";
+import classNames from "classnames";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { attachInstruction, extractInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
 
 type Props = { id: string; depth: number; expanded: boolean; children: ReactNode };
 
-const shadows: Record<string, string> = {
-    "reorder-above": "inset 0 2px 0 #3b82f6",
-    "reorder-below": "inset 0 -2px 0 #3b82f6",
-    "make-child": "inset 0 0 0 2px #3b82f6",
-};
-
 export const DocumentRow = ({ id, depth, expanded, children }: Props) => {
-    const ref = useRef<HTMLDivElement>(null);
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const rowRef = useRef<HTMLDivElement>(null);
     const [instruction, setInstruction] = useState<string | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
 
     useEffect(() => {
-        const element = ref.current;
-        if (!element) return;
+        const wrapper = wrapperRef.current;
+        const row = rowRef.current;
+        if (!wrapper || !row) return;
 
         return combine(
-            draggable({ element, getInitialData: () => ({ type: "document", id }) }),
+            draggable({
+                element: row,
+                getInitialData: () => ({ type: "document", id }),
+                onDragStart: () => setIsDragging(true),
+                onDrop: () => setIsDragging(false),
+            }),
             dropTargetForElements({
-                element,
+                element: wrapper,
                 canDrop: ({ source }) => source.data.type === "document" && source.data.id !== id,
                 getData: ({ input }) =>
                     attachInstruction(
                         { id },
                         {
-                            element,
+                            element: row,
                             input,
                             currentLevel: depth,
                             indentPerLevel: 16,
@@ -43,8 +47,15 @@ export const DocumentRow = ({ id, depth, expanded, children }: Props) => {
     }, [id, depth, expanded]);
 
     return (
-        <div ref={ref} className="row" style={{ display: "flex", paddingLeft: depth * 16, boxShadow: instruction ? shadows[instruction] : undefined }}>
-            {children}
-        </div>
+        <motion.div className="node" layout="position" ref={wrapperRef} transition={{ type: "spring", stiffness: 500, damping: 40, mass: 0.8 }}>
+            <div
+                ref={rowRef}
+                className={classNames("row", { ghost: isDragging })}
+                data-drop={instruction}
+                style={{ paddingLeft: depth * 16, "--indent": `${depth * 16}px` } as CSSProperties}
+            >
+                {children}
+            </div>
+        </motion.div>
     );
 };
