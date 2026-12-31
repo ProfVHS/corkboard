@@ -1,8 +1,10 @@
 {
   "id": "ANY",
-  "name": "Untilted",
+  "name": "Untitled",
   "content": null,
   "workspace_id": "ANY",
+  "parent_id": "ANY",
+  "position": 4,
   "created_at": "ANY",
   "updated_at": "ANY",
   "owner": {

@@ -50,6 +50,20 @@ describe "Documents", type: :request do
       expect(response.body).to match_json_snapshot("updated_user1_workspace_document")
     end
 
+    it "move" do
+      # user can move (change position) document
+      put "/documents/#{user1_workspace_document.id}/move", params: { placement: "reorder-below", target_id: user1_workspace_document_two.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("moved_below_user1_workspace_document")
+
+      put "/documents/#{user1_workspace_document.id}/move", params: { placement: "reorder-above", target_id: user1_workspace_document_two.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("moved_above_user1_workspace_document")
+
+      put "/documents/#{user1_workspace_document.id}/move", params: { placement: "make-child", target_id: user1_workspace_document_two.id }, headers: auth_headers(user1)
+      expect(response.body).to match_json_snapshot("moved_inside_user1_workspace_document")
+      user1_workspace_document.reload
+      expect(user1_workspace_document.parent_id).to eq(user1_workspace_document_two.id)
+    end
+
     it "delete" do
       # user can delete document
       delete "/documents/#{user1_workspace_document.id}", headers: auth_headers(user1)

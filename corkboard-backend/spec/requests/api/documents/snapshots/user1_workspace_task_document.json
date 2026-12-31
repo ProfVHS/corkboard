@@ -6,6 +6,8 @@
     "content": []
   },
   "workspace_id": "ANY",
+  "parent_id": "ANY",
+  "position": 1,
   "created_at": "ANY",
   "updated_at": "ANY",
   "owner": {

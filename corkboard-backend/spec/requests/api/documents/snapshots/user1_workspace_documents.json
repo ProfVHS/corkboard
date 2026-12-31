@@ -7,6 +7,46 @@
       "content": []
     },
     "workspace_id": "ANY",
+    "parent_id": "ANY",
+    "position": 1,
+    "created_at": "ANY",
+    "updated_at": "ANY",
+    "owner": {
+      "id": "ANY",
+      "username": "User1",
+      "color": "#111111",
+      "avatar_url": null
+    }
+  },
+  {
+    "id": "ANY",
+    "name": "User1 Document Two",
+    "content": {
+      "type": "doc",
+      "content": []
+    },
+    "workspace_id": "ANY",
+    "parent_id": "ANY",
+    "position": 2,
+    "created_at": "ANY",
+    "updated_at": "ANY",
+    "owner": {
+      "id": "ANY",
+      "username": "User1",
+      "color": "#111111",
+      "avatar_url": null
+    }
+  },
+  {
+    "id": "ANY",
+    "name": "User1 Document Three",
+    "content": {
+      "type": "doc",
+      "content": []
+    },
+    "workspace_id": "ANY",
+    "parent_id": "ANY",
+    "position": 3,
     "created_at": "ANY",
     "updated_at": "ANY",
     "owner": {
