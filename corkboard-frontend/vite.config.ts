@@ -6,6 +6,11 @@ import path from "path";
 // https://vite.dev/config/
 export default defineConfig({
     plugins: [react(), svgr()],
+    css: {
+        modules: {
+            localsConvention: "camelCaseOnly",
+        },
+    },
     resolve: {
         alias: {
             "@/ui": path.resolve(__dirname, "./src/components/ui"),

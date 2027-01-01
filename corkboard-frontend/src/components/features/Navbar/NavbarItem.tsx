@@ -1,7 +1,7 @@
-import "./NavbarItem.scss";
+import styles from "./NavbarItem.module.scss";
 import { Icon, type IconNames } from "@/ui/Icons/Icon.tsx";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ClassNames } from "@/global/utils.ts";
+import classNames from "classnames";
 
 type NavbarItemProps = {
     icon: IconNames;
@@ -16,9 +16,9 @@ export const NavbarItem = ({ icon, label, path, isActive }: NavbarItemProps) => 
     const handleNavigation = () => navigate(path);
 
     return (
-        <div className={ClassNames("navbar-item", { active: location.pathname === path || isActive })} onClick={handleNavigation}>
-            <Icon icon={icon} className="navbar-item__icon" />
-            <span className="navbar-item__label">{label}</span>
+        <div className={classNames(styles.item, { [styles.active]: location.pathname === path || isActive })} onClick={handleNavigation}>
+            <Icon icon={icon} className={styles.icon} />
+            <span className={styles.label}>{label}</span>
         </div>
     );
 };
